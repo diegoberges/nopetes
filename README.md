@@ -27,11 +27,11 @@ implementado como funciones serverless de Vercel.
 ```bash
 npm install
 cp .env.example .env.local   # y rellena STRAVA_CLIENT_ID / STRAVA_CLIENT_SECRET / SESSION_SECRET
-npm run dev                  # vercel dev — sirve el SPA + las funciones /api en el mismo puerto
+npm run dev:vercel           # vercel dev en http://localhost:3000 — SPA + funciones /api (Strava)
 ```
 
-`npm run dev:vite` arranca solo el frontend con Vite (más rápido, pero sin las rutas `/api/strava/*`
-de Strava funcionando).
+`npm run dev` arranca solo el frontend con Vite (más rápido, pero sin las rutas `/api/strava/*`).
+`vercel dev` requiere haber hecho `vercel login` y `vercel link` una vez.
 
 Para que el login de Strava funcione en local, registra una app en
 [strava.com/settings/api](https://www.strava.com/settings/api) con **Authorization Callback
