@@ -71,7 +71,10 @@ export async function writeSession(res: VercelResponse, session: StravaSession):
 export function clearSession(res: VercelResponse): void {
   const isProd = process.env.NODE_ENV === 'production'
   for (const name of [SESSION_COOKIE_NAME, CONNECTED_FLAG_COOKIE_NAME]) {
-    appendSetCookie(res, stringifySetCookie({ name, value: '', path: '/', maxAge: 0, secure: isProd, sameSite: 'lax' }))
+    appendSetCookie(
+      res,
+      stringifySetCookie({ name, value: '', path: '/', maxAge: 0, secure: isProd, sameSite: 'lax' }),
+    )
   }
 }
 
@@ -100,7 +103,14 @@ export function clearOAuthStateCookie(res: VercelResponse): void {
   const isProd = process.env.NODE_ENV === 'production'
   appendSetCookie(
     res,
-    stringifySetCookie({ name: 'strava_oauth_state', value: '', path: '/', maxAge: 0, secure: isProd, sameSite: 'lax' }),
+    stringifySetCookie({
+      name: 'strava_oauth_state',
+      value: '',
+      path: '/',
+      maxAge: 0,
+      secure: isProd,
+      sameSite: 'lax',
+    }),
   )
 }
 

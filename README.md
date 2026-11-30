@@ -53,4 +53,4 @@ de Strava al dominio real una vez desplegado.
 
 **Limitación conocida:** el callback domain de Strava es un dominio fijo, así que el login con
 Strava solo funciona en `localhost` y en el dominio de producción — no en los dominios
-aleatorios de los *preview deployments* de Vercel.
+aleatorios de los _preview deployments_ de Vercel.

@@ -2,7 +2,12 @@ import { Button, FileInput, Modal, ModalBody, ModalHeader, Spinner, TabItem, Tab
 import { useEffect, useRef, useState } from 'react'
 import { buildTrackPoints, totalElevationGain } from '../lib/geo'
 import { parseGpx, parseGpxName } from '../lib/gpx'
-import { disconnectStrava, fetchStravaActivities, importStravaActivityAsTrack, type StravaActivitySummary } from '../lib/strava'
+import {
+  disconnectStrava,
+  fetchStravaActivities,
+  importStravaActivityAsTrack,
+  type StravaActivitySummary,
+} from '../lib/strava'
 import { useStravaConnected } from '../lib/useStravaConnected'
 import { useTrackContext } from '../state/TrackContext'
 import { formatDistance } from '../lib/pace'
@@ -156,11 +161,15 @@ function StravaImportTab() {
       )}
       <ul className="max-h-64 space-y-1 overflow-y-auto">
         {activities?.map((activity) => (
-          <li key={activity.id} className="flex items-center justify-between gap-2 rounded border border-gray-200 p-2 dark:border-gray-700">
+          <li
+            key={activity.id}
+            className="flex items-center justify-between gap-2 rounded border border-gray-200 p-2 dark:border-gray-700"
+          >
             <div className="min-w-0">
               <p className="truncate text-sm font-medium text-gray-800 dark:text-gray-100">{activity.name}</p>
               <p className="text-xs text-gray-400">
-                {formatDistance(activity.distanceMeters)} · {new Date(activity.startDate).toLocaleDateString()}
+                {formatDistance(activity.distanceMeters)} ·{' '}
+                {new Date(activity.startDate).toLocaleDateString()}
               </p>
             </div>
             <Button size="xs" disabled={importingId === activity.id} onClick={() => handleImport(activity)}>

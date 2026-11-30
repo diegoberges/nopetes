@@ -11,7 +11,8 @@ export function Toolbar() {
   const globalPace = state.settings.globalPaceSecPerKm
 
   const totalSeconds = track ? elapsedSecondsAt(track.totalDistanceMeters, state.zones, globalPace) : null
-  const averagePace = track && totalSeconds !== null ? totalSeconds / (track.totalDistanceMeters / 1000) : null
+  const averagePace =
+    track && totalSeconds !== null ? totalSeconds / (track.totalDistanceMeters / 1000) : null
 
   function handleClear() {
     if (window.confirm('¿Seguro que quieres quitar la ruta actual y empezar de nuevo?')) {
@@ -27,7 +28,11 @@ export function Toolbar() {
           {track && <p className="truncate text-sm text-gray-500 dark:text-gray-400">{track.name}</p>}
         </div>
         <div className="flex gap-2">
-          <Button size="sm" color="light" onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: true })}>
+          <Button
+            size="sm"
+            color="light"
+            onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: true })}
+          >
             Importar ruta
           </Button>
           {track && (
@@ -70,13 +75,25 @@ export function Toolbar() {
   )
 }
 
-function Stat({ label, value, hint, emphasis }: { label: string; value: string; hint?: string; emphasis?: boolean }) {
+function Stat({
+  label,
+  value,
+  hint,
+  emphasis,
+}: {
+  label: string
+  value: string
+  hint?: string
+  emphasis?: boolean
+}) {
   return (
     <div>
       <p className="text-xs text-gray-500 dark:text-gray-400">{label}</p>
       <p
         className={`font-mono tabular-nums ${
-          emphasis ? 'text-lg font-semibold text-blue-700 dark:text-blue-400' : 'text-base text-gray-900 dark:text-gray-100'
+          emphasis
+            ? 'text-lg font-semibold text-blue-700 dark:text-blue-400'
+            : 'text-base text-gray-900 dark:text-gray-100'
         }`}
       >
         {value}
