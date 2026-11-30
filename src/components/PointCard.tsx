@@ -3,12 +3,12 @@ import { formatClock } from '../lib/plan'
 import type { PointInfo } from '../lib/usePointInfo'
 import { useTrackContext } from '../state/TrackContext'
 import { raceStartOf } from '../state/trackReducer'
-import { useWeather } from '../state/WeatherContext'
+import { useWeather, type WeatherStatus } from '../state/WeatherContext'
 import { WindArrow } from './WeatherBits'
 import { RELATIVE_WIND_COLOR, RELATIVE_WIND_LABEL, windText } from './weatherLabels'
 
 /** Compact card shown on the map while hovering the route. */
-export function PointCard({ info }: { info: PointInfo }) {
+export function PointCard({ info }: Readonly<{ info: PointInfo }>) {
   const { state } = useTrackContext()
   const weather = useWeather()
   const w = info.weather
@@ -46,17 +46,18 @@ export function PointCard({ info }: { info: PointInfo }) {
         </div>
       ) : (
         <p className="border-t border-gray-100 pt-1.5 text-[11px] text-gray-400">
-          {!raceStartOf(state.settings)
-            ? 'Indica fecha y hora de salida para ver el tiempo'
-            : info.eta === null
-              ? 'Indica un ritmo para estimar el tiempo'
-              : weather.status === 'loading'
-                ? 'Cargando tiempo…'
-                : weather.status === 'error'
-                  ? 'Tiempo no disponible'
-                  : 'Sin datos para esta hora'}
+          {missingWeatherReason(Boolean(raceStartOf(state.settings)), info.eta !== null, weather.status)}
         </p>
       )}
     </div>
   )
+}
+
+/** Why the card has no weather to show, in order of what the user should fix first. */
+function missingWeatherReason(hasRaceStart: boolean, hasEta: boolean, status: WeatherStatus): string {
+  if (!hasRaceStart) return 'Indica fecha y hora de salida para ver el tiempo'
+  if (!hasEta) return 'Indica un ritmo para estimar el tiempo'
+  if (status === 'loading') return 'Cargando tiempo…'
+  if (status === 'error') return 'Tiempo no disponible'
+  return 'Sin datos para esta hora'
 }

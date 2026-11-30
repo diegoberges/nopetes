@@ -138,7 +138,7 @@ export function weatherAtTime(series: HourlySeries, localMinutes: number): Weath
   const step = n > 1 ? localToMinutes(series.time[1]) - first : 60
   const pos = (localMinutes - first) / step
   if (pos < 0 || pos > n - 1) return null
-  const i = Math.min(Math.floor(pos), n - 2 < 0 ? 0 : n - 2)
+  const i = Math.min(Math.floor(pos), Math.max(n - 2, 0))
   const t = n > 1 ? pos - i : 0
   const j = Math.min(i + 1, n - 1)
   const dirDelta = ((series.windFrom[j] - series.windFrom[i] + 540) % 360) - 180
@@ -209,7 +209,10 @@ export function parseOpenMeteo(json: OpenMeteoLocation | OpenMeteoLocation[]): H
   const list = Array.isArray(json) ? json : [json]
   const fill = (values: (number | null)[]) => {
     let last = values.find((v) => v !== null) ?? 0
-    return values.map((v) => (v === null ? last : (last = v)))
+    return values.map((v) => {
+      if (v !== null) last = v
+      return last
+    })
   }
   return list.map(({ hourly }) => ({
     time: hourly.time,
@@ -228,18 +231,19 @@ export function averageSeries(series: HourlySeries[], raceYear: number): HourlyS
   for (let i = 0; i < n; i++) {
     const mean = (pick: (s: HourlySeries) => number) =>
       series.reduce((sum, s) => sum + pick(s), 0) / series.length
-    let x = 0
-    let y = 0
+    // Vector mean: east/north components of the wind (meteorological "from" direction).
+    let east = 0
+    let north = 0
     for (const s of series) {
       const rad = (s.windFrom[i] * Math.PI) / 180
-      x += Math.sin(rad) * s.windSpeed[i]
-      y += Math.cos(rad) * s.windSpeed[i]
+      east += Math.sin(rad) * s.windSpeed[i]
+      north += Math.cos(rad) * s.windSpeed[i]
     }
     out.time.push(String(raceYear) + series[0].time[i].slice(4))
     out.temperature.push(mean((s) => s.temperature[i]))
     out.humidity.push(mean((s) => s.humidity[i]))
     out.windSpeed.push(mean((s) => s.windSpeed[i]))
-    out.windFrom.push(((Math.atan2(x, y) * 180) / Math.PI + 360) % 360)
+    out.windFrom.push(((Math.atan2(east, north) * 180) / Math.PI + 360) % 360)
   }
   return out
 }
@@ -275,7 +279,9 @@ export async function fetchRouteWeather(
 
   if (source === 'forecast') {
     const lastForecastDay = addDays(today, FORECAST_HORIZON_DAYS)
-    const end = [addDays(raceDate, WINDOW_DAYS - 1), lastForecastDay].sort()[0]
+    const windowEnd = addDays(raceDate, WINDOW_DAYS - 1)
+    // ISO dates compare correctly as strings.
+    const end = windowEnd < lastForecastDay ? windowEnd : lastForecastDay
     return {
       source,
       samples: toSamples(await getSeries(buildOpenMeteoUrl('forecast', locations, raceDate, end), signal)),

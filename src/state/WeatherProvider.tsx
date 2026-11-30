@@ -13,7 +13,7 @@ function todayLocal(): string {
 
 /** Fetches hourly weather along the route for the race date whenever the track or race start
  * changes. Pace changes don't refetch: per-km weather is looked up at each km's ETA. */
-export function WeatherProvider({ children }: { children: ReactNode }) {
+export function WeatherProvider({ children }: Readonly<{ children: ReactNode }>) {
   const { state } = useTrackContext()
   const track = state.track
   const raceStart = raceStartOf(state.settings)

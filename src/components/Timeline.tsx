@@ -43,20 +43,11 @@ export function Timeline() {
   const [draft, setDraft] = useState<{ anchor: number; current: number } | null>(null)
 
   const wind = useWindAlongRoute()
-  const hasWind = wind.length > 0
-  const scales = useMemo(
-    () =>
-      track && width > 0 && height > 0
-        ? buildProfileScales(
-            track.points,
-            track.totalDistanceMeters,
-            width,
-            height,
-            hasWind ? WIND_LANE_HEIGHT : 0,
-          )
-        : null,
-    [track, width, height, hasWind],
-  )
+  const laneHeight = wind.length > 0 ? WIND_LANE_HEIGHT : 0
+  const scales = useMemo(() => {
+    if (!track || width <= 0 || height <= 0) return null
+    return buildProfileScales(track.points, track.totalDistanceMeters, width, height, laneHeight)
+  }, [track, width, height, laneHeight])
 
   if (!track) {
     return (

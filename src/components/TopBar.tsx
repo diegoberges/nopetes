@@ -1,7 +1,7 @@
 import { formatDistance, formatElevation, formatPace, parsePaceInput, parseTimeOfDay } from '../lib/pace'
 import { elapsedSecondsAt, formatClock } from '../lib/plan'
 import { useTrackContext } from '../state/TrackContext'
-import { useWeather } from '../state/WeatherContext'
+import { useWeather, type WeatherContextValue } from '../state/WeatherContext'
 import { CommitInput } from './CommitInput'
 import { StravaAccount } from './StravaAccount'
 import { ToolButton } from './ui'
@@ -135,33 +135,7 @@ function RaceStartField() {
   const weather = useWeather()
   const { raceDate, raceTime } = state.settings
 
-  const status =
-    weather.status === 'loading'
-      ? { text: 'cargando tiempo…', title: undefined, className: 'text-gray-400' }
-      : weather.status === 'error'
-        ? { text: 'sin tiempo', title: weather.error ?? undefined, className: 'text-red-500' }
-        : weather.status === 'ready' && weather.data
-          ? weather.data.source === 'forecast'
-            ? {
-                text: 'previsión',
-                title: 'Previsión de Open-Meteo',
-                className: 'text-green-600 dark:text-green-400',
-              }
-            : weather.data.source === 'archive'
-              ? {
-                  text: 'tiempo real',
-                  title: 'Tiempo registrado ese día (Open-Meteo)',
-                  className: 'text-gray-500',
-                }
-              : {
-                  text: `media ${Math.min(...(weather.data.years ?? []))}–${Math.max(...(weather.data.years ?? []))}`,
-                  title:
-                    'Aún no hay previsión para esa fecha: estimación con la media del mismo día en años anteriores',
-                  className: 'text-amber-600 dark:text-amber-400',
-                }
-          : raceDate && !raceTime
-            ? { text: 'falta la hora', title: undefined, className: 'text-gray-400' }
-            : null
+  const status = weatherStatusLabel(weather, Boolean(raceDate && !raceTime))
 
   return (
     <div>
@@ -196,4 +170,42 @@ function RaceStartField() {
       </dd>
     </div>
   )
+}
+
+interface StatusLabel {
+  text: string
+  title?: string
+  className: string
+}
+
+/** Short note next to "Salida" telling where the weather numbers come from (or why not). */
+function weatherStatusLabel(weather: WeatherContextValue, missingTime: boolean): StatusLabel | null {
+  if (weather.status === 'loading') return { text: 'cargando tiempo…', className: 'text-gray-400' }
+  if (weather.status === 'error') {
+    return { text: 'sin tiempo', title: weather.error ?? undefined, className: 'text-red-500' }
+  }
+  if (weather.status === 'ready' && weather.data) {
+    const { source, years = [] } = weather.data
+    if (source === 'forecast') {
+      return {
+        text: 'previsión',
+        title: 'Previsión de Open-Meteo',
+        className: 'text-green-600 dark:text-green-400',
+      }
+    }
+    if (source === 'archive') {
+      return {
+        text: 'tiempo real',
+        title: 'Tiempo registrado ese día (Open-Meteo)',
+        className: 'text-gray-500',
+      }
+    }
+    return {
+      text: `media ${Math.min(...years)}–${Math.max(...years)}`,
+      title: 'Aún no hay previsión para esa fecha: estimación con la media del mismo día en años anteriores',
+      className: 'text-amber-600 dark:text-amber-400',
+    }
+  }
+  if (missingTime) return { text: 'falta la hora', className: 'text-gray-400' }
+  return null
 }

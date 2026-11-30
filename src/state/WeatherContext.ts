@@ -1,8 +1,10 @@
 import { createContext, useContext } from 'react'
 import type { WeatherData } from '../lib/weather'
 
+export type WeatherStatus = 'idle' | 'loading' | 'ready' | 'error'
+
 export interface WeatherContextValue {
-  status: 'idle' | 'loading' | 'ready' | 'error'
+  status: WeatherStatus
   data: WeatherData | null
   error: string | null
 }
