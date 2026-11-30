@@ -2,6 +2,7 @@ import { formatDistance, formatElevation, formatPace, parsePaceInput } from '../
 import { elapsedSecondsAt, formatClock } from '../lib/plan'
 import { useTrackContext } from '../state/TrackContext'
 import { CommitInput } from './CommitInput'
+import { StravaAccount } from './StravaAccount'
 import { ToolButton } from './ui'
 
 export function TopBar() {
@@ -73,7 +74,7 @@ export function TopBar() {
         </dl>
       )}
 
-      <div className="flex gap-2">
+      <div className="flex items-center gap-2">
         <ToolButton
           active={!track || state.ui.importPanelOpen}
           aria-expanded={state.ui.importPanelOpen}
@@ -86,6 +87,9 @@ export function TopBar() {
             Limpiar
           </ToolButton>
         )}
+        <div className="ml-2 border-l border-gray-200 pl-3 dark:border-gray-700">
+          <StravaAccount />
+        </div>
       </div>
     </header>
   )

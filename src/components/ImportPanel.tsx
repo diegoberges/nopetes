@@ -1,20 +1,26 @@
-import { Button, FileInput, Spinner, TabItem, Tabs } from 'flowbite-react'
-import { useEffect, useState } from 'react'
+import { FileInput, Spinner, TabItem, Tabs } from 'flowbite-react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { buildTrackPoints, totalElevationGain } from '../lib/geo'
 import { parseGpx, parseGpxName } from '../lib/gpx'
+import { formatDistance, formatElevation } from '../lib/pace'
 import {
-  disconnectStrava,
   fetchStravaActivities,
+  fetchStravaRoutes,
   importStravaActivityAsTrack,
+  importStravaRouteAsTrack,
   type StravaActivitySummary,
+  type StravaRouteSummary,
 } from '../lib/strava'
-import { useStravaConnected } from '../lib/useStravaConnected'
+import { useStrava } from '../state/StravaContext'
 import { useTrackContext } from '../state/TrackContext'
-import { formatDistance } from '../lib/pace'
+import type { Track } from '../types/track'
+import { StravaConnectButton } from './StravaAccount'
+import { ToolButton } from './ui'
 
 /** Floating import panel over the map (not a modal: nothing behind it is blocked or dimmed).
  * Opens only from the top bar's "Importar ruta" button (or after the Strava OAuth redirect)
- * and drops down from the top-right corner, under that button. */
+ * and drops down from the top-right corner, under that button. Strava planned routes come
+ * first: that's what you build a race strategy on. */
 export function ImportPanel() {
   const { state, dispatch } = useTrackContext()
   if (!state.ui.importPanelOpen) return null
@@ -34,11 +40,14 @@ export function ImportPanel() {
       </div>
       <div className="px-4 pb-3">
         <Tabs variant="underline">
-          <TabItem title="Subir GPX">
-            <GpxUploadTab />
+          <TabItem title="Rutas de Strava">
+            <StravaRoutesTab />
           </TabItem>
-          <TabItem title="Strava">
-            <StravaImportTab />
+          <TabItem title="Actividades">
+            <StravaActivitiesTab />
+          </TabItem>
+          <TabItem title="Archivo GPX">
+            <GpxUploadTab />
           </TabItem>
         </Tabs>
       </div>
@@ -54,8 +63,7 @@ function GpxUploadTab() {
     setError(null)
     try {
       const text = await file.text()
-      const rawPoints = parseGpx(text)
-      const points = buildTrackPoints(rawPoints)
+      const points = buildTrackPoints(parseGpx(text))
       dispatch({
         type: 'LOAD_TRACK',
         track: {
@@ -74,122 +82,146 @@ function GpxUploadTab() {
   }
 
   return (
-    <div className="space-y-3 py-2">
+    <div className="space-y-3 py-1">
+      <p className="text-xs text-gray-500 dark:text-gray-400">Sube un archivo .gpx con el recorrido.</p>
       <FileInput
+        sizing="sm"
         accept=".gpx"
         onChange={(e) => {
           const file = e.target.files?.[0]
           if (file) void handleFile(file)
         }}
       />
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-xs text-red-600">{error}</p>}
     </div>
   )
 }
 
-function StravaImportTab() {
-  const { dispatch } = useTrackContext()
-  const [connected, setConnected] = useStravaConnected()
-  const [activities, setActivities] = useState<StravaActivitySummary[] | null>(null)
-  const [importingId, setImportingId] = useState<number | null>(null)
-  // After the OAuth redirect lands back on "/", surface any error Strava/the callback
-  // endpoint reported (the query string itself is cleaned up in the effect below).
-  const [error, setError] = useState<string | null>(() =>
-    new URLSearchParams(window.location.search).get('stravaError')
-      ? 'No se pudo conectar con Strava. Inténtalo de nuevo.'
-      : null,
+/** Wraps a Strava tab: shows the connect prompt when disconnected, the list otherwise. */
+function StravaGate({ children }: { children: ReactNode }) {
+  const { status, oauthError } = useStrava()
+  if (status === 'loading') return <Spinner size="sm" className="my-3" />
+  if (status === 'disconnected') {
+    return (
+      <div className="space-y-3 py-1">
+        <p className="text-xs text-gray-500 dark:text-gray-400">
+          Conecta tu cuenta de Strava para importar tus rutas planificadas y tus actividades.
+        </p>
+        {oauthError && <p className="text-xs text-red-600">{oauthError}</p>}
+        <StravaConnectButton />
+      </div>
+    )
+  }
+  return <>{children}</>
+}
+
+function StravaRoutesTab() {
+  return (
+    <StravaGate>
+      <StravaList
+        load={fetchStravaRoutes}
+        toTrack={importStravaRouteAsTrack}
+        empty="No tienes rutas guardadas en Strava. Créalas en strava.com/routes."
+        render={(route) => ({
+          title: route.name,
+          detail: [
+            route.kind === 'run' ? '🏃' : route.kind === 'ride' ? '🚴' : null,
+            formatDistance(route.distanceMeters),
+            `↑${formatElevation(route.elevationGainMeters)}`,
+            route.private ? 'privada' : null,
+          ]
+            .filter(Boolean)
+            .join(' · '),
+        })}
+      />
+    </StravaGate>
   )
-  const loading = connected && activities === null && error === null
+}
+
+function StravaActivitiesTab() {
+  return (
+    <StravaGate>
+      <StravaList
+        load={fetchStravaActivities}
+        toTrack={importStravaActivityAsTrack}
+        empty="No se encontraron actividades con recorrido."
+        render={(activity) => ({
+          title: activity.name,
+          detail: `${formatDistance(activity.distanceMeters)} · ${new Date(activity.startDate).toLocaleDateString()}`,
+        })}
+      />
+    </StravaGate>
+  )
+}
+
+/** Loads a list of Strava items once and lets the user import one as the current track. */
+function StravaList<T extends StravaRouteSummary | StravaActivitySummary>({
+  load,
+  toTrack,
+  render,
+  empty,
+}: {
+  load: () => Promise<T[] | null>
+  toTrack: (item: T) => Promise<Track>
+  render: (item: T) => { title: string; detail: string }
+  empty: string
+}) {
+  const { dispatch } = useTrackContext()
+  const { markDisconnected } = useStrava()
+  const [items, setItems] = useState<T[] | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [importingId, setImportingId] = useState<T['id'] | null>(null)
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    if (params.has('stravaConnected') || params.has('stravaError')) {
-      window.history.replaceState({}, '', window.location.pathname)
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!connected) return
     let cancelled = false
-    fetchStravaActivities()
+    load()
       .then((result) => {
         if (cancelled) return
-        if (result === null) {
-          setConnected(false)
-          return
-        }
-        setActivities(result)
+        if (result === null) markDisconnected()
+        else setItems(result)
       })
-      .catch(() => {
-        if (!cancelled) setError('No se pudieron cargar las actividades de Strava.')
+      .catch((err: unknown) => {
+        if (!cancelled) setError(err instanceof Error ? err.message : 'Error al cargar desde Strava.')
       })
     return () => {
       cancelled = true
     }
-  }, [connected, setConnected])
+  }, [load, markDisconnected])
 
-  async function handleImport(activity: StravaActivitySummary) {
+  async function handleImport(item: T) {
     setError(null)
-    setImportingId(activity.id)
+    setImportingId(item.id)
     try {
-      const track = await importStravaActivityAsTrack(activity)
-      dispatch({ type: 'LOAD_TRACK', track })
-    } catch {
-      setError('No se pudo importar esa actividad.')
+      dispatch({ type: 'LOAD_TRACK', track: await toTrack(item) })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo importar.')
     } finally {
       setImportingId(null)
     }
   }
 
-  async function handleDisconnect() {
-    await disconnectStrava()
-    setConnected(false)
-    setActivities(null)
-  }
-
-  if (!connected) {
-    return (
-      <div className="space-y-3 py-2">
-        <p className="text-sm text-gray-500 dark:text-gray-400">
-          Conecta tu cuenta de Strava para importar una actividad directamente.
-        </p>
-        {error && <p className="text-sm text-red-600">{error}</p>}
-        <Button onClick={() => (window.location.href = '/api/strava/login')}>Conectar con Strava</Button>
-      </div>
-    )
-  }
+  if (error && !items) return <p className="py-1 text-xs text-red-600">{error}</p>
+  if (!items) return <Spinner size="sm" className="my-3" />
+  if (items.length === 0) return <p className="py-1 text-xs text-gray-500 dark:text-gray-400">{empty}</p>
 
   return (
-    <div className="space-y-3 py-2">
-      <div className="flex items-center justify-between">
-        <p className="text-sm text-gray-500 dark:text-gray-400">Tus actividades recientes:</p>
-        <Button size="xs" color="light" onClick={handleDisconnect}>
-          Desconectar
-        </Button>
-      </div>
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      {loading && <Spinner size="sm" />}
-      {!loading && activities && activities.length === 0 && (
-        <p className="text-sm text-gray-400">No se encontraron actividades con recorrido.</p>
-      )}
-      <ul className="max-h-64 space-y-1 overflow-y-auto">
-        {activities?.map((activity) => (
-          <li
-            key={activity.id}
-            className="flex items-center justify-between gap-2 rounded border border-gray-200 p-2 dark:border-gray-700"
-          >
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-gray-800 dark:text-gray-100">{activity.name}</p>
-              <p className="text-xs text-gray-400">
-                {formatDistance(activity.distanceMeters)} ·{' '}
-                {new Date(activity.startDate).toLocaleDateString()}
-              </p>
-            </div>
-            <Button size="xs" disabled={importingId === activity.id} onClick={() => handleImport(activity)}>
-              {importingId === activity.id ? 'Importando…' : 'Importar'}
-            </Button>
-          </li>
-        ))}
+    <div className="space-y-2">
+      {error && <p className="text-xs text-red-600">{error}</p>}
+      <ul className="-mx-1 max-h-[min(20rem,50vh)] divide-y divide-gray-100 overflow-y-auto dark:divide-gray-800">
+        {items.map((item) => {
+          const { title, detail } = render(item)
+          return (
+            <li key={item.id} className="flex items-center justify-between gap-3 px-1 py-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-gray-800 dark:text-gray-100">{title}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400">{detail}</p>
+              </div>
+              <ToolButton disabled={importingId !== null} onClick={() => void handleImport(item)}>
+                {importingId === item.id ? 'Importando…' : 'Importar'}
+              </ToolButton>
+            </li>
+          )
+        })}
       </ul>
     </div>
   )
