@@ -1,5 +1,5 @@
 import { Button, FileInput, Modal, ModalBody, ModalHeader, Spinner, TabItem, Tabs } from 'flowbite-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { buildTrackPoints, totalElevationGain } from '../lib/geo'
 import { parseGpx, parseGpxName } from '../lib/gpx'
 import {
@@ -83,36 +83,41 @@ function StravaImportTab() {
   const { dispatch } = useTrackContext()
   const [connected, setConnected] = useStravaConnected()
   const [activities, setActivities] = useState<StravaActivitySummary[] | null>(null)
-  const [loading, setLoading] = useState(false)
   const [importingId, setImportingId] = useState<number | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const hasCheckedQueryRef = useRef(false)
+  // After the OAuth redirect lands back on "/", surface any error Strava/the callback
+  // endpoint reported (the query string itself is cleaned up in the effect below).
+  const [error, setError] = useState<string | null>(() =>
+    new URLSearchParams(window.location.search).get('stravaError')
+      ? 'No se pudo conectar con Strava. Inténtalo de nuevo.'
+      : null,
+  )
+  const loading = connected && activities === null && error === null
 
-  // After the OAuth redirect lands back on "/", clean up the query string and surface any
-  // error Strava/the callback endpoint reported.
   useEffect(() => {
-    if (hasCheckedQueryRef.current) return
-    hasCheckedQueryRef.current = true
     const params = new URLSearchParams(window.location.search)
     if (params.has('stravaConnected') || params.has('stravaError')) {
-      if (params.get('stravaError')) setError('No se pudo conectar con Strava. Inténtalo de nuevo.')
       window.history.replaceState({}, '', window.location.pathname)
     }
   }, [])
 
   useEffect(() => {
     if (!connected) return
-    setLoading(true)
+    let cancelled = false
     fetchStravaActivities()
       .then((result) => {
+        if (cancelled) return
         if (result === null) {
           setConnected(false)
           return
         }
         setActivities(result)
       })
-      .catch(() => setError('No se pudieron cargar las actividades de Strava.'))
-      .finally(() => setLoading(false))
+      .catch(() => {
+        if (!cancelled) setError('No se pudieron cargar las actividades de Strava.')
+      })
+    return () => {
+      cancelled = true
+    }
   }, [connected, setConnected])
 
   async function handleImport(activity: StravaActivitySummary) {
