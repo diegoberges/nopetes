@@ -3,6 +3,7 @@ import { MapView } from './components/MapView'
 import { Timeline } from './components/Timeline'
 import { TopBar } from './components/TopBar'
 import { useTrackContext } from './state/TrackContext'
+import { StravaProvider } from './state/StravaProvider'
 import { TrackProvider } from './state/TrackProvider'
 
 /** Esc closes the import panel, cancels the active tool or closes the inspector; Delete/Backspace removes the selected
@@ -48,8 +49,10 @@ function PlannerLayout() {
 
 export default function App() {
   return (
-    <TrackProvider>
-      <PlannerLayout />
-    </TrackProvider>
+    <StravaProvider>
+      <TrackProvider>
+        <PlannerLayout />
+      </TrackProvider>
+    </StravaProvider>
   )
 }

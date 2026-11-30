@@ -117,3 +117,99 @@ export async function fetchActivityStreams(
   if (!res.ok) throw new Error(`Strava streams request failed: ${res.status}`)
   return (await res.json()) as { latlng?: { data: [number, number][] }; altitude?: { data: number[] } }
 }
+
+async function stravaGet<T>(accessToken: string, path: string): Promise<T> {
+  const res = await fetch(`${STRAVA_API_BASE}${path}`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  })
+  if (!res.ok) throw new Error(`Strava request ${path} failed: ${res.status}`)
+  return (await res.json()) as T
+}
+
+export interface StravaAthlete {
+  id: number
+  firstName: string
+  lastName: string
+  avatarUrl: string | null
+}
+
+export async function fetchAthlete(accessToken: string): Promise<StravaAthlete> {
+  const a = await stravaGet<{
+    id: number
+    firstname?: string
+    lastname?: string
+    profile_medium?: string
+    profile?: string
+  }>(accessToken, '/athlete')
+  // Strava returns a relative placeholder ("avatar/athlete/medium.png") when there's no photo.
+  const avatar = a.profile_medium ?? a.profile ?? null
+  return {
+    id: a.id,
+    firstName: a.firstname ?? '',
+    lastName: a.lastname ?? '',
+    avatarUrl: avatar && /^https?:\/\//.test(avatar) ? avatar : null,
+  }
+}
+
+export interface StravaRouteSummary {
+  /** Route ids exceed Number.MAX_SAFE_INTEGER, so they're passed around as strings. */
+  id: string
+  name: string
+  kind: 'run' | 'ride' | 'other'
+  distanceMeters: number
+  elevationGainMeters: number
+  updatedAt: string | null
+  private: boolean
+}
+
+const ROUTE_KIND: Record<number, StravaRouteSummary['kind']> = { 1: 'ride', 2: 'run' }
+
+export async function fetchAthleteRoutes(
+  accessToken: string,
+  athleteId: number,
+): Promise<StravaRouteSummary[]> {
+  const routes = await stravaGet<
+    {
+      id_str: string
+      name: string
+      type: number
+      distance: number
+      elevation_gain: number
+      updated_at?: string
+      created_at?: string
+      private: boolean
+    }[]
+  >(accessToken, `/athletes/${athleteId}/routes?per_page=50`)
+
+  return routes.map((r) => ({
+    id: r.id_str,
+    name: r.name,
+    kind: ROUTE_KIND[r.type] ?? 'other',
+    distanceMeters: r.distance,
+    elevationGainMeters: r.elevation_gain,
+    updatedAt: r.updated_at ?? r.created_at ?? null,
+    private: r.private,
+  }))
+}
+
+type StreamEntry = { type: string; data: unknown[] }
+
+/** A route's streams normalized to the same `{ latlng, altitude }` shape as activity streams.
+ * The route streams endpoint answers with an array of `{ type, data }` entries. */
+export async function fetchRouteStreams(
+  accessToken: string,
+  routeId: string,
+): Promise<{ latlng?: { data: [number, number][] }; altitude?: { data: number[] } }> {
+  const raw = await stravaGet<StreamEntry[] | Record<string, StreamEntry>>(
+    accessToken,
+    `/routes/${routeId}/streams`,
+  )
+  const entries = Array.isArray(raw) ? raw : Object.entries(raw).map(([type, v]) => ({ ...v, type }))
+  const byType = new Map(entries.map((e) => [e.type, e.data]))
+  const latlng = byType.get('latlng') as [number, number][] | undefined
+  const altitude = byType.get('altitude') as number[] | undefined
+  return {
+    latlng: latlng ? { data: latlng } : undefined,
+    altitude: altitude ? { data: altitude } : undefined,
+  }
+}

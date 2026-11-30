@@ -17,8 +17,10 @@ export interface Track {
   id: string
   name: string
   source: TrackSource
-  /** Present when source === 'strava'. */
+  /** Present when imported from a Strava activity. */
   sourceActivityId?: number
+  /** Present when imported from a Strava route (64-bit id, kept as a string). */
+  sourceRouteId?: string
   /** Sorted ascending by `distance`. */
   points: TrackPoint[]
   totalDistanceMeters: number
