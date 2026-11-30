@@ -12,7 +12,6 @@ import {
 } from 'react-leaflet'
 import { findNearestIndexByLatLng, interpolateAtDistance } from '../lib/geo'
 import { MAP_STYLES } from '../lib/mapStyles'
-import { comparePace, PACE_COMPARISON_COLORS } from '../lib/pace'
 import { useTrackContext } from '../state/TrackContext'
 import type { FeedMarker } from '../types/track'
 import { FEED_MARKER_STYLE } from './feedMarkers'
@@ -111,53 +110,6 @@ function RoutePolyline() {
   )
 }
 
-/** Re-draws each pace zone's stretch of the route on top of the base line, colored by
- * whether it's faster/slower than the global pace — same colors as the profile bands. */
-function ZoneSegments() {
-  const { state, dispatch } = useTrackContext()
-  const hoverHandlers = useRouteHoverHandlers()
-  const selectedId = state.ui.selection?.kind === 'zone' ? state.ui.selection.id : null
-  const track = state.track
-  const segments = useMemo(() => {
-    if (!track) return []
-    return state.zones.map((zone) => {
-      const positions: [number, number][] = []
-      const start = interpolateAtDistance(track.points, zone.startDistanceMeters)
-      if (start) positions.push([start.lat, start.lon])
-      for (const p of track.points) {
-        if (p.distance > zone.startDistanceMeters && p.distance < zone.endDistanceMeters)
-          positions.push([p.lat, p.lon])
-      }
-      const end = interpolateAtDistance(track.points, zone.endDistanceMeters)
-      if (end) positions.push([end.lat, end.lon])
-      const color =
-        PACE_COMPARISON_COLORS[comparePace(zone.paceSecPerKm, state.settings.globalPaceSecPerKm)].border
-      return { id: zone.id, positions, color }
-    })
-  }, [track, state.zones, state.settings.globalPaceSecPerKm])
-
-  return (
-    <>
-      {segments.map((s) => (
-        <Polyline
-          key={s.id}
-          positions={s.positions}
-          eventHandlers={{
-            ...hoverHandlers,
-            click: () => dispatch({ type: 'SELECT', selection: { kind: 'zone', id: s.id } }),
-          }}
-          pathOptions={{
-            color: s.color,
-            weight: s.id === selectedId ? 9 : 6,
-            opacity: 1,
-            bubblingMouseEvents: false,
-          }}
-        />
-      ))}
-    </>
-  )
-}
-
 /** Highlights the point on the map matching the current hoverDistanceMeters, whichever side
  * (map or timeline) originated the hover, with a card showing timing and expected weather. */
 function HoverPositionMarker() {
@@ -236,7 +188,6 @@ export function MapView() {
         <FitBoundsOnLoad trackId={state.track?.id ?? null} />
         <DeselectOnMapClick />
         <RoutePolyline />
-        <ZoneSegments />
         <WindArrows />
         <HoverPositionMarker />
         <FeedMarkerPins />

@@ -253,7 +253,7 @@ function HoverReadout({ grades }: Readonly<{ grades: number[] }>) {
   const points = state.track?.points
   if (!info) {
     return (
-      <p className="ml-auto hidden text-xs text-gray-400 md:block">
+      <p className="ml-auto hidden text-xs text-gray-500 2xl:block">
         Pasa el ratón por el perfil o el mapa para ver km, altitud, paso y tiempo
       </p>
     )

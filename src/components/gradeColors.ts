@@ -14,13 +14,13 @@ export interface GradeBand {
 export const GRADE_COLOR_WINDOW_METERS = 250
 
 export const GRADE_BANDS: readonly GradeBand[] = [
-  { min: -Infinity, color: '#b4c2d1', label: 'bajada fuerte' },
-  { min: -5, color: '#d8e0e8', label: 'bajada' },
-  { min: -2, color: '#eeebe5', label: 'llano' },
+  { min: -Infinity, color: '#93a9c2', label: '< −5 %' },
+  { min: -5, color: '#c3d1e0', label: '−5 a −2 %' },
+  { min: -2, color: '#efebe4', label: 'llano' },
   { min: 3, color: '#e8d6b3', label: '3–6 %' },
   { min: 6, color: '#d6ac74', label: '6–10 %' },
   { min: 10, color: '#b27a4a', label: '10–15 %' },
-  { min: 15, color: '#7d4a2a', label: '+15 %' },
+  { min: 15, color: '#7d4a2a', label: '> 15 %' },
 ]
 
 /** Index into GRADE_BANDS for a grade in percent. */
