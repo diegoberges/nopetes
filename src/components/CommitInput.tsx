@@ -21,8 +21,9 @@ export function CommitInput<T>({
   /** Returns `undefined` when the text is invalid. */
   parse: (text: string) => T | undefined
   onCommit: (value: T) => void
-  /** Shown under the field when the typed text can't be parsed, e.g. "Usa m:ss, como 5:30". */
-  invalidMessage?: string
+  /** Shown under the field when the typed text can't be parsed, e.g. "Usa m:ss, como 5:30".
+   * A function gets the typed text, for messages that depend on it. */
+  invalidMessage?: string | ((text: string) => string)
 } & Omit<TextInputProps, 'value' | 'onChange' | 'onBlur' | 'onFocus' | 'onKeyDown' | 'color'>) {
   const [draft, setDraft] = useState<string | null>(null)
   const [invalid, setInvalid] = useState(false)
@@ -74,7 +75,7 @@ export function CommitInput<T>({
           role="alert"
           className="absolute top-full left-0 z-[1200] mt-1 rounded border border-red-200 bg-white px-1.5 py-0.5 text-[11px] whitespace-nowrap text-red-700 shadow-sm"
         >
-          {invalidMessage}
+          {typeof invalidMessage === 'function' ? invalidMessage(draft ?? '') : invalidMessage}
         </span>
       )}
     </span>

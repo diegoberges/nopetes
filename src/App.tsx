@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
+import { GpxDropZone } from './components/GpxDropZone'
 import { MapView } from './components/MapView'
+import { SHORTCUTS_POPOVER_ID } from './components/ShortcutsHelp'
 import { Timeline } from './components/Timeline'
 import { TopBar } from './components/TopBar'
 import { useTrackContext } from './state/TrackContext'
@@ -8,7 +10,7 @@ import { TrackProvider } from './state/TrackProvider'
 import { WeatherProvider } from './state/WeatherProvider'
 
 /** Esc closes the import panel, cancels the active tool or closes the inspector; Delete/Backspace removes the selected
- * zone or marker; Cmd/Ctrl+Z undoes the last change to the route or plan (all ignored while typing in an input, which
+ * zone or marker; Cmd/Ctrl+Z undoes the last change to the route or plan; ? shows the shortcuts (all ignored while typing in an input, which
  * keeps its own text undo). */
 function useKeyboardShortcuts() {
   const { state, dispatch } = useTrackContext()
@@ -23,6 +25,9 @@ function useKeyboardShortcuts() {
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
         e.preventDefault()
         dispatch({ type: 'UNDO' })
+      } else if (e.key === '?') {
+        e.preventDefault()
+        document.getElementById(SHORTCUTS_POPOVER_ID)?.togglePopover()
       } else if (e.key === 'Escape') {
         if (importPanelOpen) dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: false })
         else if (tool) dispatch({ type: 'SET_TOOL', tool: null })
@@ -48,6 +53,7 @@ function PlannerLayout() {
       <TopBar />
       <MapView />
       <Timeline />
+      <GpxDropZone />
     </div>
   )
 }

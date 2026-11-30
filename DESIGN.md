@@ -262,11 +262,11 @@ A segmented control in the map's top-right corner. A 6px-cornered Sheet containe
 
 ### Top-bar stat
 
-A `dt`/`dd` pair: an 11px Graphite label above a tabular figure. The emphasised variant (estimated time) uses Figure Hero in Route Blue.
+A `dt`/`dd` pair: an 11px Graphite label above a tabular figure. The one emphasised figure, "Tiempo total", uses Figure Hero in Route Blue and is an editable field: typing a finish time ("1:45", "3h30", "45:30", read by what makes sense for the route's distance) sets the target pace that gives it, with zones keeping their own pace. Typing a pace updates the total the same way.
 
 ### Elevation timeline (signature)
 
-The plan's main editing surface. The elevation is a slate line (1.5px, `route-slate`) over an area filled with the terrain ramp by grade, with similar consecutive segments merged into calm blocks. Pace zones are full-height bands at about 14% fill, coloured by the Data Colour Rule, with their pace as a label in the zone's ink colour. The grade legend sits in the toolbar where tool hints appear, and the hover readout includes the grade (`pend`). Feed pins sit on top, and clock-time ticks run along the profile. The optional wind lane runs along the bottom. Hovering draws a Route Blue crosshair with a dot, mirrored on the map, and fills the readout row. Tools are armed from the toolbar and used directly on the profile: drag for a zone, click for a feed.
+The plan's main editing surface. The elevation is a slate line (1.5px, `route-slate`) over an area filled with the terrain ramp by grade, with similar consecutive segments merged into calm blocks. Pace zones are full-height bands at about 14% fill, coloured by the Data Colour Rule, with their pace as a label in the zone's ink colour. The grade legend sits in the toolbar. A fixed 24px status line sits between the toolbar and the profile, so hovering never resizes the profile. It holds the hover readout (km, alt, `pend`, paso, ritmo, weather) or, when idle, the next step: set a pace or total time, then mark the first zone or feed, then a reminder of the shortcuts. An armed tool's hint shows there in Route Blue. Zone edges show a small white grip on hover and on the selected zone. The profile is keyboard-operable: arrows move the crosshair (Shift for 1 km), Enter places the armed tool (twice for a zone) or opens what's under it. Feed pins sit on top, and clock-time ticks run along the profile. The optional wind lane runs along the bottom. Hovering draws a Route Blue crosshair with a dot, mirrored on the map, and fills the readout row. Tools are armed from the toolbar and used directly on the profile: drag for a zone, click for a feed.
 
 ### Band tabs (Perfil | Plan)
 
@@ -287,6 +287,14 @@ A small Sheet card with Map card shadow, centred near the bottom of the map abov
 ### Field errors
 
 A value that can't be parsed stays in the field instead of being discarded. The field turns to the failure style, and a small white tag with a red-200 border and red-700 text under it says how to write the value ("Usa min:seg por km, como 5:30", "Usa HH:MM, como 08:30"). Escape restores the previous value.
+
+### First steps (no route)
+
+Before any route is loaded, the band shows three numbered steps in a row: load the route, set a pace or time, then mark zones and feeds and take the plan away. Each has an Ink title and a Graphite line, with the number in mono Route Blue because the order is the information. On a first visit the import panel opens by itself. A `.gpx` can be dropped anywhere on the page; a dashed Route Blue frame says what will happen, and over an existing route it works like "Cambiar ruta".
+
+### Shortcuts help
+
+A round "?" button at the right of the timeline toolbar (and the "?" key) opens a light-dismiss popover anchored bottom-right. It holds a list of `kbd` keys and what they do. There is no tour: hints live where the action is.
 
 ### Point card (map hover)
 

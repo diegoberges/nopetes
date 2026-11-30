@@ -12,8 +12,8 @@ const DEBOUNCE_MS = 300
 export function loadInitialState(): AppState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw)
-      return { ...initialAppState, ui: { ...initialAppState.ui, importPanelOpen: returningFromStrava() } }
+    // First visit: open the import panel straight away, loading a route is the only first step.
+    if (!raw) return { ...initialAppState, ui: { ...initialAppState.ui, importPanelOpen: true } }
     const parsed = JSON.parse(raw) as Partial<PersistedAppState> | null
     if (!parsed || typeof parsed !== 'object') return initialAppState
     const track = parsed.track ?? null

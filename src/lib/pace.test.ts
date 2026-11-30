@@ -6,6 +6,7 @@ import {
   formatElevation,
   formatKm,
   formatPace,
+  parseDuration,
   parseKm,
   parsePace,
   parsePaceInput,
@@ -120,5 +121,27 @@ describe('parseTimeOfDay', () => {
     expect(parseTimeOfDay('8:60')).toBeUndefined()
     expect(parseTimeOfDay('abc')).toBeUndefined()
     expect(parseTimeOfDay('8:3')).toBeUndefined()
+  })
+})
+
+describe('parseDuration', () => {
+  it('reads h:mm:ss and 3h30 forms', () => {
+    expect(parseDuration('1:45:30', 21097)).toBe(6330)
+    expect(parseDuration('3h30', 42195)).toBe(12600)
+    expect(parseDuration('3h', 42195)).toBe(10800)
+    expect(parseDuration(' 4h 05m ', 42195)).toBe(14700)
+  })
+
+  it('reads a:bb by what makes sense for the distance', () => {
+    expect(parseDuration('1:45', 21097)).toBe(6300) // half: 1 h 45 min
+    expect(parseDuration('45:30', 10000)).toBe(2730) // 10K: 45 min 30 s
+    expect(parseDuration('12:30', 100000)).toBe(45000) // ultra: 12 h 30 min
+    expect(parseDuration('18:20', 5000)).toBe(1100) // 5K: 18 min 20 s
+  })
+
+  it('rejects anything else', () => {
+    expect(parseDuration('abc', 10000)).toBeUndefined()
+    expect(parseDuration('1:75', 10000)).toBeUndefined()
+    expect(parseDuration('', 10000)).toBeUndefined()
   })
 })

@@ -4,13 +4,13 @@ import { formatClock } from '../lib/plan'
 import { usePlan } from '../lib/usePlan'
 import { findNearestIndexByDistance } from '../lib/geo'
 import { segmentGrades } from '../lib/terrain'
-import { usePointInfo } from '../lib/usePointInfo'
+import { usePointInfo, type PointInfo } from '../lib/usePointInfo'
 import { useWindAlongRoute } from '../lib/useWindAlongRoute'
 import { useElementSize } from '../lib/useElementSize'
 import { zoneRangeFromDrag } from '../lib/zones'
 import { useTrackContext } from '../state/TrackContext'
 import { raceStartOf } from '../state/trackReducer'
-import type { TimelineTool } from '../types/track'
+import type { AppState, Selection, TimelineTool } from '../types/track'
 import { AxesGrid } from './elevation/AxesGrid'
 import { ElevationPath } from './elevation/ElevationPath'
 import { HoverCrosshair } from './elevation/HoverCrosshair'
@@ -25,6 +25,7 @@ import { useSplitInterval } from '../lib/useSplitInterval'
 import { PlanActions } from './PlanPrint'
 import { PlanSheetTable } from './PlanSheet'
 import { GRADE_BANDS, GRADE_COLOR_WINDOW_METERS } from './gradeColors'
+import { ShortcutsHelp } from './ShortcutsHelp'
 import { ToolButton } from './ui'
 import { WindArrow } from './WeatherBits'
 import { RELATIVE_WIND_COLOR, RELATIVE_WIND_LABEL } from './weatherLabels'
@@ -34,10 +35,14 @@ const FALLBACK_ZONE_PACE_SEC_PER_KM = 360
 
 const SECTION_CLASS = 'flex h-[clamp(220px,34vh,340px)] shrink-0 flex-col border-t border-gray-200 bg-white'
 
+/** Keyboard cursor step along the profile, and how close a feed must be to open it. */
+const KEYBOARD_STEP_METERS = 100
+const KEYBOARD_PICK_METERS = 250
+
 const TOOL_HINTS: Record<TimelineTool, string> = {
-  zone: 'Arrastra sobre el perfil para marcar la zona (o haz clic para 1 km)',
-  food: 'Haz clic en el perfil para colocar la comida',
-  drink: 'Haz clic en el perfil para colocar el agua',
+  zone: 'Arrastra sobre el perfil para marcar la zona (clic: 1 km; teclado: flechas e Intro)',
+  food: 'Haz clic en el perfil para colocar la comida (o flechas e Intro)',
+  drink: 'Haz clic en el perfil para colocar el agua (o flechas e Intro)',
 }
 
 /** The race timeline: elevation profile with pace zones and feed markers on top. Everything
@@ -63,16 +68,7 @@ export function Timeline() {
   }, [track, width, height, laneHeight])
   const grades = useMemo(() => (track ? segmentGrades(track.points, GRADE_COLOR_WINDOW_METERS) : []), [track])
 
-  if (!track) {
-    return (
-      <section className={`${SECTION_CLASS} items-center justify-center px-4 text-center`}>
-        <p className="text-sm text-gray-400">
-          Aquí verás el perfil de la ruta. Usa <span className="font-medium">Importar ruta</span> (arriba a la
-          derecha) para cargar un GPX o una de tus rutas de Strava.
-        </p>
-      </section>
-    )
-  }
+  if (!track) return <FirstSteps />
   const total = track.totalDistanceMeters
   const totalSeconds = plan.etaAt(total)
 
@@ -102,8 +98,11 @@ export function Timeline() {
   }
 
   function handlePointerUp() {
-    if (!draft) return
-    const range = zoneRangeFromDrag(state.zones, draft.anchor, draft.current, total)
+    if (draft) finishZone(draft)
+  }
+
+  function finishZone(d: { anchor: number; current: number }) {
+    const range = zoneRangeFromDrag(state.zones, d.anchor, d.current, total)
     setDraft(null)
     if (!range) return
     dispatch({
@@ -115,6 +114,59 @@ export function Timeline() {
         paceSecPerKm: state.settings.globalPaceSecPerKm ?? FALLBACK_ZONE_PACE_SEC_PER_KM,
       },
     })
+  }
+
+  /** The profile works from the keyboard too: arrows move a cursor along the route (Shift for
+   * 1 km steps) and Enter places the armed tool there (twice for a zone: start, then end), or
+   * opens the zone or feed under the cursor. */
+  function handleKeyDown(e: React.KeyboardEvent<SVGSVGElement>) {
+    const cursor = state.hoverDistanceMeters ?? draft?.current ?? 0
+    const step = e.shiftKey ? 1000 : KEYBOARD_STEP_METERS
+    const moves: Record<string, number> = {
+      ArrowRight: cursor + step,
+      ArrowUp: cursor + step,
+      ArrowLeft: cursor - step,
+      ArrowDown: cursor - step,
+      PageUp: cursor + 5000,
+      PageDown: cursor - 5000,
+      Home: 0,
+      End: total,
+    }
+    if (e.key in moves) {
+      e.preventDefault()
+      const next = Math.min(Math.max(moves[e.key], 0), total)
+      dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: next })
+      if (draft) setDraft({ ...draft, current: next })
+      return
+    }
+    if (e.key === 'Escape' && draft) {
+      setDraft(null)
+      return
+    }
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    e.preventDefault()
+    if (tool === 'zone') {
+      if (draft) finishZone({ ...draft, current: cursor })
+      else setDraft({ anchor: cursor, current: cursor })
+    } else if (tool === 'food' || tool === 'drink') {
+      dispatch({
+        type: 'ADD_MARKER',
+        marker: { id: crypto.randomUUID(), type: tool, distanceMeters: cursor },
+      })
+    } else {
+      const selection = selectionAt(cursor)
+      if (selection) dispatch({ type: 'SELECT', selection })
+    }
+  }
+
+  function selectionAt(d: number): Selection | null {
+    const near = state.markers
+      .map((m) => ({ m, gap: Math.abs(m.distanceMeters - d) }))
+      .filter(({ gap }) => gap <= KEYBOARD_PICK_METERS)
+      .sort((a, b) => a.gap - b.gap)[0]
+    if (near) return { kind: 'marker', id: near.m.id }
+    const zone = state.zones.find((z) => d >= z.startDistanceMeters && d <= z.endDistanceMeters)
+    return zone ? { kind: 'zone', id: zone.id } : null
   }
 
   const draftRange = draft
@@ -170,12 +222,10 @@ export function Timeline() {
               />
               Ajustar por desnivel
             </label>
-            {tool ? (
-              <p className="ml-1 hidden text-xs text-gray-500 sm:block">{`${TOOL_HINTS[tool]} · Esc para cancelar`}</p>
-            ) : (
-              <GradeLegend />
-            )}
-            <HoverReadout grades={grades} />
+            <GradeLegend />
+            <div className="ml-auto">
+              <ShortcutsHelp />
+            </div>
           </>
         )}
       </div>
@@ -190,78 +240,131 @@ export function Timeline() {
           <PlanSheetTable split={split} />
         </div>
       )}
-      {/* The profile stays mounted (hidden) on the Plan tab so its size observer keeps working. */}
+      {/* The profile stays mounted (hidden) on the Plan tab so its size observer keeps working.
+          The status line has a fixed height, so hovering never resizes the profile. */}
       <div
-        ref={containerRef}
         id="band-panel-profile"
         role="tabpanel"
         aria-labelledby="band-tab-profile"
         hidden={view !== 'profile'}
-        className="relative min-h-0 flex-1"
+        className="flex min-h-0 flex-1 flex-col"
       >
-        {scales && (
-          <svg
-            ref={svgRef}
-            width={width}
-            height={height}
-            className={`absolute inset-0 touch-none select-none ${tool ? 'cursor-crosshair' : ''}`}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerLeave={() => dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: null })}
-          >
-            <AxesGrid scales={scales} />
-            <ZoneBands scales={scales} />
-            <ElevationPath points={track.points} grades={grades} scales={scales} />
-            {totalSeconds !== null && totalSeconds > 0 && (
-              <TimeTicks
+        <ProfileStatus grades={grades} zoneStarted={draft !== null} />
+        <div ref={containerRef} className="relative min-h-0 flex-1">
+          {scales && (
+            <svg
+              ref={svgRef}
+              width={width}
+              height={height}
+              role="slider"
+              tabIndex={0}
+              aria-label="Perfil de la ruta"
+              aria-roledescription="perfil"
+              aria-valuemin={0}
+              aria-valuemax={Math.round(total)}
+              aria-valuenow={Math.round(state.hoverDistanceMeters ?? 0)}
+              aria-valuetext={`km ${((state.hoverDistanceMeters ?? 0) / 1000).toFixed(1)}`}
+              aria-keyshortcuts="ArrowLeft ArrowRight Enter"
+              className={`absolute inset-0 touch-none select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 ${tool ? 'cursor-crosshair' : ''}`}
+              onKeyDown={handleKeyDown}
+              onBlur={() => {
+                setDraft(null)
+                dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: null })
+              }}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerLeave={() => dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: null })}
+            >
+              <AxesGrid scales={scales} />
+              <ZoneBands scales={scales} />
+              <ElevationPath points={track.points} grades={grades} scales={scales} />
+              {totalSeconds !== null && totalSeconds > 0 && (
+                <TimeTicks
+                  scales={scales}
+                  totalSeconds={totalSeconds}
+                  distanceAt={plan.distanceAt}
+                  raceStart={raceStart}
+                />
+              )}
+              {draftRange && (
+                <rect
+                  x={scales.x(draftRange.start)}
+                  y={scales.top}
+                  width={Math.max(scales.x(draftRange.end) - scales.x(draftRange.start), 1)}
+                  height={scales.bottom - scales.top}
+                  className="pointer-events-none fill-blue-500/20 stroke-blue-600"
+                  strokeDasharray="4 3"
+                />
+              )}
+              <WindLane points={wind} scales={scales} total={total} />
+              <MarkerPins scales={scales} />
+              <HoverCrosshair
+                points={track.points}
+                hoverDistanceMeters={state.hoverDistanceMeters}
                 scales={scales}
-                totalSeconds={totalSeconds}
-                distanceAt={plan.distanceAt}
-                raceStart={raceStart}
               />
-            )}
-            {draftRange && (
-              <rect
-                x={scales.x(draftRange.start)}
-                y={scales.top}
-                width={Math.max(scales.x(draftRange.end) - scales.x(draftRange.start), 1)}
-                height={scales.bottom - scales.top}
-                className="pointer-events-none fill-blue-500/20 stroke-blue-600"
-                strokeDasharray="4 3"
-              />
-            )}
-            <WindLane points={wind} scales={scales} total={total} />
-            <MarkerPins scales={scales} />
-            <HoverCrosshair
-              points={track.points}
-              hoverDistanceMeters={state.hoverDistanceMeters}
-              scales={scales}
-            />
-          </svg>
-        )}
+            </svg>
+          )}
+        </div>
       </div>
     </section>
   )
 }
 
-/** Live readout for the hovered point: where you are, how high, when you'll get there, at
- * what pace and (with a race start) the expected weather. */
-function HoverReadout({ grades }: Readonly<{ grades: number[] }>) {
+/** One fixed line above the profile. While you move over the route it reads out the point
+ * (km, altitude, grade, passage time, pace and weather); otherwise it says what to do next:
+ * set a pace, mark the first zone or feed, or how to use the armed tool. */
+function ProfileStatus({ grades, zoneStarted }: Readonly<{ grades: number[]; zoneStarted: boolean }>) {
   const { state } = useTrackContext()
   const info = usePointInfo(state.hoverDistanceMeters)
-  const points = state.track?.points
-  if (!info) {
+  const tool = state.ui.tool
+  const message = statusMessage(state, zoneStarted)
+
+  return (
+    <div className="flex h-6 shrink-0 items-center gap-4 overflow-hidden px-3 text-xs whitespace-nowrap">
+      {(tool || !info) && (
+        <p className={`min-w-0 truncate ${tool ? 'text-blue-700' : 'text-gray-500'}`}>{message}</p>
+      )}
+      {info && <PointReadout info={info} grades={grades} />}
+    </div>
+  )
+}
+
+function statusMessage(state: AppState, zoneStarted: boolean): React.ReactNode {
+  const tool = state.ui.tool
+  if (tool === 'zone' && zoneStarted)
+    return 'Mueve con las flechas y pulsa Intro para cerrar la zona · Esc para cancelar'
+  if (tool) return `${TOOL_HINTS[tool]} · Esc para cancelar`
+  if (state.settings.globalPaceSecPerKm === null && state.zones.length === 0) {
     return (
-      <p className="ml-auto hidden text-xs text-gray-500 2xl:block">
-        Pasa el ratón por el perfil o el mapa para ver km, altitud, paso y tiempo
-      </p>
+      <>
+        Empieza por el <Strong>ritmo objetivo</Strong> o el <Strong>tiempo total</Strong>, arriba: así sabrás
+        a qué hora pasas por cada punto
+      </>
     )
   }
+  if (state.zones.length === 0 && state.markers.length === 0) {
+    return (
+      <>
+        Con <Strong>Zona de ritmo</Strong> arrastra sobre el perfil para correr un tramo a otro ritmo, y
+        coloca la <Strong>comida</Strong> y el <Strong>agua</Strong>. Todo aparece luego en la pestaña Plan
+      </>
+    )
+  }
+  return 'Pasa el ratón por el perfil o el mapa para ver cada punto · ? muestra los atajos de teclado'
+}
 
+function Strong({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <span className="font-medium text-gray-800">{children}</span>
+}
+
+function PointReadout({ info, grades }: Readonly<{ info: PointInfo; grades: number[] }>) {
+  const { state } = useTrackContext()
+  const points = state.track?.points
   const w = info.weather
   return (
-    <dl className="ml-auto flex flex-wrap items-center gap-x-4 font-mono text-xs tabular-nums text-gray-600">
+    <dl className="ml-auto flex shrink-0 items-center gap-x-4 font-mono tabular-nums text-gray-600">
       <Readout label="km" value={(info.distance / 1000).toFixed(2)} />
       <Readout label="alt" value={formatElevation(info.elevation)} />
       {points && grades.length > 0 && (
@@ -291,6 +394,51 @@ function HoverReadout({ grades }: Readonly<{ grades: number[] }>) {
         </>
       )}
     </dl>
+  )
+}
+
+const FIRST_STEPS: { title: string; text: string }[] = [
+  {
+    title: 'Carga la ruta',
+    text: 'Una ruta de Strava o un archivo .gpx: puedes soltarlo en cualquier parte de la página.',
+  },
+  {
+    title: 'Pon tu ritmo o tu tiempo',
+    text: 'Verás a qué hora pasas por cada punto y el tiempo que se espera allí.',
+  },
+  {
+    title: 'Marca zonas y avituallamientos',
+    text: 'Sobre el perfil. Luego imprime la hoja, cópiala o pásala a tu Garmin.',
+  },
+]
+
+/** The band before any route is loaded: the three steps from nothing to a plan you can take
+ * to the race, and the button for the first one. */
+function FirstSteps() {
+  const { state, dispatch } = useTrackContext()
+  return (
+    <section className={`${SECTION_CLASS} items-center justify-center overflow-y-auto px-4 py-4`}>
+      <div className="w-full max-w-3xl">
+        <ol className="grid gap-x-8 gap-y-3 sm:grid-cols-3">
+          {FIRST_STEPS.map((step, i) => (
+            <li key={step.title} className="flex gap-3">
+              <span className="font-mono text-sm font-semibold text-blue-700 tabular-nums">{i + 1}</span>
+              <div>
+                <h2 className="text-sm font-semibold text-gray-900">{step.title}</h2>
+                <p className="mt-0.5 text-xs leading-relaxed text-gray-600">{step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        {!state.ui.importPanelOpen && (
+          <div className="mt-4 pl-6">
+            <ToolButton active onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: true })}>
+              Importar ruta
+            </ToolButton>
+          </div>
+        )}
+      </div>
+    </section>
   )
 }
 

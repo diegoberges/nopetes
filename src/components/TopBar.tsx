@@ -1,5 +1,12 @@
-import { formatDistance, formatElevation, formatPace, parsePaceInput, parseTimeOfDay } from '../lib/pace'
-import { formatClock } from '../lib/plan'
+import {
+  formatDistance,
+  formatElevation,
+  formatPace,
+  parseDuration,
+  parsePaceInput,
+  parseTimeOfDay,
+} from '../lib/pace'
+import { formatClock, paceForTotalTime } from '../lib/plan'
 import { usePlan } from '../lib/usePlan'
 import { useTrackContext } from '../state/TrackContext'
 import { useWeather, type WeatherContextValue } from '../state/WeatherContext'
@@ -56,12 +63,7 @@ export function TopBar() {
             </dd>
           </div>
           <RaceStartField />
-          <Stat
-            label="Tiempo estimado"
-            value={totalSeconds !== null ? formatClock(totalSeconds) : '—'}
-            title={totalSeconds === null ? 'Indica un ritmo objetivo' : undefined}
-            emphasis
-          />
+          <TotalTimeField totalSeconds={totalSeconds} />
           <Stat
             label="Ritmo medio"
             value={averagePace !== null ? `${formatPace(averagePace)}/km` : '—'}
@@ -106,29 +108,67 @@ export function TopBar() {
   )
 }
 
+/** The finish time, editable: typing a total sets the target pace that gives it (zones keep
+ * their own pace), the same way typing a pace updates the total. */
+function TotalTimeField({ totalSeconds }: { totalSeconds: number | null }) {
+  const { state, dispatch } = useTrackContext()
+  const track = state.track
+  if (!track) return null
+  const total = track.totalDistanceMeters
+
+  function parse(text: string): number | null | undefined {
+    if (text.trim() === '') return null
+    const seconds = parseDuration(text, total)
+    if (seconds === undefined) return undefined
+    return paceForTotalTime(seconds, state.zones, total) ?? undefined
+  }
+
+  function invalidMessage(text: string): string {
+    const seconds = parseDuration(text, total)
+    if (seconds === undefined) return 'Usa h:mm:ss, como 1:45:00'
+    return paceForTotalTime(seconds, state.zones, total) === null && state.zones.length > 0
+      ? 'Las zonas ya suman más tiempo: ajusta sus ritmos'
+      : 'Ese tiempo no es posible'
+  }
+
+  return (
+    <div>
+      <dt className="text-[11px] text-gray-500">
+        <label htmlFor="total-time">Tiempo total</label>
+      </dt>
+      <dd>
+        <CommitInput
+          id="total-time"
+          sizing="sm"
+          title="Escribe el tiempo que quieres hacer y se calcula el ritmo objetivo"
+          className="w-28 [&_input]:py-0.5 [&_input]:font-mono [&_input]:text-lg [&_input]:leading-tight [&_input]:font-semibold [&_input]:text-blue-700 [&_input]:tabular-nums"
+          placeholder="h:mm:ss"
+          value={totalSeconds}
+          format={(v) => (v === null ? '' : formatClock(v))}
+          parse={parse}
+          invalidMessage={invalidMessage}
+          onCommit={(pace) => dispatch({ type: 'SET_GLOBAL_PACE', paceSecPerKm: pace })}
+        />
+      </dd>
+    </div>
+  )
+}
+
 function Stat({
   label,
   value,
   title,
-  emphasis,
   className = '',
 }: {
   label: string
   value: string
   title?: string
-  emphasis?: boolean
   className?: string
 }) {
   return (
     <div className={className} title={title}>
       <dt className="text-[11px] text-gray-500">{label}</dt>
-      <dd
-        className={`font-mono tabular-nums ${
-          emphasis ? 'text-lg leading-tight font-semibold text-blue-700' : 'text-sm text-gray-900'
-        }`}
-      >
-        {value}
-      </dd>
+      <dd className="font-mono text-sm text-gray-900 tabular-nums">{value}</dd>
     </div>
   )
 }
