@@ -37,6 +37,19 @@ Para que el login de Strava funcione en local, registra una app en
 [strava.com/settings/api](https://www.strava.com/settings/api) con **Authorization Callback
 Domain = `localhost`**.
 
+## Calidad
+
+```bash
+npm run lint           # oxlint (falla también con warnings)
+npm run format         # formatea con Prettier
+npm run format:check   # comprueba el formato sin tocar nada
+npm test               # tests unitarios (Vitest)
+npm run test:coverage  # tests + cobertura en coverage/
+```
+
+La CI (`.github/workflows/ci.yml`) ejecuta lint, formato, tests y build en cada PR y en cada
+push a `main`.
+
 ## Build
 
 ```bash
