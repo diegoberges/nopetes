@@ -1,7 +1,7 @@
 # Run Planification
 
 Herramienta sencilla para planificar el ritmo de una carrera: sube un archivo `.gpx` o importa
-una actividad de Strava, visualiza el recorrido en un mapa (con capas intercambiables para
+una de tus rutas de Strava, visualiza el recorrido en un mapa (con capas intercambiables para
 asfalto/trail) y su perfil de elevación, y define un ritmo global, zonas de ritmo específicas
 y puntos de avituallamiento (comida/agua).
 

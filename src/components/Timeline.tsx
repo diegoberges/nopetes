@@ -53,7 +53,7 @@ export function Timeline() {
       <section className={`${SECTION_CLASS} items-center justify-center px-4 text-center`}>
         <p className="text-sm text-gray-400 dark:text-gray-500">
           Aquí verás el perfil de la ruta. Usa <span className="font-medium">Importar ruta</span> (arriba a la
-          derecha) para cargar un GPX o una actividad de Strava.
+          derecha) para cargar un GPX o una de tus rutas de Strava.
         </p>
       </section>
     )

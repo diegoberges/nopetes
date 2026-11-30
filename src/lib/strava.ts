@@ -14,16 +14,10 @@ export interface StravaRouteSummary {
   kind: 'run' | 'ride' | 'other'
   distanceMeters: number
   elevationGainMeters: number
+  /** Strava's estimate of the athlete's moving time for the route, in seconds. */
+  estimatedSeconds: number | null
   updatedAt: string | null
   private: boolean
-}
-
-export interface StravaActivitySummary {
-  id: number
-  name: string
-  type: string
-  distanceMeters: number
-  startDate: string
 }
 
 export interface StravaStreams {
@@ -46,10 +40,6 @@ export function fetchStravaAthlete(): Promise<StravaAthlete | null> {
 
 export function fetchStravaRoutes(): Promise<StravaRouteSummary[] | null> {
   return getJson('/api/strava/routes', 'No se pudieron cargar tus rutas de Strava.')
-}
-
-export function fetchStravaActivities(): Promise<StravaActivitySummary[] | null> {
-  return getJson('/api/strava/activities', 'No se pudieron cargar las actividades de Strava.')
 }
 
 /** Converts Strava lat/lng + altitude streams into a Track, through the exact same build
@@ -85,11 +75,12 @@ export async function importStravaRouteAsTrack(route: StravaRouteSummary): Promi
   return trackFromStreams(streams, { name: route.name, sourceRouteId: route.id })
 }
 
-export async function importStravaActivityAsTrack(activity: StravaActivitySummary): Promise<Track> {
-  const streams = await fetchStreams(`/api/strava/activities/${activity.id}/streams`)
-  return trackFromStreams(streams, { name: activity.name, sourceActivityId: activity.id })
-}
-
 export async function disconnectStrava(): Promise<void> {
   await fetch('/api/strava/logout', { credentials: 'include' })
+}
+
+/** Target pace (sec/km) implied by Strava's estimated time for a route, or null. */
+export function paceFromEstimate(estimatedSeconds: number | null, distanceMeters: number): number | null {
+  if (!estimatedSeconds || distanceMeters <= 0) return null
+  return Math.round(estimatedSeconds / (distanceMeters / 1000))
 }

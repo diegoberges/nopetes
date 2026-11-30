@@ -73,51 +73,6 @@ export async function getValidSession(
   return next
 }
 
-export interface StravaActivitySummary {
-  id: number
-  name: string
-  type: string
-  distanceMeters: number
-  startDate: string
-}
-
-export async function fetchAthleteActivities(accessToken: string): Promise<StravaActivitySummary[]> {
-  const res = await fetch(`${STRAVA_API_BASE}/athlete/activities?per_page=30`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  })
-  if (!res.ok) throw new Error(`Strava activities request failed: ${res.status}`)
-  const activities = (await res.json()) as {
-    id: number
-    name: string
-    type: string
-    distance: number
-    start_date: string
-    start_latlng?: [number, number] | []
-  }[]
-
-  return activities
-    .filter((a) => Array.isArray(a.start_latlng) && a.start_latlng.length === 2)
-    .map((a) => ({
-      id: a.id,
-      name: a.name,
-      type: a.type,
-      distanceMeters: a.distance,
-      startDate: a.start_date,
-    }))
-}
-
-export async function fetchActivityStreams(
-  accessToken: string,
-  activityId: number,
-): Promise<{ latlng?: { data: [number, number][] }; altitude?: { data: number[] } }> {
-  const res = await fetch(
-    `${STRAVA_API_BASE}/activities/${activityId}/streams?keys=latlng,altitude&key_by_type=true`,
-    { headers: { Authorization: `Bearer ${accessToken}` } },
-  )
-  if (!res.ok) throw new Error(`Strava streams request failed: ${res.status}`)
-  return (await res.json()) as { latlng?: { data: [number, number][] }; altitude?: { data: number[] } }
-}
-
 async function stravaGet<T>(accessToken: string, path: string): Promise<T> {
   const res = await fetch(`${STRAVA_API_BASE}${path}`, {
     headers: { Authorization: `Bearer ${accessToken}` },
@@ -158,6 +113,8 @@ export interface StravaRouteSummary {
   kind: 'run' | 'ride' | 'other'
   distanceMeters: number
   elevationGainMeters: number
+  /** Strava's estimate of the athlete's moving time for the route, in seconds. */
+  estimatedSeconds: number | null
   updatedAt: string | null
   private: boolean
 }
@@ -175,6 +132,7 @@ export async function fetchAthleteRoutes(
       type: number
       distance: number
       elevation_gain: number
+      estimated_moving_time?: number
       updated_at?: string
       created_at?: string
       private: boolean
@@ -187,6 +145,7 @@ export async function fetchAthleteRoutes(
     kind: ROUTE_KIND[r.type] ?? 'other',
     distanceMeters: r.distance,
     elevationGainMeters: r.elevation_gain,
+    estimatedSeconds: r.estimated_moving_time && r.estimated_moving_time > 0 ? r.estimated_moving_time : null,
     updatedAt: r.updated_at ?? r.created_at ?? null,
     private: r.private,
   }))
@@ -194,8 +153,8 @@ export async function fetchAthleteRoutes(
 
 type StreamEntry = { type: string; data: unknown[] }
 
-/** A route's streams normalized to the same `{ latlng, altitude }` shape as activity streams.
- * The route streams endpoint answers with an array of `{ type, data }` entries. */
+/** A route's streams normalized to `{ latlng, altitude }`. The route streams endpoint answers
+ * with an array of `{ type, data }` entries. */
 export async function fetchRouteStreams(
   accessToken: string,
   routeId: string,
