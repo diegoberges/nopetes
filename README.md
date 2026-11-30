@@ -26,7 +26,7 @@ implementado como funciones serverless de Vercel.
 
 ```bash
 npm install
-cp .env.example .env.local   # y rellena STRAVA_CLIENT_ID / STRAVA_CLIENT_SECRET / SESSION_SECRET
+cp .env.example .env         # y rellena STRAVA_CLIENT_ID / STRAVA_CLIENT_SECRET / SESSION_SECRET
 npm run dev:vercel           # vercel dev en http://localhost:3000 — SPA + funciones /api (Strava)
 ```
 
