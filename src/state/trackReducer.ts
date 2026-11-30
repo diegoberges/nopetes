@@ -14,7 +14,7 @@ export const initialAppState: AppState = {
   markers: [],
   settings: { globalPaceSecPerKm: null, mapStyle: 'road' },
   hoverDistanceMeters: null,
-  ui: { importPanelOpen: true, tool: null, selection: null },
+  ui: { importPanelOpen: false, tool: null, selection: null },
 }
 
 export type Action =
@@ -59,7 +59,7 @@ export function trackReducer(state: AppState, action: Action): AppState {
         zones: [],
         markers: [],
         hoverDistanceMeters: null,
-        ui: { ...state.ui, ...resetPlanUi, importPanelOpen: true },
+        ui: { ...state.ui, ...resetPlanUi, importPanelOpen: false },
       }
 
     case 'SET_MAP_STYLE':

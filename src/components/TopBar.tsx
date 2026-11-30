@@ -74,7 +74,11 @@ export function TopBar() {
       )}
 
       <div className="flex gap-2">
-        <ToolButton onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: true })}>
+        <ToolButton
+          active={!track || state.ui.importPanelOpen}
+          aria-expanded={state.ui.importPanelOpen}
+          onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: !state.ui.importPanelOpen })}
+        >
           Importar ruta
         </ToolButton>
         {track && (

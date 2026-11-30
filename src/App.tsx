@@ -10,7 +10,7 @@ import { TrackProvider } from './state/TrackProvider'
 function useKeyboardShortcuts() {
   const { state, dispatch } = useTrackContext()
   const { selection, tool } = state.ui
-  const importPanelOpen = state.ui.importPanelOpen && state.track !== null
+  const importPanelOpen = state.ui.importPanelOpen
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {

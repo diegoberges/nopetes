@@ -40,10 +40,10 @@ describe('trackReducer', () => {
     expect(next.ui).toEqual({ importPanelOpen: false, tool: null, selection: null })
   })
 
-  it('CLEAR_TRACK removes the track and reopens the import panel', () => {
+  it('CLEAR_TRACK removes the track without opening the import panel', () => {
     const next = trackReducer(withTrack, { type: 'CLEAR_TRACK' })
     expect(next.track).toBeNull()
-    expect(next.ui.importPanelOpen).toBe(true)
+    expect(next.ui.importPanelOpen).toBe(false)
   })
 
   it('updates settings', () => {
