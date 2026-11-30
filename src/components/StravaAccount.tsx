@@ -1,18 +1,39 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStrava } from '../state/StravaContext'
+import { useTrackContext } from '../state/TrackContext'
 
 const STRAVA_ORANGE = '#FC4C02'
 
-function StravaLogo({ className = 'h-3.5 w-3.5' }: { className?: string }) {
+function StravaLogo({
+  className = 'h-3.5 w-3.5',
+  style,
+}: {
+  className?: string
+  style?: React.CSSProperties
+}) {
   return (
-    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={className} style={style} fill="currentColor" aria-hidden="true">
       <path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169" />
     </svg>
   )
 }
 
-export function StravaConnectButton() {
+/** Strava's own orange is a brand call to action: full strength only where importing is the
+ * next step. With a route already loaded it steps back to a plain button with the orange logo,
+ * so it doesn't outshout the plan. */
+export function StravaConnectButton({ quiet = false }: Readonly<{ quiet?: boolean }>) {
   const { connect } = useStrava()
+  if (quiet) {
+    return (
+      <button
+        type="button"
+        onClick={connect}
+        className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
+      >
+        <StravaLogo className="h-3.5 w-3.5" style={{ color: STRAVA_ORANGE }} /> Conectar con Strava
+      </button>
+    )
+  }
   return (
     <button
       type="button"
@@ -29,6 +50,7 @@ export function StravaConnectButton() {
  * account menu once connected. */
 export function StravaAccount() {
   const { status, athlete, disconnect } = useStrava()
+  const { state } = useTrackContext()
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
 
@@ -48,7 +70,7 @@ export function StravaAccount() {
     }
   }, [open])
 
-  if (status === 'disconnected') return <StravaConnectButton />
+  if (status === 'disconnected') return <StravaConnectButton quiet={state.track !== null} />
   if (status === 'loading') {
     return <div className="h-8 w-8 animate-pulse rounded-full bg-gray-200" aria-label="Cargando" />
   }

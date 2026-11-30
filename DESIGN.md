@@ -26,19 +26,14 @@ colors:
   pencil: '#9ca3af'
   graphite: '#6b7280'
   ink: '#111827'
-  grade-steep-descent: '#b4c2d1'
-  grade-descent: '#d8e0e8'
-  grade-flat: '#eeebe5'
+  grade-steep-descent: '#93a9c2'
+  grade-descent: '#c3d1e0'
+  grade-flat: '#efebe4'
   grade-gentle: '#e8d6b3'
   grade-moderate: '#d6ac74'
   grade-hard: '#b27a4a'
   grade-steep: '#7d4a2a'
 typography:
-  eyebrow:
-    fontFamily: 'ui-sans-serif, system-ui, sans-serif'
-    fontSize: '11px'
-    fontWeight: 600
-    letterSpacing: '0.05em'
   title:
     fontFamily: 'ui-sans-serif, system-ui, sans-serif'
     fontSize: '0.875rem'
@@ -158,12 +153,12 @@ A cool, near-colourless grey sheet with one ink blue for action, plus a small da
 - **Slower Orange** (`pace-slower`, ink `pace-slower-ink`): a pace zone slower than target.
 - **Even Slate** (`pace-even`, ink `pace-even-ink`): a zone at target pace, or with no target set.
 - **Headwind Orange** (`wind-head`) / **Tailwind Green** (`wind-tail`) / **Crosswind Slate** (`wind-cross`): wind arrows on the map and the profile's wind lane, plus the "de cara / a favor / lateral" labels.
-- **Terrain ramp** (`grade-steep-descent` → `grade-steep`): fills the area under the elevation profile by grade, measured over a 250 m window. Cool stone greys for descents, a near-white neutral for flat, then earth tones that deepen through 3–6 %, 6–10 %, 10–15 % and +15 %. It is the profile's dominant colour and the legend sits in the timeline toolbar.
+- **Terrain ramp** (`grade-steep-descent` → `grade-steep`): fills the area under the elevation profile by grade, measured over a 250 m window. Cool stone blues for descents (below −5 % and −5 to −2 %), a near-white neutral for flat, then earth tones that deepen through 3–6 %, 6–10 %, 10–15 % and above 15 %. The legend labels every band with its grade range. It is the profile's dominant colour and the legend sits in the timeline toolbar.
 - **Banana Amber** (`feed-food`) and **Water Sky** (`feed-drink`): food and drink feed markers, always shown with their glyph (🍌, 💧).
 
 ### Tertiary
 
-- **Strava Orange** (`strava-orange`): a third-party brand colour, used only on the "Conectar con Strava" button and the Strava logo. It is never used as a general accent.
+- **Strava Orange** (`strava-orange`): a third-party brand colour, used only for Strava. The connect button is solid orange only while no route is loaded, when importing is the next step. With a route loaded it becomes a plain tool button with an orange logo. It is never used as a general accent.
 - **Warning Red** (`warning-red`): destructive text actions ("Eliminar") and weather error status.
 
 ### Neutral
@@ -185,6 +180,8 @@ A cool, near-colourless grey sheet with one ink blue for action, plus a small da
 
 **The Calm Page Rule.** The app is light only, on a white page: no dark theme. Chrome stays grey and quiet, the base map is desaturated (`saturate(0.6)`), and colour appears where there is data the runner is working on.
 
+**The Profile Owns Pace Rule.** Pace zones are drawn only on the elevation profile and the plan sheet, never on the map. The map shows course, feeds and wind (arrows), so green and orange there always mean wind.
+
 ## Typography
 
 **Body Font:** the system sans (`ui-sans-serif, system-ui`), Tailwind's default stack.
@@ -194,7 +191,6 @@ A cool, near-colourless grey sheet with one ink blue for action, plus a small da
 
 ### Hierarchy
 
-- **Eyebrow** (600, 11px, 0.05em, uppercase, Route Blue): the product name above the route title in the top bar. Used once.
 - **Title** (600, 14px): the route name and inspector panel titles.
 - **Figure Hero** (mono 600, 18px): the estimated finish time. It is the single largest number on screen.
 - **Figure** (mono 400, 12–14px, tabular): every stat, pace, clock time, input value and hover readout.
@@ -248,7 +244,7 @@ Discreet but clear. Compact today; new buttons should favour legibility.
 - **Tool button (active):** Route Blue fill and border with white text. This marks the armed tool or the primary call.
 - **Disabled:** 40% opacity with a not-allowed cursor.
 - **Text action:** red 12px medium text with an underline on hover. Used for "Eliminar".
-- **Strava connect:** Strava Orange fill, white semibold text and logo, brighter on hover.
+- **Strava connect:** with no route, Strava Orange fill, white semibold text and logo, brighter on hover. With a route loaded, a plain tool button (Sheet, Hairline border, grey-700 text) with the orange logo.
 
 ### Inputs / Fields
 

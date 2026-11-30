@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T16:00:00Z",
+  "generatedAt": "2026-11-30T18:00:00Z",
   "title": "Design System: Run Planification",
   "extensions": {
     "colorMeta": {
@@ -132,17 +132,17 @@
       "grade-steep-descent": {
         "role": "secondary",
         "displayName": "Steep Descent Stone",
-        "canonical": "#b4c2d1"
+        "canonical": "#93a9c2"
       },
       "grade-descent": {
         "role": "secondary",
         "displayName": "Descent Stone",
-        "canonical": "#d8e0e8"
+        "canonical": "#c3d1e0"
       },
       "grade-flat": {
         "role": "secondary",
         "displayName": "Flat Sand",
-        "canonical": "#eeebe5"
+        "canonical": "#efebe4"
       },
       "grade-gentle": {
         "role": "secondary",
@@ -163,14 +163,10 @@
         "role": "secondary",
         "displayName": "Steep Climb Umber",
         "canonical": "#7d4a2a",
-        "tonalRamp": ["#7d4a2a", "#b27a4a", "#d6ac74", "#e8d6b3", "#eeebe5", "#d8e0e8", "#b4c2d1"]
+        "tonalRamp": ["#7d4a2a", "#b27a4a", "#d6ac74", "#e8d6b3", "#efebe4", "#c3d1e0", "#93a9c2"]
       }
     },
     "typographyMeta": {
-      "eyebrow": {
-        "displayName": "Eyebrow",
-        "purpose": "Product name above the route title; uppercase, Route Blue. Used once."
-      },
       "title": {
         "displayName": "Title",
         "purpose": "Route name and inspector panel titles."
@@ -344,6 +340,11 @@
       {
         "name": "The Calm Page Rule",
         "body": "The app is light only, on a white page: no dark theme. Chrome stays grey and quiet, the base map is desaturated (`saturate(0.6)`), and colour appears where there is data the runner is working on.",
+        "section": "colors"
+      },
+      {
+        "name": "The Profile Owns Pace Rule",
+        "body": "Pace zones are drawn only on the elevation profile and the plan sheet, never on the map. The map shows course, feeds and wind (arrows), so green and orange there always mean wind.",
         "section": "colors"
       },
       {

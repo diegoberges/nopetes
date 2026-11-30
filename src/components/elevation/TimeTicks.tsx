@@ -23,7 +23,7 @@ export function TimeTicks({
   }
 
   return (
-    <g className="pointer-events-none text-blue-500">
+    <g className="pointer-events-none text-blue-600">
       {ticks.map(({ t, x }) => (
         <g key={t}>
           <line
