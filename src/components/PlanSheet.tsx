@@ -43,7 +43,7 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
           <tr>
             <Th className="w-16 pl-4 text-right">km</Th>
             <Th className="w-20 text-right">{raceStart ? 'Hora' : 'Tiempo'}</Th>
-            {raceStart && <Th className="w-20 text-right">Acumulado</Th>}
+            {raceStart && <Th className="hidden w-20 text-right sm:table-cell">Acumulado</Th>}
             <Th className="w-20 text-right" title="Ritmo medio desde la fila anterior">
               Ritmo tramo
             </Th>
@@ -51,11 +51,14 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
               Desnivel tramo
             </Th>
             {showWeather && (
-              <Th className="w-64 pl-6" title="Temperatura, humedad y viento previstos a tu paso">
+              <Th
+                className="hidden w-64 pl-6 sm:table-cell"
+                title="Temperatura, humedad y viento previstos a tu paso"
+              >
                 Meteo
               </Th>
             )}
-            <Th className="pr-4 pl-6">Hito</Th>
+            <Th className="pr-4 pl-3 sm:pl-6">Hito</Th>
           </tr>
         </thead>
         <tbody className="font-mono tabular-nums">
@@ -88,7 +91,7 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
                 <Td className="pl-4 text-right text-gray-600">{formatRowKm(row.distance)}</Td>
                 <Td className="text-right font-semibold text-gray-900">{passageText(row.eta, raceStart)}</Td>
                 {raceStart && (
-                  <Td className="text-right text-gray-600">
+                  <Td className="hidden text-right text-gray-600 sm:table-cell">
                     {row.eta === null ? '—' : formatClock(row.eta)}
                   </Td>
                 )}
@@ -99,11 +102,11 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
                   <Climb gain={row.gain} loss={row.loss} />
                 </Td>
                 {showWeather && (
-                  <Td className="pl-6">
+                  <Td className="hidden pl-6 sm:table-cell">
                     <WeatherCell weather={row.weather} loading={weatherLoading} />
                   </Td>
                 )}
-                <Td wrap className="min-w-48 pr-4 pl-6 font-sans">
+                <Td wrap className="min-w-32 pr-4 pl-3 font-sans sm:min-w-48 sm:pl-6">
                   <Milestones milestones={row.milestones} globalPace={globalPace} />
                 </Td>
               </tr>

@@ -33,7 +33,9 @@ import { RELATIVE_WIND_COLOR, RELATIVE_WIND_LABEL } from './weatherLabels'
 /** 6:00/km, used for new zones until the user sets a target pace. */
 const FALLBACK_ZONE_PACE_SEC_PER_KM = 360
 
-const SECTION_CLASS = 'flex h-[clamp(220px,34vh,340px)] shrink-0 flex-col border-t border-gray-200 bg-white'
+/** On a phone the band (profile or plan) gets more of the screen: it's what you check there. */
+const SECTION_CLASS =
+  'flex h-[clamp(260px,46dvh,420px)] shrink-0 flex-col border-t border-gray-200 bg-white sm:h-[clamp(220px,34vh,340px)]'
 
 /** Keyboard cursor step along the profile, and how close a feed must be to open it. */
 const KEYBOARD_STEP_METERS = 100
@@ -366,7 +368,7 @@ function PointReadout({ info, grades }: Readonly<{ info: PointInfo; grades: numb
   return (
     <dl className="ml-auto flex shrink-0 items-center gap-x-4 font-mono tabular-nums text-gray-600">
       <Readout label="km" value={(info.distance / 1000).toFixed(2)} />
-      <Readout label="alt" value={formatElevation(info.elevation)} />
+      <Readout label="alt" value={formatElevation(info.elevation)} className="max-sm:hidden" />
       {points && grades.length > 0 && (
         <Readout
           label="pend"
@@ -375,8 +377,9 @@ function PointReadout({ info, grades }: Readonly<{ info: PointInfo; grades: numb
       )}
       <Readout label="paso" value={info.eta !== null ? formatClock(info.eta) : '—'} />
       <Readout label="ritmo" value={info.pace !== null ? `${formatPace(info.pace)}/km` : '—'} />
+      {/* On a phone the line keeps km, grade, passage and pace; the map card has the rest. */}
       {w && (
-        <>
+        <div className="contents max-sm:hidden">
           <Readout label="temp" value={`${Math.round(w.temperature)}°C`} />
           <Readout label="hum" value={`${Math.round(w.humidity)}%`} />
           <div className="flex items-center gap-1">
@@ -391,7 +394,7 @@ function PointReadout({ info, grades }: Readonly<{ info: PointInfo; grades: numb
               )}
             </dd>
           </div>
-        </>
+        </div>
       )}
     </dl>
   )
@@ -556,9 +559,9 @@ function GradeLegend() {
   )
 }
 
-function Readout({ label, value }: { label: string; value: string }) {
+function Readout({ label, value, className = '' }: { label: string; value: string; className?: string }) {
   return (
-    <div className="flex items-baseline gap-1">
+    <div className={`flex items-baseline gap-1 ${className}`}>
       <dt className="text-gray-400">{label}</dt>
       <dd>{value}</dd>
     </div>

@@ -7,13 +7,15 @@ const ITEMS = [
   { key: 'cross-left', label: 'lateral' },
 ] as const
 
-/** Legend for the wind arrows, bottom-left of the map. Only shown when they are. */
+/** Legend for the wind arrows: bottom-left of the map, clear of the attribution (top-left,
+ * next to the zoom, on a phone where the attribution takes several lines). Only shown when
+ * the arrows are. */
 export function WindLegend() {
   const points = useWindAlongRoute()
   if (points.length === 0) return null
 
   return (
-    <div className="absolute bottom-3 left-3 z-[1000] rounded-md border border-gray-200 bg-white/95 px-2.5 py-1.5 text-[11px] text-gray-600 shadow-sm">
+    <div className="absolute top-3 left-14 z-[1000] sm:top-auto sm:bottom-8 sm:left-3 rounded-md border border-gray-200 bg-white/95 px-2.5 py-1.5 text-[11px] text-gray-600 shadow-sm">
       <p className="mb-0.5 font-medium text-gray-800">Viento a tu paso</p>
       <ul className="flex gap-3">
         {ITEMS.map(({ key, label }) => (

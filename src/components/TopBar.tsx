@@ -25,15 +25,17 @@ export function TopBar() {
     track && totalSeconds !== null ? totalSeconds / (track.totalDistanceMeters / 1000) : null
 
   return (
-    <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-b border-gray-200 bg-white px-4 py-2">
-      <div className="min-w-0 flex-1 basis-40">
+    <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b sm:gap-x-6 border-gray-200 bg-white px-4 py-2">
+      {/* Below 1400px: title and actions on the first row, the plan figures on the second.
+          On a phone the finish time comes first, it's the one number you came for. */}
+      <div className="order-1 min-w-0 flex-1 sm:basis-40">
         <h1 className="truncate text-sm font-semibold text-gray-900" title={track?.name}>
           {track ? track.name : 'Run Planification'}
         </h1>
       </div>
 
       {track && (
-        <dl className="flex items-center gap-6">
+        <dl className="order-3 flex w-full flex-wrap items-end gap-x-4 gap-y-2 sm:gap-x-6 min-[1400px]:order-2 min-[1400px]:w-auto">
           <Stat
             label="Distancia"
             value={formatDistance(track.totalDistanceMeters)}
@@ -72,7 +74,7 @@ export function TopBar() {
         </dl>
       )}
 
-      <div className="flex items-center gap-2">
+      <div className="order-2 flex items-center gap-2 min-[1400px]:order-3">
         {/* One route at a time. "Cambiar ruta" keeps the plan on the new route; "Limpiar" starts
             over. Both can be undone, so neither asks for confirmation. */}
         {track ? (
@@ -100,7 +102,7 @@ export function TopBar() {
             Importar ruta
           </ToolButton>
         )}
-        <div className="ml-2 border-l border-gray-200 pl-3">
+        <div className={`ml-2 border-l border-gray-200 pl-3 ${track ? 'hidden sm:block' : ''}`}>
           <StravaAccount />
         </div>
       </div>
@@ -132,7 +134,7 @@ function TotalTimeField({ totalSeconds }: { totalSeconds: number | null }) {
   }
 
   return (
-    <div>
+    <div className="max-sm:order-first">
       <dt className="text-[11px] text-gray-500">
         <label htmlFor="total-time">Tiempo total</label>
       </dt>

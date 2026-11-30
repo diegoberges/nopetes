@@ -90,7 +90,7 @@ export function PlanActions({ split }: Readonly<{ split: number }>) {
   }
 
   return (
-    <div className="ml-auto flex items-center gap-2">
+    <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
       <span role="status" className="text-xs text-gray-600">
         {copied === 'ok' && 'Plan copiado'}
         {copied === 'error' && 'No se pudo copiar'}

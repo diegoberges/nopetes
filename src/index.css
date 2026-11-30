@@ -61,3 +61,12 @@ body,
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* On a phone the tile credits stay, in one small line where they fit, so the map keeps its
+   height. */
+@media (max-width: 639px) {
+  .leaflet-control-attribution {
+    font-size: 9px;
+    line-height: 1.3;
+  }
+}
