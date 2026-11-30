@@ -18,6 +18,9 @@ import { ToolButton } from './ui'
 /** 6:00/km, used for new zones until the user sets a target pace. */
 const FALLBACK_ZONE_PACE_SEC_PER_KM = 360
 
+const SECTION_CLASS =
+  'flex h-[clamp(220px,34vh,340px)] shrink-0 flex-col border-t border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900'
+
 const TOOL_HINTS: Record<TimelineTool, string> = {
   zone: 'Arrastra sobre el perfil para marcar la zona (o haz clic para 1 km)',
   food: 'Haz clic en el perfil para colocar la comida',
@@ -31,9 +34,8 @@ export function Timeline() {
   const track = state.track
   const tool = state.ui.tool
 
-  const containerRef = useRef<HTMLDivElement>(null)
+  const [containerRef, { width, height }] = useElementSize<HTMLDivElement>()
   const svgRef = useRef<SVGSVGElement>(null)
-  const { width, height } = useElementSize(containerRef)
   const [draft, setDraft] = useState<{ anchor: number; current: number } | null>(null)
 
   const scales = useMemo(
@@ -44,7 +46,16 @@ export function Timeline() {
     [track, width, height],
   )
 
-  if (!track) return null
+  if (!track) {
+    return (
+      <section className={`${SECTION_CLASS} items-center justify-center px-4 text-center`}>
+        <p className="text-sm text-gray-400 dark:text-gray-500">
+          Aquí verás el perfil de la ruta. Usa <span className="font-medium">Importar ruta</span> (arriba a la
+          derecha) para cargar un GPX o una actividad de Strava.
+        </p>
+      </section>
+    )
+  }
   const total = track.totalDistanceMeters
 
   function distanceAt(clientX: number): number {
@@ -100,7 +111,7 @@ export function Timeline() {
   }
 
   return (
-    <section className="flex h-[clamp(220px,34vh,340px)] shrink-0 flex-col border-t border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+    <section className={SECTION_CLASS}>
       <div className="flex min-h-11 flex-wrap items-center gap-2 px-3 py-1.5">
         <ToolButton active={tool === 'zone'} onClick={() => toggleTool('zone')}>
           <span className="inline-block h-2.5 w-2.5 rounded-sm bg-green-500" /> Zona de ritmo
