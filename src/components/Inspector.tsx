@@ -8,7 +8,8 @@ import {
   parseKm,
   parsePaceInput,
 } from '../lib/pace'
-import { elapsedSecondsAt, formatClock } from '../lib/plan'
+import { formatClock } from '../lib/plan'
+import { usePlan } from '../lib/usePlan'
 import { MIN_ZONE_LENGTH_METERS } from '../lib/zones'
 import { useTrackContext } from '../state/TrackContext'
 import type { FeedMarker, PaceZone } from '../types/track'
@@ -111,7 +112,9 @@ function ZoneInspector({
   const comparison = comparePace(zone.paceSecPerKm, state.settings.globalPaceSecPerKm)
   const color = PACE_COMPARISON_COLORS[comparison]
   const seconds = ((zone.endDistanceMeters - zone.startDistanceMeters) / 1000) * zone.paceSecPerKm
-  const arrival = elapsedSecondsAt(zone.startDistanceMeters, state.zones, state.settings.globalPaceSecPerKm)
+  const { etaAt } = usePlan()
+  const arrival = etaAt(zone.startDistanceMeters)
+  const exit = etaAt(zone.endDistanceMeters)
   const update = (patch: Partial<PaceZone>) => dispatch({ type: 'UPDATE_ZONE', id: zone.id, patch })
 
   return (
@@ -181,9 +184,9 @@ function ZoneInspector({
           <dd className="font-mono tabular-nums text-gray-900 dark:text-gray-100">{formatClock(seconds)}</dd>
         </div>
         <div>
-          <dt className="text-gray-500 dark:text-gray-400">Llegas a la zona</dt>
+          <dt className="text-gray-500 dark:text-gray-400">Entras → sales</dt>
           <dd className="font-mono tabular-nums text-gray-900 dark:text-gray-100">
-            {arrival !== null ? formatClock(arrival) : '—'}
+            {arrival !== null && exit !== null ? `${formatClock(arrival)} → ${formatClock(exit)}` : '—'}
           </dd>
         </div>
       </dl>
@@ -202,7 +205,8 @@ function ZoneInspector({
 function MarkerInspector({ marker }: { marker: FeedMarker }) {
   const { state, dispatch } = useTrackContext()
   const total = state.track?.totalDistanceMeters ?? 0
-  const eta = elapsedSecondsAt(marker.distanceMeters, state.zones, state.settings.globalPaceSecPerKm)
+  const { etaAt } = usePlan()
+  const eta = etaAt(marker.distanceMeters)
   const update = (patch: Partial<FeedMarker>) => dispatch({ type: 'UPDATE_MARKER', id: marker.id, patch })
   const style = FEED_MARKER_STYLE[marker.type]
 

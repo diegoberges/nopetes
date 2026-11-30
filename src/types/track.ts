@@ -47,6 +47,8 @@ export type MapStyleId = 'road' | 'trail'
 
 export interface AppSettings {
   globalPaceSecPerKm: number | null
+  /** Spread each stretch's time by grade (slower uphill, faster downhill), same total. */
+  terrainAdjust: boolean
   /** Race day, "YYYY-MM-DD" (local at the race). With raceTime it drives the weather. */
   raceDate: string | null
   /** Race start time, "HH:MM" (local wall time at the race). */

@@ -1,7 +1,8 @@
 import { findNearestIndexByDistance } from './geo'
-import { elapsedSecondsAt, paceAtDistance } from './plan'
 import { bearingAt, relativeWind, weatherAtDistance, type RelativeWind, type WeatherAt } from './weather'
 import { useTrackContext } from '../state/TrackContext'
+import { clockAt } from './timeFormat'
+import { usePlan } from './usePlan'
 import { raceStartOf } from '../state/trackReducer'
 import { useWeather } from '../state/WeatherContext'
 
@@ -21,20 +22,19 @@ export interface PointInfo {
 export function usePointInfo(distance: number | null): PointInfo | null {
   const { state } = useTrackContext()
   const weather = useWeather()
+  const plan = usePlan()
   const track = state.track
   if (!track || distance === null) return null
 
-  const { zones, settings } = state
-  const eta = elapsedSecondsAt(distance, zones, settings.globalPaceSecPerKm)
+  const { settings } = state
+  const eta = plan.etaAt(distance)
   const point = track.points[findNearestIndexByDistance(track.points, distance)]
 
   let clock: string | null = null
   let w: PointInfo['weather'] = null
   const raceStart = raceStartOf(settings)
   if (raceStart && eta !== null) {
-    const [h, m] = raceStart.slice(11, 16).split(':').map(Number)
-    const minutes = Math.round(h * 60 + m + eta / 60)
-    clock = `${String(Math.floor(minutes / 60) % 24).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
+    clock = clockAt(raceStart, eta)
     const at = weather.data ? weatherAtDistance(weather.data, distance, raceStart, eta) : null
     if (at) {
       const bearing = bearingAt(track.points, distance)
@@ -46,7 +46,7 @@ export function usePointInfo(distance: number | null): PointInfo | null {
     distance,
     elevation: point.ele,
     eta,
-    pace: paceAtDistance(distance, zones, settings.globalPaceSecPerKm),
+    pace: plan.paceAt(distance),
     clock,
     weather: w,
   }

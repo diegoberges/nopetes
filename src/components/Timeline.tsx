@@ -1,11 +1,13 @@
 import { useMemo, useRef, useState } from 'react'
 import { formatElevation, formatPace } from '../lib/pace'
 import { formatClock } from '../lib/plan'
+import { usePlan } from '../lib/usePlan'
 import { usePointInfo } from '../lib/usePointInfo'
 import { useWindAlongRoute } from '../lib/useWindAlongRoute'
 import { useElementSize } from '../lib/useElementSize'
 import { zoneRangeFromDrag } from '../lib/zones'
 import { useTrackContext } from '../state/TrackContext'
+import { raceStartOf } from '../state/trackReducer'
 import type { TimelineTool } from '../types/track'
 import { AxesGrid } from './elevation/AxesGrid'
 import { ElevationPath } from './elevation/ElevationPath'
@@ -13,6 +15,7 @@ import { HoverCrosshair } from './elevation/HoverCrosshair'
 import { MarkerPins } from './elevation/MarkerPins'
 import { buildProfileScales, distanceAtClientX } from './elevation/scales'
 import { WIND_LANE_HEIGHT, WindLane } from './elevation/WindLane'
+import { TimeTicks } from './elevation/TimeTicks'
 import { ZoneBands } from './elevation/ZoneBands'
 import { FEED_MARKER_STYLE } from './feedMarkers'
 import { ToolButton } from './ui'
@@ -43,6 +46,8 @@ export function Timeline() {
   const [draft, setDraft] = useState<{ anchor: number; current: number } | null>(null)
 
   const wind = useWindAlongRoute()
+  const plan = usePlan()
+  const raceStart = raceStartOf(state.settings)
   const laneHeight = wind.length > 0 ? WIND_LANE_HEIGHT : 0
   const scales = useMemo(() => {
     if (!track || width <= 0 || height <= 0) return null
@@ -60,6 +65,7 @@ export function Timeline() {
     )
   }
   const total = track.totalDistanceMeters
+  const totalSeconds = plan.etaAt(total)
 
   function distanceAt(clientX: number): number {
     return scales && svgRef.current ? distanceAtClientX(svgRef.current, clientX, scales, total) : 0
@@ -124,6 +130,18 @@ export function Timeline() {
             {FEED_MARKER_STYLE[type].glyph} {FEED_MARKER_STYLE[type].label}
           </ToolButton>
         ))}
+        <label
+          className="ml-1 flex cursor-pointer items-center gap-1.5 text-xs text-gray-600 dark:text-gray-300"
+          title="Reparte el tiempo de cada tramo según la pendiente: más lento subiendo, más rápido bajando. El tiempo total no cambia."
+        >
+          <input
+            type="checkbox"
+            className="h-3.5 w-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            checked={state.settings.terrainAdjust}
+            onChange={(e) => dispatch({ type: 'SET_TERRAIN_ADJUST', enabled: e.target.checked })}
+          />
+          Ajustar por desnivel
+        </label>
         <p className="ml-1 hidden text-xs text-gray-500 sm:block dark:text-gray-400">
           {tool ? `${TOOL_HINTS[tool]} · Esc para cancelar` : null}
         </p>
@@ -145,6 +163,14 @@ export function Timeline() {
             <AxesGrid scales={scales} />
             <ZoneBands scales={scales} />
             <ElevationPath points={track.points} scales={scales} />
+            {totalSeconds !== null && totalSeconds > 0 && (
+              <TimeTicks
+                scales={scales}
+                totalSeconds={totalSeconds}
+                distanceAt={plan.distanceAt}
+                raceStart={raceStart}
+              />
+            )}
             {draftRange && (
               <rect
                 x={scales.x(draftRange.start)}

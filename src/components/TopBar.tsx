@@ -1,5 +1,6 @@
 import { formatDistance, formatElevation, formatPace, parsePaceInput, parseTimeOfDay } from '../lib/pace'
-import { elapsedSecondsAt, formatClock } from '../lib/plan'
+import { formatClock } from '../lib/plan'
+import { usePlan } from '../lib/usePlan'
 import { useTrackContext } from '../state/TrackContext'
 import { useWeather, type WeatherContextValue } from '../state/WeatherContext'
 import { CommitInput } from './CommitInput'
@@ -11,7 +12,8 @@ export function TopBar() {
   const track = state.track
   const globalPace = state.settings.globalPaceSecPerKm
 
-  const totalSeconds = track ? elapsedSecondsAt(track.totalDistanceMeters, state.zones, globalPace) : null
+  const { etaAt } = usePlan()
+  const totalSeconds = track ? etaAt(track.totalDistanceMeters) : null
   const averagePace =
     track && totalSeconds !== null ? totalSeconds / (track.totalDistanceMeters / 1000) : null
 

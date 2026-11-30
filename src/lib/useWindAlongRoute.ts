@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { interpolateAtDistance } from './geo'
-import { elapsedSecondsAt } from './plan'
 import { bearingAt, localToMinutes, relativeWind, weatherAtTime, type RelativeWind } from './weather'
 import { useTrackContext } from '../state/TrackContext'
 import { raceStartOf } from '../state/trackReducer'
 import { useWeather } from '../state/WeatherContext'
+import { usePlan } from './usePlan'
 
 export interface WindPoint {
   distance: number
@@ -26,15 +26,14 @@ export function useWindAlongRoute(): WindPoint[] {
   const weather = useWeather()
   const track = state.track
   const raceStart = raceStartOf(state.settings)
-  const { zones } = state
-  const pace = state.settings.globalPaceSecPerKm
+  const { etaAt } = usePlan()
 
   return useMemo(() => {
     if (!track || !raceStart || !weather.data) return []
     const start = localToMinutes(raceStart)
     const out: WindPoint[] = []
     for (const sample of weather.data.samples) {
-      const eta = elapsedSecondsAt(sample.distance, zones, pace)
+      const eta = etaAt(sample.distance)
       if (eta === null) continue
       const at = weatherAtTime(sample.series, start + eta / 60)
       const pos = interpolateAtDistance(track.points, sample.distance)
@@ -52,5 +51,5 @@ export function useWindAlongRoute(): WindPoint[] {
       })
     }
     return out
-  }, [track, raceStart, weather.data, zones, pace])
+  }, [track, raceStart, weather.data, etaAt])
 }
