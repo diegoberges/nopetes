@@ -8,7 +8,9 @@ export function paceAtDistance(
   zones: PaceZone[],
   globalPaceSecPerKm: number | null,
 ): number | null {
-  const zone = zones.find((z) => distanceMeters >= z.startDistanceMeters && distanceMeters < z.endDistanceMeters)
+  const zone = zones.find(
+    (z) => distanceMeters >= z.startDistanceMeters && distanceMeters < z.endDistanceMeters,
+  )
   return zone ? zone.paceSecPerKm : globalPaceSecPerKm
 }
 

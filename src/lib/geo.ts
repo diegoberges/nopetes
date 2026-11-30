@@ -3,18 +3,11 @@ import type { RawPoint, TrackPoint } from '../types/track'
 const EARTH_RADIUS_METERS = 6_371_000
 
 /** Great-circle distance between two lat/lon points, in meters. */
-export function haversineMeters(
-  lat1: number,
-  lon1: number,
-  lat2: number,
-  lon2: number,
-): number {
+export function haversineMeters(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const toRad = (deg: number) => (deg * Math.PI) / 180
   const dLat = toRad(lat2 - lat1)
   const dLon = toRad(lon2 - lon1)
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
   return EARTH_RADIUS_METERS * c
 }
@@ -58,10 +51,7 @@ function smoothElevations(
  * the TrackPoint[] shape the rest of the app renders/computes with: cumulative haversine
  * distance plus smoothed elevation. Shared by both import paths so GPX- and Strava-sourced
  * tracks are processed identically. */
-export function buildTrackPoints(
-  rawPoints: RawPoint[],
-  smoothingWindowMeters = 30,
-): TrackPoint[] {
+export function buildTrackPoints(rawPoints: RawPoint[], smoothingWindowMeters = 30): TrackPoint[] {
   if (rawPoints.length === 0) return []
 
   const distances: number[] = [0]
@@ -106,7 +96,10 @@ export function findNearestIndexByDistance(points: TrackPoint[], distanceMeters:
     if (points[mid].distance < distanceMeters) lo = mid + 1
     else hi = mid
   }
-  if (lo > 0 && Math.abs(points[lo - 1].distance - distanceMeters) < Math.abs(points[lo].distance - distanceMeters)) {
+  if (
+    lo > 0 &&
+    Math.abs(points[lo - 1].distance - distanceMeters) < Math.abs(points[lo].distance - distanceMeters)
+  ) {
     return lo - 1
   }
   return lo

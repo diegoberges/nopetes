@@ -1,4 +1,13 @@
-import { Button, Table, TableBody, TableCell, TableHead, TableHeadCell, TableRow, TextInput } from 'flowbite-react'
+import {
+  Button,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeadCell,
+  TableRow,
+  TextInput,
+} from 'flowbite-react'
 import { useTrackContext } from '../state/TrackContext'
 import { comparePace, formatPace, PACE_COMPARISON_COLORS } from '../lib/pace'
 import { formatClock } from '../lib/plan'
@@ -41,8 +50,8 @@ export function ZoneEditor() {
 
       {sortedZones.length === 0 ? (
         <p className="text-xs text-gray-500 dark:text-gray-400">
-          Añade zonas para marcar dónde apretar o soltar. Fuera de las zonas se usa el ritmo global. Puedes arrastrar los
-          bordes de cada zona en el perfil.
+          Añade zonas para marcar dónde apretar o soltar. Fuera de las zonas se usa el ritmo global. Puedes
+          arrastrar los bordes de cada zona en el perfil.
         </p>
       ) : (
         <div className="overflow-x-auto">
@@ -105,7 +114,10 @@ function ZoneRow({
           format={formatKm}
           parse={parseKm}
           onCommit={(km) => {
-            const start = Math.min(Math.max(km * 1000, lowerBound), zone.endDistanceMeters - MIN_ZONE_LENGTH_METERS)
+            const start = Math.min(
+              Math.max(km * 1000, lowerBound),
+              zone.endDistanceMeters - MIN_ZONE_LENGTH_METERS,
+            )
             dispatch({ type: 'UPDATE_ZONE', id: zone.id, patch: { startDistanceMeters: start } })
           }}
         />
@@ -120,7 +132,10 @@ function ZoneRow({
           format={formatKm}
           parse={parseKm}
           onCommit={(km) => {
-            const end = Math.max(Math.min(km * 1000, upperBound), zone.startDistanceMeters + MIN_ZONE_LENGTH_METERS)
+            const end = Math.max(
+              Math.min(km * 1000, upperBound),
+              zone.startDistanceMeters + MIN_ZONE_LENGTH_METERS,
+            )
             dispatch({ type: 'UPDATE_ZONE', id: zone.id, patch: { endDistanceMeters: end } })
           }}
         />

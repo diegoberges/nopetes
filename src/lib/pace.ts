@@ -32,12 +32,13 @@ export function comparePace(
 }
 
 /** Tailwind-friendly color tokens for each pace comparison, used for zone bands/badges. */
-export const PACE_COMPARISON_COLORS: Record<PaceComparison, { fill: string; border: string; text: string }> = {
-  faster: { fill: 'rgba(34,197,94,0.25)', border: '#22c55e', text: '#15803d' },
-  slower: { fill: 'rgba(249,115,22,0.25)', border: '#f97316', text: '#c2410c' },
-  even: { fill: 'rgba(148,163,184,0.25)', border: '#94a3b8', text: '#475569' },
-  unknown: { fill: 'rgba(148,163,184,0.2)', border: '#cbd5e1', text: '#64748b' },
-}
+export const PACE_COMPARISON_COLORS: Record<PaceComparison, { fill: string; border: string; text: string }> =
+  {
+    faster: { fill: 'rgba(34,197,94,0.25)', border: '#22c55e', text: '#15803d' },
+    slower: { fill: 'rgba(249,115,22,0.25)', border: '#f97316', text: '#c2410c' },
+    even: { fill: 'rgba(148,163,184,0.25)', border: '#94a3b8', text: '#475569' },
+    unknown: { fill: 'rgba(148,163,184,0.2)', border: '#cbd5e1', text: '#64748b' },
+  }
 
 /** Formats meters as a human-friendly distance label (e.g. 1234 -> "1.23 km"). */
 export function formatDistance(meters: number): string {

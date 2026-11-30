@@ -82,10 +82,16 @@ function ZoneBand({
       const distance = scales.x.invert(x)
 
       if (edge === 'start') {
-        const clamped = Math.min(Math.max(distance, lowerBound), zone.endDistanceMeters - MIN_ZONE_LENGTH_METERS)
+        const clamped = Math.min(
+          Math.max(distance, lowerBound),
+          zone.endDistanceMeters - MIN_ZONE_LENGTH_METERS,
+        )
         dispatch({ type: 'UPDATE_ZONE', id: zone.id, patch: { startDistanceMeters: Math.max(0, clamped) } })
       } else {
-        const clamped = Math.max(Math.min(distance, upperBound), zone.startDistanceMeters + MIN_ZONE_LENGTH_METERS)
+        const clamped = Math.max(
+          Math.min(distance, upperBound),
+          zone.startDistanceMeters + MIN_ZONE_LENGTH_METERS,
+        )
         dispatch({ type: 'UPDATE_ZONE', id: zone.id, patch: { endDistanceMeters: clamped } })
       }
     }
@@ -102,7 +108,15 @@ function ZoneBand({
 
   return (
     <g>
-      <rect x={x1} y={top} width={Math.max(x2 - x1, 0)} height={bottom - top} fill={colors.fill} stroke={colors.border} strokeWidth={1} />
+      <rect
+        x={x1}
+        y={top}
+        width={Math.max(x2 - x1, 0)}
+        height={bottom - top}
+        fill={colors.fill}
+        stroke={colors.border}
+        strokeWidth={1}
+      />
       {/* Drag handles at each edge — narrow hit targets, stop propagation so dragging a
           handle never also triggers the root's click-to-place-marker behavior. */}
       <rect

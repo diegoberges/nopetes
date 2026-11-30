@@ -56,7 +56,10 @@ export function trackReducer(state: AppState, action: Action): AppState {
       return { ...state, settings: { ...state.settings, globalPaceSecPerKm: action.paceSecPerKm } }
 
     case 'ADD_ZONE':
-      return { ...state, zones: [...state.zones, action.zone].sort((a, b) => a.startDistanceMeters - b.startDistanceMeters) }
+      return {
+        ...state,
+        zones: [...state.zones, action.zone].sort((a, b) => a.startDistanceMeters - b.startDistanceMeters),
+      }
 
     case 'UPDATE_ZONE':
       return {

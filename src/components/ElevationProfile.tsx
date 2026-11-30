@@ -4,7 +4,12 @@ import { AxesGrid } from './elevation/AxesGrid'
 import { ElevationPath } from './elevation/ElevationPath'
 import { HoverCrosshair } from './elevation/HoverCrosshair'
 import { MarkerPins } from './elevation/MarkerPins'
-import { clientPointToViewBox, PROFILE_VIEW_HEIGHT, PROFILE_VIEW_WIDTH, buildProfileScales } from './elevation/scales'
+import {
+  clientPointToViewBox,
+  PROFILE_VIEW_HEIGHT,
+  PROFILE_VIEW_WIDTH,
+  buildProfileScales,
+} from './elevation/scales'
 import { ZoneBands } from './elevation/ZoneBands'
 
 export function ElevationProfile() {
@@ -51,7 +56,8 @@ export function ElevationProfile() {
     <div className="w-full">
       {state.ui.placingMarkerType && (
         <p className="mb-1 text-xs font-medium text-blue-600 dark:text-blue-400">
-          Haz clic en el perfil para colocar el marcador de {state.ui.placingMarkerType === 'food' ? 'comida' : 'agua'}
+          Haz clic en el perfil para colocar el marcador de{' '}
+          {state.ui.placingMarkerType === 'food' ? 'comida' : 'agua'}
         </p>
       )}
       <svg
@@ -74,7 +80,11 @@ export function ElevationProfile() {
           scales={scales}
         />
         <MarkerPins markers={state.markers} totalDistanceMeters={track.totalDistanceMeters} scales={scales} />
-        <HoverCrosshair points={track.points} hoverDistanceMeters={state.hoverDistanceMeters} scales={scales} />
+        <HoverCrosshair
+          points={track.points}
+          hoverDistanceMeters={state.hoverDistanceMeters}
+          scales={scales}
+        />
       </svg>
     </div>
   )

@@ -1,4 +1,13 @@
-import { Button, Table, TableBody, TableCell, TableHead, TableHeadCell, TableRow, TextInput } from 'flowbite-react'
+import {
+  Button,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeadCell,
+  TableRow,
+  TextInput,
+} from 'flowbite-react'
 import { useTrackContext } from '../state/TrackContext'
 import { elapsedSecondsAt, formatClock } from '../lib/plan'
 import type { FeedMarker } from '../types/track'
@@ -21,14 +30,18 @@ export function MarkerEditor() {
           <Button
             size="xs"
             color={placing === 'food' ? 'blue' : 'light'}
-            onClick={() => dispatch({ type: 'SET_PLACING_MARKER_TYPE', markerType: placing === 'food' ? null : 'food' })}
+            onClick={() =>
+              dispatch({ type: 'SET_PLACING_MARKER_TYPE', markerType: placing === 'food' ? null : 'food' })
+            }
           >
             🍌 Comida
           </Button>
           <Button
             size="xs"
             color={placing === 'drink' ? 'blue' : 'light'}
-            onClick={() => dispatch({ type: 'SET_PLACING_MARKER_TYPE', markerType: placing === 'drink' ? null : 'drink' })}
+            onClick={() =>
+              dispatch({ type: 'SET_PLACING_MARKER_TYPE', markerType: placing === 'drink' ? null : 'drink' })
+            }
           >
             💧 Agua
           </Button>
@@ -37,7 +50,8 @@ export function MarkerEditor() {
 
       {sortedMarkers.length === 0 ? (
         <p className="text-xs text-gray-500 dark:text-gray-400">
-          Pulsa "Comida" o "Agua" y luego haz clic en el perfil para colocar un punto. Después puedes arrastrarlo.
+          Pulsa "Comida" o "Agua" y luego haz clic en el perfil para colocar un punto. Después puedes
+          arrastrarlo.
         </p>
       ) : (
         <div className="overflow-x-auto">
@@ -55,7 +69,11 @@ export function MarkerEditor() {
             </TableHead>
             <TableBody>
               {sortedMarkers.map((marker) => {
-                const eta = elapsedSecondsAt(marker.distanceMeters, state.zones, state.settings.globalPaceSecPerKm)
+                const eta = elapsedSecondsAt(
+                  marker.distanceMeters,
+                  state.zones,
+                  state.settings.globalPaceSecPerKm,
+                )
                 return (
                   <MarkerRow
                     key={marker.id}

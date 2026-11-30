@@ -27,9 +27,7 @@ export async function fetchStravaActivities(): Promise<StravaActivitySummary[] |
 /** Fetches one activity's lat/lng + altitude streams and converts them into a Track, running
  * the raw points through the exact same build pipeline (`buildTrackPoints`) used for GPX
  * uploads — so the rest of the app never needs to know a track came from Strava. */
-export async function importStravaActivityAsTrack(
-  activity: StravaActivitySummary,
-): Promise<Track> {
+export async function importStravaActivityAsTrack(activity: StravaActivitySummary): Promise<Track> {
   const res = await fetch(`/api/strava/activities/${activity.id}/streams`, {
     credentials: 'include',
   })

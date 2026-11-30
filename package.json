@@ -7,8 +7,13 @@
     "dev": "vite",
     "dev:vercel": "vercel dev --listen 3000",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
-    "preview": "vite preview"
+    "lint": "oxlint --deny-warnings",
+    "preview": "vite preview",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
@@ -32,9 +37,13 @@
     "@types/react-dom": "^19.3.0",
     "@vercel/node": "^32.0.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.0.1",
     "oxlint": "^1.90.0",
+    "prettier": "3.10.1",
     "typescript": "~7.0.2",
     "vercel": "^66.6.0",
-    "vite": "^8.3.6"
+    "vite": "^8.3.6",
+    "vitest": "^5.1.2"
   }
 }

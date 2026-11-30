@@ -89,11 +89,13 @@ function ZoneSegments() {
       const start = interpolateAtDistance(track.points, zone.startDistanceMeters)
       if (start) positions.push([start.lat, start.lon])
       for (const p of track.points) {
-        if (p.distance > zone.startDistanceMeters && p.distance < zone.endDistanceMeters) positions.push([p.lat, p.lon])
+        if (p.distance > zone.startDistanceMeters && p.distance < zone.endDistanceMeters)
+          positions.push([p.lat, p.lon])
       }
       const end = interpolateAtDistance(track.points, zone.endDistanceMeters)
       if (end) positions.push([end.lat, end.lon])
-      const color = PACE_COMPARISON_COLORS[comparePace(zone.paceSecPerKm, state.settings.globalPaceSecPerKm)].border
+      const color =
+        PACE_COMPARISON_COLORS[comparePace(zone.paceSecPerKm, state.settings.globalPaceSecPerKm)].border
       return { id: zone.id, positions, color }
     })
   }, [track, state.zones, state.settings.globalPaceSecPerKm])
@@ -101,7 +103,12 @@ function ZoneSegments() {
   return (
     <>
       {segments.map((s) => (
-        <Polyline key={s.id} positions={s.positions} interactive={false} pathOptions={{ color: s.color, weight: 6, opacity: 0.9 }} />
+        <Polyline
+          key={s.id}
+          positions={s.positions}
+          interactive={false}
+          pathOptions={{ color: s.color, weight: 6, opacity: 0.9 }}
+        />
       ))}
     </>
   )
