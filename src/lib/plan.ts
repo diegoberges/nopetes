@@ -125,3 +125,20 @@ export function formatClock(totalSeconds: number): string {
   const ss = seconds.toString().padStart(2, '0')
   return hours > 0 ? `${hours}:${mm}:${ss}` : `${mm}:${ss}`
 }
+
+/** The target pace that makes the whole route take `targetSeconds`, given the zones' own
+ * paces. Terrain adjustment only moves time around inside each stretch, so the total is
+ * linear in the target pace: zones' time + (distance outside zones) × pace.
+ * Null when zones cover the whole route (the target pace no longer matters) or the target
+ * is shorter than the zones alone. */
+export function paceForTotalTime(targetSeconds: number, zones: PaceZone[], total: number): number | null {
+  let zoneSeconds = 0
+  let freeMeters = 0
+  for (const seg of planSegments(zones, null, total)) {
+    if (seg.pace === null) freeMeters += seg.end - seg.start
+    else zoneSeconds += ((seg.end - seg.start) / 1000) * seg.pace
+  }
+  if (freeMeters < 1) return null
+  const pace = (targetSeconds - zoneSeconds) / (freeMeters / 1000)
+  return pace > 0 ? Math.round(pace * 100) / 100 : null
+}

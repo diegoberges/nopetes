@@ -1,7 +1,6 @@
 import { FileInput, Spinner, TabItem, Tabs } from 'flowbite-react'
 import { useEffect, useState, type ReactNode } from 'react'
-import { buildTrackPoints, totalElevationGain } from '../lib/geo'
-import { parseGpx, parseGpxName } from '../lib/gpx'
+import { trackFromGpxFile } from '../lib/gpxFile'
 import { formatDistance, formatElevation } from '../lib/pace'
 import { formatClock } from '../lib/plan'
 import {
@@ -65,22 +64,7 @@ function GpxUploadTab() {
   async function handleFile(file: File) {
     setError(null)
     try {
-      const text = await file.text()
-      const points = buildTrackPoints(parseGpx(text))
-      if (points.length < 2)
-        throw new Error('El archivo GPX tiene menos de dos puntos: no hay recorrido que planificar.')
-      dispatch({
-        type: 'LOAD_TRACK',
-        track: {
-          id: crypto.randomUUID(),
-          name: parseGpxName(text, file.name.replace(/\.gpx$/i, '')),
-          source: 'gpx',
-          points,
-          totalDistanceMeters: points.length > 0 ? points[points.length - 1].distance : 0,
-          totalElevationGainMeters: totalElevationGain(points),
-          createdAt: new Date().toISOString(),
-        },
-      })
+      dispatch({ type: 'LOAD_TRACK', track: await trackFromGpxFile(file) })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No se pudo leer el archivo GPX.')
     }
@@ -88,7 +72,9 @@ function GpxUploadTab() {
 
   return (
     <div className="space-y-3 py-1">
-      <p className="text-xs text-gray-500">Sube un archivo .gpx con el recorrido.</p>
+      <p className="text-xs text-gray-500">
+        Sube un archivo .gpx con el recorrido, o suéltalo en cualquier parte de la página.
+      </p>
       <FileInput
         sizing="sm"
         accept=".gpx"

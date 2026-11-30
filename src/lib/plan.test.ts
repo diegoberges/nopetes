@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { PaceZone } from '../types/track'
-import { distanceAtElapsed, elapsedSecondsAt, formatClock, paceAtDistance, planSegments } from './plan'
+import {
+  distanceAtElapsed,
+  elapsedSecondsAt,
+  formatClock,
+  paceAtDistance,
+  paceForTotalTime,
+  planSegments,
+} from './plan'
 import { buildEffortProfile } from './terrain'
 import type { TrackPoint } from '../types/track'
 
@@ -149,5 +156,38 @@ describe('distanceAtElapsed', () => {
     expect(distanceAtElapsed(-5, 5000, etaAt)).toBe(0)
     expect(distanceAtElapsed(1e9, 5000, etaAt)).toBe(5000)
     expect(distanceAtElapsed(10, 5000, (d) => elapsedSecondsAt(d, [], null))).toBeNull()
+  })
+})
+
+describe('paceForTotalTime', () => {
+  const zone: PaceZone = { id: 'z', startDistanceMeters: 2000, endDistanceMeters: 4000, paceSecPerKm: 420 }
+
+  it('without zones is the average pace', () => {
+    expect(paceForTotalTime(3000, [], 10000)).toBe(300)
+  })
+
+  it('takes the zones time out and spreads the rest over the free distance', () => {
+    // 2 km at 7:00 = 840 s; the other 8 km must take 3000 - 840 = 2160 s → 4:30/km.
+    const pace = paceForTotalTime(3000, [zone], 10000)
+    expect(pace).toBe(270)
+    expect(elapsedSecondsAt(10000, [zone], pace)).toBeCloseTo(3000, 6)
+  })
+
+  it('keeps the total with terrain adjustment on', () => {
+    const points: TrackPoint[] = Array.from({ length: 101 }, (_, i) => ({
+      lat: 40,
+      lon: -3 + i / 1000,
+      ele: 600 + 80 * Math.sin(i / 8),
+      distance: i * 100,
+    }))
+    const effort = buildEffortProfile(points)
+    const pace = paceForTotalTime(3000, [zone], 10000)
+    expect(elapsedSecondsAt(10000, [zone], pace, effort)).toBeCloseTo(3000, 3)
+  })
+
+  it('is null when zones cover the route or already take longer', () => {
+    const all: PaceZone = { ...zone, startDistanceMeters: 0, endDistanceMeters: 10000 }
+    expect(paceForTotalTime(3000, [all], 10000)).toBeNull()
+    expect(paceForTotalTime(600, [zone], 10000)).toBeNull()
   })
 })

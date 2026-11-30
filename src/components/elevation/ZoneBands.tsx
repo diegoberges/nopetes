@@ -6,6 +6,9 @@ import { startHorizontalDrag } from './drag'
 import type { ProfileScales } from './scales'
 
 const HANDLE_HIT_WIDTH = 10
+/** Visible grip on each edge, shown on the selected zone and on hover, so it's clear the
+ * edges can be dragged. */
+const GRIP = { width: 6, height: 22 }
 const MIN_LABEL_WIDTH = 34
 
 export function ZoneBands({ scales }: { scales: ProfileScales }) {
@@ -73,7 +76,7 @@ function ZoneBand({
   }
 
   return (
-    <g>
+    <g className="group">
       <rect
         x={x1}
         y={scales.top}
@@ -101,24 +104,34 @@ function ZoneBand({
           {formatPace(zone.paceSecPerKm)}
         </text>
       )}
-      <rect
-        x={x1 - HANDLE_HIT_WIDTH / 2}
-        y={scales.top}
-        width={HANDLE_HIT_WIDTH}
-        height={height}
-        fill="transparent"
-        className="cursor-ew-resize"
-        onPointerDown={(e) => dragEdge('start', e)}
-      />
-      <rect
-        x={x2 - HANDLE_HIT_WIDTH / 2}
-        y={scales.top}
-        width={HANDLE_HIT_WIDTH}
-        height={height}
-        fill="transparent"
-        className="cursor-ew-resize"
-        onPointerDown={(e) => dragEdge('end', e)}
-      />
+      {(['start', 'end'] as const).map((edge) => {
+        const x = edge === 'start' ? x1 : x2
+        const midY = scales.top + height / 2
+        return (
+          <g key={edge} className="cursor-ew-resize" onPointerDown={(e) => dragEdge(edge, e)}>
+            <rect
+              x={x - HANDLE_HIT_WIDTH / 2}
+              y={scales.top}
+              width={HANDLE_HIT_WIDTH}
+              height={height}
+              fill="transparent"
+            />
+            <rect
+              x={x - GRIP.width / 2}
+              y={midY - GRIP.height / 2}
+              width={GRIP.width}
+              height={GRIP.height}
+              rx={3}
+              fill="white"
+              stroke={colors.border}
+              strokeWidth={1.25}
+              className={`pointer-events-none transition-opacity ${
+                selected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
+              }`}
+            />
+          </g>
+        )
+      })}
     </g>
   )
 }

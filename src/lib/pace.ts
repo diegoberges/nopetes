@@ -88,3 +88,26 @@ export function parseTimeOfDay(text: string): string | undefined {
   if (hours > 23 || minutes > 59) return undefined
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
 }
+
+/** Plausible average paces for a whole race (sec/km), used to read an ambiguous "a:bb". */
+const PLAUSIBLE_RACE_PACE = { min: 120, max: 30 * 60 }
+
+/** Parses a race duration: "1:45:30", "3h30", "3h", "45:30". Two parts are read as h:mm when
+ * that gives a plausible pace over `distanceMeters` ("1:45" for a half), otherwise as mm:ss
+ * ("45:30" for a 10K). Returns seconds, or undefined when it isn't a duration. */
+export function parseDuration(text: string, distanceMeters: number): number | undefined {
+  const t = text.trim().toLowerCase().replaceAll(/\s+/g, '')
+  const hms = /^(\d{1,3}):([0-5]\d):([0-5]\d)$/.exec(t)
+  if (hms) return Number(hms[1]) * 3600 + Number(hms[2]) * 60 + Number(hms[3])
+  const hm = /^(\d{1,3})h(?:([0-5]?\d)m?)?$/.exec(t)
+  if (hm) return Number(hm[1]) * 3600 + Number(hm[2] ?? 0) * 60
+  const two = /^(\d{1,3})[:.]([0-5]\d)$/.exec(t)
+  if (!two) return undefined
+  const a = Number(two[1])
+  const b = Number(two[2])
+  const asHours = a * 3600 + b * 60
+  const km = distanceMeters / 1000
+  const plausible =
+    km > 0 && asHours / km >= PLAUSIBLE_RACE_PACE.min && asHours / km <= PLAUSIBLE_RACE_PACE.max
+  return plausible ? asHours : a * 60 + b
+}
