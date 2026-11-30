@@ -7,6 +7,7 @@ import { comparePace, PACE_COMPARISON_COLORS } from '../lib/pace'
 import { useTrackContext } from '../state/TrackContext'
 import type { FeedMarker } from '../types/track'
 import { FEED_MARKER_STYLE } from './feedMarkers'
+import { ImportPanel } from './ImportPanel'
 import { Inspector } from './Inspector'
 import { MapStyleSwitch } from './MapStyleSwitch'
 
@@ -222,6 +223,7 @@ export function MapView() {
       </MapContainer>
       <MapStyleSwitch />
       <Inspector />
+      <ImportPanel />
     </div>
   )
 }

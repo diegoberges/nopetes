@@ -1,16 +1,16 @@
 import { useEffect } from 'react'
-import { ImportPanel } from './components/ImportPanel'
 import { MapView } from './components/MapView'
 import { Timeline } from './components/Timeline'
 import { TopBar } from './components/TopBar'
 import { useTrackContext } from './state/TrackContext'
 import { TrackProvider } from './state/TrackProvider'
 
-/** Esc cancels the active tool / closes the inspector; Delete/Backspace removes the selected
+/** Esc closes the import panel, cancels the active tool or closes the inspector; Delete/Backspace removes the selected
  * zone or marker (ignored while typing in an input). */
 function useKeyboardShortcuts() {
   const { state, dispatch } = useTrackContext()
   const { selection, tool } = state.ui
+  const importPanelOpen = state.ui.importPanelOpen && state.track !== null
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -18,7 +18,8 @@ function useKeyboardShortcuts() {
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable))
         return
       if (e.key === 'Escape') {
-        if (tool) dispatch({ type: 'SET_TOOL', tool: null })
+        if (importPanelOpen) dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: false })
+        else if (tool) dispatch({ type: 'SET_TOOL', tool: null })
         else if (selection) dispatch({ type: 'SELECT', selection: null })
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selection) {
         e.preventDefault()
@@ -31,7 +32,7 @@ function useKeyboardShortcuts() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [dispatch, selection, tool])
+  }, [dispatch, importPanelOpen, selection, tool])
 }
 
 function PlannerLayout() {
@@ -41,7 +42,6 @@ function PlannerLayout() {
       <TopBar />
       <MapView />
       <Timeline />
-      <ImportPanel />
     </div>
   )
 }

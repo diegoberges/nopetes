@@ -22,11 +22,18 @@ export function loadInitialState(): AppState {
       zones: Array.isArray(parsed.zones) ? parsed.zones : [],
       markers: Array.isArray(parsed.markers) ? parsed.markers : [],
       settings: { ...initialAppState.settings, ...(parsed.settings ?? {}) },
-      ui: { ...initialAppState.ui, importPanelOpen: track === null },
+      ui: { ...initialAppState.ui, importPanelOpen: track === null || returningFromStrava() },
     }
   } catch {
     return initialAppState
   }
+}
+
+/** True right after the Strava OAuth redirect, so the import panel reopens on the Strava tab
+ * flow even when a track is already loaded. */
+function returningFromStrava(): boolean {
+  const params = new URLSearchParams(window.location.search)
+  return params.has('stravaConnected') || params.has('stravaError')
 }
 
 /** Persists the relevant subset of app state to localStorage on every change, debounced so
