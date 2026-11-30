@@ -1,0 +1,250 @@
+import { TextInput } from 'flowbite-react'
+import type { ReactNode } from 'react'
+import {
+  comparePace,
+  formatKm,
+  formatPace,
+  PACE_COMPARISON_COLORS,
+  parseKm,
+  parsePaceInput,
+} from '../lib/pace'
+import { elapsedSecondsAt, formatClock } from '../lib/plan'
+import { MIN_ZONE_LENGTH_METERS } from '../lib/zones'
+import { useTrackContext } from '../state/TrackContext'
+import type { FeedMarker, PaceZone } from '../types/track'
+import { CommitInput } from './CommitInput'
+import { FEED_MARKER_STYLE } from './feedMarkers'
+import { ToolButton } from './ui'
+
+const COMPARISON_TEXT = {
+  faster: 'Más rápido que el objetivo',
+  slower: 'Más lento que el objetivo',
+  even: 'Al ritmo objetivo',
+  unknown: 'Sin ritmo objetivo',
+} as const
+
+/** Floating panel over the map to edit whatever is selected on the timeline or map. */
+export function Inspector() {
+  const { state } = useTrackContext()
+  const sel = state.ui.selection
+  if (!sel || !state.track) return null
+
+  if (sel.kind === 'zone') {
+    const zones = [...state.zones].sort((a, b) => a.startDistanceMeters - b.startDistanceMeters)
+    const index = zones.findIndex((z) => z.id === sel.id)
+    if (index === -1) return null
+    return (
+      <ZoneInspector
+        key={sel.id}
+        zone={zones[index]}
+        number={index + 1}
+        lowerBound={zones[index - 1]?.endDistanceMeters ?? 0}
+        upperBound={zones[index + 1]?.startDistanceMeters ?? state.track.totalDistanceMeters}
+      />
+    )
+  }
+
+  const marker = state.markers.find((m) => m.id === sel.id)
+  return marker ? <MarkerInspector key={sel.id} marker={marker} /> : null
+}
+
+function Panel({
+  title,
+  onDelete,
+  children,
+}: {
+  title: ReactNode
+  onDelete: () => void
+  children: ReactNode
+}) {
+  const { dispatch } = useTrackContext()
+  return (
+    <aside className="absolute top-14 right-3 z-[1000] w-72 rounded-lg border border-gray-200 bg-white/95 shadow-lg backdrop-blur dark:border-gray-700 dark:bg-gray-900/95">
+      <div className="flex items-center justify-between border-b border-gray-100 px-3 py-2 dark:border-gray-800">
+        <h2 className="text-sm font-semibold text-gray-900 dark:text-white">{title}</h2>
+        <button
+          type="button"
+          aria-label="Cerrar"
+          className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200"
+          onClick={() => dispatch({ type: 'SELECT', selection: null })}
+        >
+          ✕
+        </button>
+      </div>
+      <div className="space-y-3 p-3">{children}</div>
+      <div className="flex justify-end border-t border-gray-100 px-3 py-2 dark:border-gray-800">
+        <button
+          type="button"
+          className="text-xs font-medium text-red-600 hover:underline dark:text-red-400"
+          onClick={onDelete}
+        >
+          Eliminar
+        </button>
+      </div>
+    </aside>
+  )
+}
+
+function Field({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-1 block text-[11px] text-gray-500 dark:text-gray-400">{label}</span>
+      {children}
+    </label>
+  )
+}
+
+const inputClass = '[&_input]:py-1 [&_input]:font-mono [&_input]:tabular-nums'
+
+function ZoneInspector({
+  zone,
+  number,
+  lowerBound,
+  upperBound,
+}: {
+  zone: PaceZone
+  number: number
+  lowerBound: number
+  upperBound: number
+}) {
+  const { state, dispatch } = useTrackContext()
+  const comparison = comparePace(zone.paceSecPerKm, state.settings.globalPaceSecPerKm)
+  const color = PACE_COMPARISON_COLORS[comparison]
+  const seconds = ((zone.endDistanceMeters - zone.startDistanceMeters) / 1000) * zone.paceSecPerKm
+  const arrival = elapsedSecondsAt(zone.startDistanceMeters, state.zones, state.settings.globalPaceSecPerKm)
+  const update = (patch: Partial<PaceZone>) => dispatch({ type: 'UPDATE_ZONE', id: zone.id, patch })
+
+  return (
+    <Panel
+      title={
+        <span className="flex items-center gap-2">
+          <span className="h-3 w-3 rounded-sm" style={{ background: color.border }} /> Zona {number}
+        </span>
+      }
+      onDelete={() => dispatch({ type: 'REMOVE_ZONE', id: zone.id })}
+    >
+      <div className="grid grid-cols-2 gap-2">
+        <Field label="Desde (km)">
+          <CommitInput
+            sizing="sm"
+            inputMode="decimal"
+            className={inputClass}
+            value={zone.startDistanceMeters / 1000}
+            format={formatKm}
+            parse={parseKm}
+            onCommit={(km) =>
+              update({
+                startDistanceMeters: Math.min(
+                  Math.max(km * 1000, lowerBound),
+                  zone.endDistanceMeters - MIN_ZONE_LENGTH_METERS,
+                ),
+              })
+            }
+          />
+        </Field>
+        <Field label="Hasta (km)">
+          <CommitInput
+            sizing="sm"
+            inputMode="decimal"
+            className={inputClass}
+            value={zone.endDistanceMeters / 1000}
+            format={formatKm}
+            parse={parseKm}
+            onCommit={(km) =>
+              update({
+                endDistanceMeters: Math.max(
+                  Math.min(km * 1000, upperBound),
+                  zone.startDistanceMeters + MIN_ZONE_LENGTH_METERS,
+                ),
+              })
+            }
+          />
+        </Field>
+      </div>
+      <Field label="Ritmo (min/km)">
+        <CommitInput
+          sizing="sm"
+          className={inputClass}
+          placeholder="5:30"
+          value={zone.paceSecPerKm}
+          format={formatPace}
+          parse={parsePaceInput}
+          onCommit={(sec) => update({ paceSecPerKm: sec })}
+        />
+      </Field>
+      <p className="text-xs" style={{ color: color.text }}>
+        {COMPARISON_TEXT[comparison]}
+      </p>
+      <dl className="grid grid-cols-2 gap-2 text-xs">
+        <div>
+          <dt className="text-gray-500 dark:text-gray-400">Duración</dt>
+          <dd className="font-mono tabular-nums text-gray-900 dark:text-gray-100">{formatClock(seconds)}</dd>
+        </div>
+        <div>
+          <dt className="text-gray-500 dark:text-gray-400">Llegas a la zona</dt>
+          <dd className="font-mono tabular-nums text-gray-900 dark:text-gray-100">
+            {arrival !== null ? formatClock(arrival) : '—'}
+          </dd>
+        </div>
+      </dl>
+      <Field label="Nota">
+        <TextInput
+          sizing="sm"
+          defaultValue={zone.label ?? ''}
+          placeholder="Subida, viento, aprieta…"
+          onBlur={(e) => update({ label: e.target.value })}
+        />
+      </Field>
+    </Panel>
+  )
+}
+
+function MarkerInspector({ marker }: { marker: FeedMarker }) {
+  const { state, dispatch } = useTrackContext()
+  const total = state.track?.totalDistanceMeters ?? 0
+  const eta = elapsedSecondsAt(marker.distanceMeters, state.zones, state.settings.globalPaceSecPerKm)
+  const update = (patch: Partial<FeedMarker>) => dispatch({ type: 'UPDATE_MARKER', id: marker.id, patch })
+  const style = FEED_MARKER_STYLE[marker.type]
+
+  return (
+    <Panel
+      title={`${style.glyph} ${style.label}`}
+      onDelete={() => dispatch({ type: 'REMOVE_MARKER', id: marker.id })}
+    >
+      <div className="flex gap-2">
+        {(['food', 'drink'] as const).map((type) => (
+          <ToolButton key={type} active={marker.type === type} onClick={() => update({ type })}>
+            {FEED_MARKER_STYLE[type].glyph} {FEED_MARKER_STYLE[type].label}
+          </ToolButton>
+        ))}
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Field label="Km">
+          <CommitInput
+            sizing="sm"
+            inputMode="decimal"
+            className={inputClass}
+            value={marker.distanceMeters / 1000}
+            format={formatKm}
+            parse={parseKm}
+            onCommit={(km) => update({ distanceMeters: Math.min(Math.max(km * 1000, 0), total) })}
+          />
+        </Field>
+        <div>
+          <span className="mb-1 block text-[11px] text-gray-500 dark:text-gray-400">Paso estimado</span>
+          <p className="py-1 font-mono text-sm tabular-nums text-gray-900 dark:text-gray-100">
+            {eta !== null ? formatClock(eta) : '—'}
+          </p>
+        </div>
+      </div>
+      <Field label="Nota">
+        <TextInput
+          sizing="sm"
+          defaultValue={marker.label ?? ''}
+          placeholder="Gel, isotónica…"
+          onBlur={(e) => update({ label: e.target.value })}
+        />
+      </Field>
+    </Panel>
+  )
+}
