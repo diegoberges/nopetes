@@ -31,7 +31,7 @@ export function loadInitialState(): AppState {
 }
 
 /** True right after the Strava OAuth redirect, so the import panel reopens to pick an
- * activity. Otherwise the panel only opens from the top bar button. */
+ * route. Otherwise the panel only opens from the top bar button. */
 function returningFromStrava(): boolean {
   const params = new URLSearchParams(window.location.search)
   return params.has('stravaConnected') || params.has('stravaError')

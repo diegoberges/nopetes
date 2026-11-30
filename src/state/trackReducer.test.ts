@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AppState, FeedMarker, PaceZone, Track } from '../types/track'
-import { initialAppState, trackReducer } from './trackReducer'
+import { initialAppState, raceStartOf, trackReducer } from './trackReducer'
 
 const track: Track = {
   id: 't1',
@@ -49,7 +49,17 @@ describe('trackReducer', () => {
   it('updates settings', () => {
     let s = trackReducer(withTrack, { type: 'SET_MAP_STYLE', mapStyleId: 'trail' })
     s = trackReducer(s, { type: 'SET_GLOBAL_PACE', paceSecPerKm: 330 })
-    expect(s.settings).toEqual({ mapStyle: 'trail', globalPaceSecPerKm: 330 })
+    expect(raceStartOf(s.settings)).toBeNull()
+    s = trackReducer(s, { type: 'SET_RACE_DATE', raceDate: '2026-12-06' })
+    expect(raceStartOf(s.settings)).toBeNull()
+    s = trackReducer(s, { type: 'SET_RACE_TIME', raceTime: '08:30' })
+    expect(s.settings).toEqual({
+      mapStyle: 'trail',
+      globalPaceSecPerKm: 330,
+      raceDate: '2026-12-06',
+      raceTime: '08:30',
+    })
+    expect(raceStartOf(s.settings)).toBe('2026-12-06T08:30')
   })
 
   it('ADD_ZONE keeps zones sorted by start', () => {

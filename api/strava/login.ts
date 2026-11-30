@@ -24,7 +24,7 @@ export default function handler(req: VercelRequest, res: VercelResponse) {
   authorizeUrl.searchParams.set('response_type', 'code')
   authorizeUrl.searchParams.set('redirect_uri', redirectUri)
   authorizeUrl.searchParams.set('approval_prompt', 'auto')
-  authorizeUrl.searchParams.set('scope', 'read,read_all,activity:read_all')
+  authorizeUrl.searchParams.set('scope', 'read,read_all')
   authorizeUrl.searchParams.set('state', state)
 
   res.redirect(302, authorizeUrl.toString())

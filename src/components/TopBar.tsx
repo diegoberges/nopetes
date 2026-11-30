@@ -1,6 +1,7 @@
-import { formatDistance, formatElevation, formatPace, parsePaceInput } from '../lib/pace'
+import { formatDistance, formatElevation, formatPace, parsePaceInput, parseTimeOfDay } from '../lib/pace'
 import { elapsedSecondsAt, formatClock } from '../lib/plan'
 import { useTrackContext } from '../state/TrackContext'
+import { useWeather } from '../state/WeatherContext'
 import { CommitInput } from './CommitInput'
 import { StravaAccount } from './StravaAccount'
 import { ToolButton } from './ui'
@@ -60,6 +61,7 @@ export function TopBar() {
               />
             </dd>
           </div>
+          <RaceStartField />
           <Stat
             label="Tiempo estimado"
             value={totalSeconds !== null ? formatClock(totalSeconds) : '—'}
@@ -75,16 +77,18 @@ export function TopBar() {
       )}
 
       <div className="flex items-center gap-2">
-        <ToolButton
-          active={!track || state.ui.importPanelOpen}
-          aria-expanded={state.ui.importPanelOpen}
-          onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: !state.ui.importPanelOpen })}
-        >
-          Importar ruta
-        </ToolButton>
-        {track && (
+        {/* One route at a time: import while empty, "Limpiar" to start over with another. */}
+        {track ? (
           <ToolButton onClick={handleClear} title="Quitar la ruta y empezar de nuevo">
             Limpiar
+          </ToolButton>
+        ) : (
+          <ToolButton
+            active
+            aria-expanded={state.ui.importPanelOpen}
+            onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: !state.ui.importPanelOpen })}
+          >
+            Importar ruta
           </ToolButton>
         )}
         <div className="ml-2 border-l border-gray-200 pl-3 dark:border-gray-700">
@@ -119,6 +123,76 @@ function Stat({
         }`}
       >
         {value}
+      </dd>
+    </div>
+  )
+}
+
+/** Race start: date from the calendar, time typed by hand. Needed to know when you pass
+ * each km, and so to look up the expected weather along the route. */
+function RaceStartField() {
+  const { state, dispatch } = useTrackContext()
+  const weather = useWeather()
+  const { raceDate, raceTime } = state.settings
+
+  const status =
+    weather.status === 'loading'
+      ? { text: 'cargando tiempo…', title: undefined, className: 'text-gray-400' }
+      : weather.status === 'error'
+        ? { text: 'sin tiempo', title: weather.error ?? undefined, className: 'text-red-500' }
+        : weather.status === 'ready' && weather.data
+          ? weather.data.source === 'forecast'
+            ? {
+                text: 'previsión',
+                title: 'Previsión de Open-Meteo',
+                className: 'text-green-600 dark:text-green-400',
+              }
+            : weather.data.source === 'archive'
+              ? {
+                  text: 'tiempo real',
+                  title: 'Tiempo registrado ese día (Open-Meteo)',
+                  className: 'text-gray-500',
+                }
+              : {
+                  text: `media ${Math.min(...(weather.data.years ?? []))}–${Math.max(...(weather.data.years ?? []))}`,
+                  title:
+                    'Aún no hay previsión para esa fecha: estimación con la media del mismo día en años anteriores',
+                  className: 'text-amber-600 dark:text-amber-400',
+                }
+          : raceDate && !raceTime
+            ? { text: 'falta la hora', title: undefined, className: 'text-gray-400' }
+            : null
+
+  return (
+    <div>
+      <dt className="flex items-baseline gap-1.5 text-[11px] text-gray-500 dark:text-gray-400">
+        <label htmlFor="race-date">Salida</label>
+        {status && (
+          <span className={status.className} title={status.title}>
+            · {status.text}
+          </span>
+        )}
+      </dt>
+      <dd className="flex gap-1.5">
+        <input
+          id="race-date"
+          type="date"
+          aria-label="Fecha de la carrera"
+          value={raceDate ?? ''}
+          onChange={(e) => dispatch({ type: 'SET_RACE_DATE', raceDate: e.target.value || null })}
+          className="w-34 rounded-lg border border-gray-300 bg-gray-50 px-2 py-1 text-xs text-gray-900 tabular-nums focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+        />
+        <CommitInput
+          sizing="sm"
+          aria-label="Hora de salida (HH:MM)"
+          inputMode="numeric"
+          placeholder="08:30"
+          className="w-16 [&_input]:py-1 [&_input]:font-mono [&_input]:tabular-nums"
+          value={raceTime}
+          format={(v) => v ?? ''}
+          parse={(text) => (text.trim() === '' ? null : parseTimeOfDay(text))}
+          onCommit={(time) => dispatch({ type: 'SET_RACE_TIME', raceTime: time })}
+        />
       </dd>
     </div>
   )

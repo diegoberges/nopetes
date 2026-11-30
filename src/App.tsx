@@ -5,6 +5,7 @@ import { TopBar } from './components/TopBar'
 import { useTrackContext } from './state/TrackContext'
 import { StravaProvider } from './state/StravaProvider'
 import { TrackProvider } from './state/TrackProvider'
+import { WeatherProvider } from './state/WeatherProvider'
 
 /** Esc closes the import panel, cancels the active tool or closes the inspector; Delete/Backspace removes the selected
  * zone or marker (ignored while typing in an input). */
@@ -51,7 +52,9 @@ export default function App() {
   return (
     <StravaProvider>
       <TrackProvider>
-        <PlannerLayout />
+        <WeatherProvider>
+          <PlannerLayout />
+        </WeatherProvider>
       </TrackProvider>
     </StravaProvider>
   )

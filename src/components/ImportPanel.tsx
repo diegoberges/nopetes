@@ -3,17 +3,15 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { buildTrackPoints, totalElevationGain } from '../lib/geo'
 import { parseGpx, parseGpxName } from '../lib/gpx'
 import { formatDistance, formatElevation } from '../lib/pace'
+import { formatClock } from '../lib/plan'
 import {
-  fetchStravaActivities,
   fetchStravaRoutes,
-  importStravaActivityAsTrack,
   importStravaRouteAsTrack,
-  type StravaActivitySummary,
+  paceFromEstimate,
   type StravaRouteSummary,
 } from '../lib/strava'
 import { useStrava } from '../state/StravaContext'
 import { useTrackContext } from '../state/TrackContext'
-import type { Track } from '../types/track'
 import { StravaConnectButton } from './StravaAccount'
 import { ToolButton } from './ui'
 
@@ -42,9 +40,6 @@ export function ImportPanel() {
         <Tabs variant="underline">
           <TabItem title="Rutas de Strava">
             <StravaRoutesTab />
-          </TabItem>
-          <TabItem title="Actividades">
-            <StravaActivitiesTab />
           </TabItem>
           <TabItem title="Archivo GPX">
             <GpxUploadTab />
@@ -105,7 +100,7 @@ function StravaGate({ children }: { children: ReactNode }) {
     return (
       <div className="space-y-3 py-1">
         <p className="text-xs text-gray-500 dark:text-gray-400">
-          Conecta tu cuenta de Strava para importar tus rutas planificadas y tus actividades.
+          Conecta tu cuenta de Strava para importar las rutas que has creado allí.
         </p>
         {oauthError && <p className="text-xs text-red-600">{oauthError}</p>}
         <StravaConnectButton />
@@ -118,111 +113,105 @@ function StravaGate({ children }: { children: ReactNode }) {
 function StravaRoutesTab() {
   return (
     <StravaGate>
-      <StravaList
-        load={fetchStravaRoutes}
-        toTrack={importStravaRouteAsTrack}
-        empty="No tienes rutas guardadas en Strava. Créalas en strava.com/routes."
-        render={(route) => ({
-          title: route.name,
-          detail: [
-            route.kind === 'run' ? '🏃' : route.kind === 'ride' ? '🚴' : null,
-            formatDistance(route.distanceMeters),
-            `↑${formatElevation(route.elevationGainMeters)}`,
-            route.private ? 'privada' : null,
-          ]
-            .filter(Boolean)
-            .join(' · '),
-        })}
-      />
+      <StravaRouteList />
     </StravaGate>
   )
 }
 
-function StravaActivitiesTab() {
-  return (
-    <StravaGate>
-      <StravaList
-        load={fetchStravaActivities}
-        toTrack={importStravaActivityAsTrack}
-        empty="No se encontraron actividades con recorrido."
-        render={(activity) => ({
-          title: activity.name,
-          detail: `${formatDistance(activity.distanceMeters)} · ${new Date(activity.startDate).toLocaleDateString()}`,
-        })}
-      />
-    </StravaGate>
-  )
+function routeDetail(route: StravaRouteSummary): string {
+  return [
+    route.kind === 'run' ? '🏃' : route.kind === 'ride' ? '🚴' : null,
+    formatDistance(route.distanceMeters),
+    `↑${formatElevation(route.elevationGainMeters)}`,
+    route.estimatedSeconds ? `⏱ ${formatClock(route.estimatedSeconds)}` : null,
+    route.private ? 'privada' : null,
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
 
-/** Loads a list of Strava items once and lets the user import one as the current track. */
-function StravaList<T extends StravaRouteSummary | StravaActivitySummary>({
-  load,
-  toTrack,
-  render,
-  empty,
-}: {
-  load: () => Promise<T[] | null>
-  toTrack: (item: T) => Promise<Track>
-  render: (item: T) => { title: string; detail: string }
-  empty: string
-}) {
-  const { dispatch } = useTrackContext()
+/** The athlete's Strava routes. Importing one also seeds the target pace from Strava's
+ * estimated time when no pace has been set yet (an existing pace is never overwritten). */
+function StravaRouteList() {
+  const { state, dispatch } = useTrackContext()
   const { markDisconnected } = useStrava()
-  const [items, setItems] = useState<T[] | null>(null)
+  const [routes, setRoutes] = useState<StravaRouteSummary[] | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [importingId, setImportingId] = useState<T['id'] | null>(null)
+  const [importingId, setImportingId] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
-    load()
+    fetchStravaRoutes()
       .then((result) => {
         if (cancelled) return
         if (result === null) markDisconnected()
-        else setItems(result)
+        else setRoutes(result)
       })
       .catch((err: unknown) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Error al cargar desde Strava.')
+        if (!cancelled) setError(err instanceof Error ? err.message : 'Error al cargar tus rutas de Strava.')
       })
     return () => {
       cancelled = true
     }
-  }, [load, markDisconnected])
+  }, [markDisconnected])
 
-  async function handleImport(item: T) {
+  async function handleImport(route: StravaRouteSummary) {
     setError(null)
-    setImportingId(item.id)
+    setImportingId(route.id)
     try {
-      dispatch({ type: 'LOAD_TRACK', track: await toTrack(item) })
+      const track = await importStravaRouteAsTrack(route)
+      dispatch({ type: 'LOAD_TRACK', track })
+      const pace = paceFromEstimate(route.estimatedSeconds, track.totalDistanceMeters)
+      if (pace !== null && state.settings.globalPaceSecPerKm === null) {
+        dispatch({ type: 'SET_GLOBAL_PACE', paceSecPerKm: pace })
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo importar.')
+      setError(err instanceof Error ? err.message : 'No se pudo importar la ruta.')
     } finally {
       setImportingId(null)
     }
   }
 
-  if (error && !items) return <p className="py-1 text-xs text-red-600">{error}</p>
-  if (!items) return <Spinner size="sm" className="my-3" />
-  if (items.length === 0) return <p className="py-1 text-xs text-gray-500 dark:text-gray-400">{empty}</p>
+  if (error && !routes) return <p className="py-1 text-xs text-red-600">{error}</p>
+  if (!routes) return <Spinner size="sm" className="my-3" />
+  if (routes.length === 0) {
+    return (
+      <p className="py-1 text-xs text-gray-500 dark:text-gray-400">
+        No tienes rutas en Strava.{' '}
+        <a
+          href="https://www.strava.com/routes/new"
+          target="_blank"
+          rel="noreferrer"
+          className="font-medium text-blue-600 hover:underline dark:text-blue-400"
+        >
+          Crea una en Strava
+        </a>{' '}
+        y vuelve a abrir este panel.
+      </p>
+    )
+  }
 
   return (
     <div className="space-y-2">
       {error && <p className="text-xs text-red-600">{error}</p>}
       <ul className="-mx-1 max-h-[min(20rem,50vh)] divide-y divide-gray-100 overflow-y-auto dark:divide-gray-800">
-        {items.map((item) => {
-          const { title, detail } = render(item)
-          return (
-            <li key={item.id} className="flex items-center justify-between gap-3 px-1 py-2">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-gray-800 dark:text-gray-100">{title}</p>
-                <p className="text-xs text-gray-500 dark:text-gray-400">{detail}</p>
-              </div>
-              <ToolButton disabled={importingId !== null} onClick={() => void handleImport(item)}>
-                {importingId === item.id ? 'Importando…' : 'Importar'}
-              </ToolButton>
-            </li>
-          )
-        })}
+        {routes.map((route) => (
+          <li key={route.id} className="flex items-center justify-between gap-3 px-1 py-2">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-gray-800 dark:text-gray-100">{route.name}</p>
+              <p className="text-xs text-gray-500 dark:text-gray-400">{routeDetail(route)}</p>
+            </div>
+            <ToolButton disabled={importingId !== null} onClick={() => void handleImport(route)}>
+              {importingId === route.id ? 'Importando…' : 'Importar'}
+            </ToolButton>
+          </li>
+        ))}
       </ul>
+      {state.settings.globalPaceSecPerKm === null && (
+        <p className="text-[11px] text-gray-400 dark:text-gray-500">
+          ⏱ es la estimación de Strava. Al importar, se usará como ritmo objetivo inicial.
+        </p>
+      )}
     </div>
   )
 }

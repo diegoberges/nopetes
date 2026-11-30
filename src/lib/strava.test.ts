@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { trackFromStreams } from './strava'
+import { paceFromEstimate, trackFromStreams } from './strava'
 
 describe('trackFromStreams', () => {
   it('builds a track from lat/lng and altitude streams', () => {
@@ -31,5 +31,17 @@ describe('trackFromStreams', () => {
 
   it('throws when there is no route geometry', () => {
     expect(() => trackFromStreams({}, { name: 'x' })).toThrow(/no tiene recorrido/)
+  })
+})
+
+describe('paceFromEstimate', () => {
+  it('derives sec/km from the estimated time', () => {
+    expect(paceFromEstimate(6300, 21_000)).toBe(300)
+  })
+
+  it('is null without an estimate or distance', () => {
+    expect(paceFromEstimate(null, 21_000)).toBeNull()
+    expect(paceFromEstimate(0, 21_000)).toBeNull()
+    expect(paceFromEstimate(6300, 0)).toBeNull()
   })
 })

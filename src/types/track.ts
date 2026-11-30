@@ -17,8 +17,6 @@ export interface Track {
   id: string
   name: string
   source: TrackSource
-  /** Present when imported from a Strava activity. */
-  sourceActivityId?: number
   /** Present when imported from a Strava route (64-bit id, kept as a string). */
   sourceRouteId?: string
   /** Sorted ascending by `distance`. */
@@ -49,6 +47,10 @@ export type MapStyleId = 'road' | 'trail'
 
 export interface AppSettings {
   globalPaceSecPerKm: number | null
+  /** Race day, "YYYY-MM-DD" (local at the race). With raceTime it drives the weather. */
+  raceDate: string | null
+  /** Race start time, "HH:MM" (local wall time at the race). */
+  raceTime: string | null
   mapStyle: MapStyleId
 }
 

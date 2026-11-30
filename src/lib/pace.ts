@@ -76,3 +76,15 @@ export function formatKm(km: number): string {
 export function parsePaceInput(text: string): number | undefined {
   return parsePace(text) ?? undefined
 }
+
+/** Parses a typed time of day ("8:30", "08:30", "8.30", "8h30", "0830", "8") into "HH:MM".
+ * Returns undefined when it isn't a valid time. */
+export function parseTimeOfDay(text: string): string | undefined {
+  const t = text.trim().toLowerCase()
+  const match = t.match(/^(\d{1,2})(?:[:.h]?(\d{2}))?h?$/)
+  if (!match) return undefined
+  const hours = Number(match[1])
+  const minutes = match[2] === undefined ? 0 : Number(match[2])
+  if (hours > 23 || minutes > 59) return undefined
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
+}
