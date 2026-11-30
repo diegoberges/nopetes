@@ -24,6 +24,11 @@ function arrowIcon(p: WindPoint): L.DivIcon {
   })
 }
 
+function arrowTitle(p: WindPoint): string {
+  const relative = p.relative ? ` (${RELATIVE_WIND_LABEL[p.relative]})` : ''
+  return `km ${(p.distance / 1000).toFixed(0)} · paso ${formatClock(p.eta)} · ${windText(p.windSpeed, p.windFrom)}${relative}`
+}
+
 /** One arrow per km along the route showing the wind the runner will meet there, at their
  * expected passage time: pointing where it blows, colored by how it hits (head/tail/cross)
  * and sized by its strength. */
@@ -51,7 +56,7 @@ export function WindArrows() {
           icon={arrowIcon(p)}
           interactive={false}
           keyboard={false}
-          title={`km ${(p.distance / 1000).toFixed(0)} · paso ${formatClock(p.eta)} · ${windText(p.windSpeed, p.windFrom)}${p.relative ? ` (${RELATIVE_WIND_LABEL[p.relative]})` : ''}`}
+          title={arrowTitle(p)}
         />
       ))}
     </>

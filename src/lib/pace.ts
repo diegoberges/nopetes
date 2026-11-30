@@ -81,7 +81,7 @@ export function parsePaceInput(text: string): number | undefined {
  * Returns undefined when it isn't a valid time. */
 export function parseTimeOfDay(text: string): string | undefined {
   const t = text.trim().toLowerCase()
-  const match = t.match(/^(\d{1,2})(?:[:.h]?(\d{2}))?h?$/)
+  const match = /^(\d{1,2})(?:[:.h]?(\d{2}))?h?$/.exec(t)
   if (!match) return undefined
   const hours = Number(match[1])
   const minutes = match[2] === undefined ? 0 : Number(match[2])

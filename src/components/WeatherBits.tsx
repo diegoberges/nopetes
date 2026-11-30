@@ -1,5 +1,8 @@
 /** Arrow pointing where the wind blows TO (meteorological direction is where it comes FROM). */
-export function WindArrow({ from, className = 'h-3.5 w-3.5' }: { from: number; className?: string }) {
+export function WindArrow({
+  from,
+  className = 'h-3.5 w-3.5',
+}: Readonly<{ from: number; className?: string }>) {
   return (
     <svg
       viewBox="0 0 24 24"

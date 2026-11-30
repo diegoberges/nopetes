@@ -11,11 +11,11 @@ export function WindLane({
   points,
   scales,
   total,
-}: {
+}: Readonly<{
   points: WindPoint[]
   scales: ProfileScales
   total: number
-}) {
+}>) {
   if (points.length === 0) return null
   const y = scales.bottom + 24
 
