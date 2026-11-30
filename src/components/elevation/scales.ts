@@ -2,18 +2,29 @@ import { extent } from 'd3-array'
 import { scaleLinear, type ScaleLinear } from 'd3-scale'
 import type { TrackPoint } from '../../types/track'
 
-export const PROFILE_VIEW_WIDTH = 1000
-export const PROFILE_VIEW_HEIGHT = 260
-export const PROFILE_MARGIN = { top: 16, right: 16, bottom: 28, left: 46 }
+export const PROFILE_MARGIN = { top: 26, right: 12, bottom: 22, left: 40 }
 
 export type LinearScale = ScaleLinear<number, number>
 
+/** Scales in real pixel space (the SVG is drawn 1:1 with its rendered size, so text and
+ * strokes are never stretched), plus the plot area's edges for convenience. */
 export interface ProfileScales {
   x: LinearScale
   y: LinearScale
+  width: number
+  height: number
+  top: number
+  bottom: number
+  left: number
+  right: number
 }
 
-export function buildProfileScales(points: TrackPoint[], totalDistanceMeters: number): ProfileScales {
+export function buildProfileScales(
+  points: TrackPoint[],
+  totalDistanceMeters: number,
+  width: number,
+  height: number,
+): ProfileScales {
   const [minEle, maxEle] = extent(points, (p) => p.ele) as [number | undefined, number | undefined]
   const lo = minEle ?? 0
   const hi = maxEle ?? 0
@@ -21,27 +32,28 @@ export function buildProfileScales(points: TrackPoint[], totalDistanceMeters: nu
   // so flat routes (lo === hi) still get a sane, non-zero-height domain.
   const pad = Math.max((hi - lo) * 0.1, 5)
 
+  const left = PROFILE_MARGIN.left
+  const right = Math.max(width - PROFILE_MARGIN.right, left + 1)
+  const top = PROFILE_MARGIN.top
+  const bottom = Math.max(height - PROFILE_MARGIN.bottom, top + 1)
+
   const x = scaleLinear()
     .domain([0, Math.max(totalDistanceMeters, 1)])
-    .range([PROFILE_MARGIN.left, PROFILE_VIEW_WIDTH - PROFILE_MARGIN.right])
-
+    .range([left, right])
   const y = scaleLinear()
     .domain([lo - pad, hi + pad])
-    .range([PROFILE_VIEW_HEIGHT - PROFILE_MARGIN.bottom, PROFILE_MARGIN.top])
+    .range([bottom, top])
 
-  return { x, y }
+  return { x, y, width, height, top, bottom, left, right }
 }
 
-/** Converts a pointer event's clientX/clientY into the SVG's internal viewBox coordinate
- * space, accounting for the element being stretched to fill its responsive container
- * (viewBox has a fixed size, rendered size varies, preserveAspectRatio="none"). */
-export function clientPointToViewBox(
+/** Distance (meters) under a pointer's clientX, clamped to the track. */
+export function distanceAtClientX(
   svg: SVGSVGElement,
   clientX: number,
-  clientY: number,
-): { x: number; y: number } {
-  const rect = svg.getBoundingClientRect()
-  const x = ((clientX - rect.left) / rect.width) * PROFILE_VIEW_WIDTH
-  const y = ((clientY - rect.top) / rect.height) * PROFILE_VIEW_HEIGHT
-  return { x, y }
+  scales: ProfileScales,
+  totalDistanceMeters: number,
+): number {
+  const x = clientX - svg.getBoundingClientRect().left
+  return Math.min(Math.max(scales.x.invert(x), 0), totalDistanceMeters)
 }

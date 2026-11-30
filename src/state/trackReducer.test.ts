@@ -30,20 +30,20 @@ describe('trackReducer', () => {
       zones: [zone('z', 0, 1000)],
       markers: [marker('m', 500)],
       hoverDistanceMeters: 10,
-      ui: { importPanelOpen: true, placingMarkerType: 'food' },
+      ui: { importPanelOpen: true, tool: 'food', selection: { kind: 'zone', id: 'z' } },
     }
     const next = trackReducer(dirty, { type: 'LOAD_TRACK', track })
     expect(next.track).toBe(track)
     expect(next.zones).toEqual([])
     expect(next.markers).toEqual([])
     expect(next.hoverDistanceMeters).toBeNull()
-    expect(next.ui).toEqual({ importPanelOpen: false, placingMarkerType: null })
+    expect(next.ui).toEqual({ importPanelOpen: false, tool: null, selection: null })
   })
 
-  it('CLEAR_TRACK removes the track and reopens the import panel', () => {
+  it('CLEAR_TRACK removes the track without opening the import panel', () => {
     const next = trackReducer(withTrack, { type: 'CLEAR_TRACK' })
     expect(next.track).toBeNull()
-    expect(next.ui.importPanelOpen).toBe(true)
+    expect(next.ui.importPanelOpen).toBe(false)
   })
 
   it('updates settings', () => {
@@ -58,6 +58,13 @@ describe('trackReducer', () => {
     expect(s.zones.map((z) => z.id)).toEqual(['a', 'b'])
   })
 
+  it('ADD_ZONE selects the new zone and drops the active tool', () => {
+    let s = trackReducer(withTrack, { type: 'SET_TOOL', tool: 'zone' })
+    s = trackReducer(s, { type: 'ADD_ZONE', zone: zone('a', 0, 1000) })
+    expect(s.ui.selection).toEqual({ kind: 'zone', id: 'a' })
+    expect(s.ui.tool).toBeNull()
+  })
+
   it('UPDATE_ZONE and REMOVE_ZONE', () => {
     let s = trackReducer(withTrack, { type: 'ADD_ZONE', zone: zone('a', 0, 1000) })
     s = trackReducer(s, { type: 'UPDATE_ZONE', id: 'a', patch: { paceSecPerKm: 250 } })
@@ -66,12 +73,13 @@ describe('trackReducer', () => {
     expect(s.zones).toEqual([])
   })
 
-  it('ADD_MARKER sorts markers and stops placing mode', () => {
-    let s = trackReducer(withTrack, { type: 'SET_PLACING_MARKER_TYPE', markerType: 'drink' })
+  it('ADD_MARKER sorts markers, selects the new one and drops the tool', () => {
+    let s = trackReducer(withTrack, { type: 'SET_TOOL', tool: 'drink' })
     s = trackReducer(s, { type: 'ADD_MARKER', marker: marker('b', 5000) })
     s = trackReducer(s, { type: 'ADD_MARKER', marker: marker('a', 1000) })
     expect(s.markers.map((m) => m.id)).toEqual(['a', 'b'])
-    expect(s.ui.placingMarkerType).toBeNull()
+    expect(s.ui.tool).toBeNull()
+    expect(s.ui.selection).toEqual({ kind: 'marker', id: 'a' })
   })
 
   it('UPDATE_MARKER and REMOVE_MARKER', () => {
@@ -89,38 +97,29 @@ describe('trackReducer', () => {
     expect(s.ui.importPanelOpen).toBe(true)
   })
 
-  describe('APPEND_ZONE', () => {
-    it('does nothing without a track', () => {
-      const action = { type: 'APPEND_ZONE', id: 'z', lengthMeters: 1000, fallbackPaceSecPerKm: 300 } as const
-      expect(trackReducer(initialAppState, action)).toBe(initialAppState)
+  describe('selection', () => {
+    it('removing the selected item clears the selection', () => {
+      let s = trackReducer(withTrack, { type: 'ADD_ZONE', zone: zone('a', 0, 1000) })
+      s = trackReducer(s, { type: 'REMOVE_ZONE', id: 'a' })
+      expect(s.ui.selection).toBeNull()
+      s = trackReducer(s, { type: 'ADD_MARKER', marker: marker('m', 100) })
+      s = trackReducer(s, { type: 'REMOVE_MARKER', id: 'm' })
+      expect(s.ui.selection).toBeNull()
     })
 
-    it('appends after the last zone using the global pace', () => {
-      let s = trackReducer(withTrack, { type: 'SET_GLOBAL_PACE', paceSecPerKm: 320 })
-      s = trackReducer(s, { type: 'ADD_ZONE', zone: zone('a', 0, 2000) })
-      s = trackReducer(s, { type: 'APPEND_ZONE', id: 'b', lengthMeters: 1000, fallbackPaceSecPerKm: 300 })
-      expect(s.zones[1]).toEqual({
-        id: 'b',
-        startDistanceMeters: 2000,
-        endDistanceMeters: 3000,
-        paceSecPerKm: 320,
-      })
+    it('removing another item keeps the selection', () => {
+      let s = trackReducer(withTrack, { type: 'ADD_ZONE', zone: zone('a', 0, 1000) })
+      s = trackReducer(s, { type: 'ADD_ZONE', zone: zone('b', 2000, 3000) })
+      s = trackReducer(s, { type: 'REMOVE_ZONE', id: 'a' })
+      expect(s.ui.selection).toEqual({ kind: 'zone', id: 'b' })
     })
 
-    it('uses the fallback pace and clamps to the track length', () => {
-      let s = trackReducer(withTrack, { type: 'ADD_ZONE', zone: zone('a', 0, 9500) })
-      s = trackReducer(s, { type: 'APPEND_ZONE', id: 'b', lengthMeters: 1000, fallbackPaceSecPerKm: 300 })
-      expect(s.zones[1]).toMatchObject({
-        startDistanceMeters: 9500,
-        endDistanceMeters: 10_000,
-        paceSecPerKm: 300,
-      })
-    })
-
-    it('does nothing when zones already cover the track', () => {
-      const s = trackReducer(withTrack, { type: 'ADD_ZONE', zone: zone('a', 0, 10_000) })
-      const action = { type: 'APPEND_ZONE', id: 'b', lengthMeters: 1000, fallbackPaceSecPerKm: 300 } as const
-      expect(trackReducer(s, action)).toBe(s)
+    it('SELECT and SET_TOOL are mutually exclusive', () => {
+      let s = trackReducer(withTrack, { type: 'SET_TOOL', tool: 'zone' })
+      s = trackReducer(s, { type: 'SELECT', selection: { kind: 'marker', id: 'm' } })
+      expect(s.ui).toMatchObject({ tool: null, selection: { kind: 'marker', id: 'm' } })
+      s = trackReducer(s, { type: 'SET_TOOL', tool: 'food' })
+      expect(s.ui).toMatchObject({ tool: 'food', selection: null })
     })
   })
 

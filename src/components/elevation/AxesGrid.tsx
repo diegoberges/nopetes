@@ -1,43 +1,30 @@
-import { PROFILE_MARGIN, PROFILE_VIEW_HEIGHT, PROFILE_VIEW_WIDTH, type ProfileScales } from './scales'
+import type { ProfileScales } from './scales'
 
 export function AxesGrid({ scales }: { scales: ProfileScales }) {
-  const xTicks = scales.x.ticks(6)
-  const yTicks = scales.y.ticks(4)
-  const baseline = PROFILE_VIEW_HEIGHT - PROFILE_MARGIN.bottom
+  const xTicks = scales.x.ticks(Math.max(2, Math.floor((scales.right - scales.left) / 80)))
+  const yTicks = scales.y.ticks(Math.max(2, Math.floor((scales.bottom - scales.top) / 40)))
 
   return (
-    <g className="text-[9px] fill-gray-400">
+    <g className="pointer-events-none fill-gray-400 text-[10px] text-gray-400 dark:fill-gray-500 dark:text-gray-600">
       {yTicks.map((tick) => (
         <g key={`y-${tick}`}>
           <line
-            x1={PROFILE_MARGIN.left}
-            x2={PROFILE_VIEW_WIDTH - PROFILE_MARGIN.right}
+            x1={scales.left}
+            x2={scales.right}
             y1={scales.y(tick)}
             y2={scales.y(tick)}
             stroke="currentColor"
-            strokeOpacity={0.25}
-            strokeWidth={1}
+            strokeOpacity={0.3}
           />
-          <text x={4} y={scales.y(tick) + 3}>
-            {Math.round(tick)}m
+          <text x={scales.left - 6} y={scales.y(tick)} textAnchor="end" dominantBaseline="central">
+            {Math.round(tick)}
           </text>
         </g>
       ))}
       {xTicks.map((tick) => (
-        <g key={`x-${tick}`}>
-          <line
-            x1={scales.x(tick)}
-            x2={scales.x(tick)}
-            y1={PROFILE_MARGIN.top}
-            y2={baseline}
-            stroke="currentColor"
-            strokeOpacity={0.12}
-            strokeWidth={1}
-          />
-          <text x={scales.x(tick)} y={PROFILE_VIEW_HEIGHT - 10} textAnchor="middle">
-            {(tick / 1000).toFixed(tick % 1000 === 0 ? 0 : 1)}km
-          </text>
-        </g>
+        <text key={`x-${tick}`} x={scales.x(tick)} y={scales.bottom + 15} textAnchor="middle">
+          {(tick / 1000).toFixed(tick % 1000 === 0 ? 0 : 1)} km
+        </text>
       ))}
     </g>
   )

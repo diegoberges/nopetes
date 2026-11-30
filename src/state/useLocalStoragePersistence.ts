@@ -12,7 +12,8 @@ const DEBOUNCE_MS = 300
 export function loadInitialState(): AppState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return initialAppState
+    if (!raw)
+      return { ...initialAppState, ui: { ...initialAppState.ui, importPanelOpen: returningFromStrava() } }
     const parsed = JSON.parse(raw) as Partial<PersistedAppState> | null
     if (!parsed || typeof parsed !== 'object') return initialAppState
     const track = parsed.track ?? null
@@ -22,11 +23,18 @@ export function loadInitialState(): AppState {
       zones: Array.isArray(parsed.zones) ? parsed.zones : [],
       markers: Array.isArray(parsed.markers) ? parsed.markers : [],
       settings: { ...initialAppState.settings, ...(parsed.settings ?? {}) },
-      ui: { ...initialAppState.ui, importPanelOpen: track === null },
+      ui: { ...initialAppState.ui, importPanelOpen: returningFromStrava() },
     }
   } catch {
     return initialAppState
   }
+}
+
+/** True right after the Strava OAuth redirect, so the import panel reopens to pick an
+ * activity. Otherwise the panel only opens from the top bar button. */
+function returningFromStrava(): boolean {
+  const params = new URLSearchParams(window.location.search)
+  return params.has('stravaConnected') || params.has('stravaError')
 }
 
 /** Persists the relevant subset of app state to localStorage on every change, debounced so

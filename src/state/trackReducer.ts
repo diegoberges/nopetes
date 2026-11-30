@@ -1,4 +1,12 @@
-import type { AppState, FeedMarker, MapStyleId, PaceZone, Track } from '../types/track'
+import type {
+  AppState,
+  FeedMarker,
+  MapStyleId,
+  PaceZone,
+  Selection,
+  TimelineTool,
+  Track,
+} from '../types/track'
 
 export const initialAppState: AppState = {
   track: null,
@@ -6,7 +14,7 @@ export const initialAppState: AppState = {
   markers: [],
   settings: { globalPaceSecPerKm: null, mapStyle: 'road' },
   hoverDistanceMeters: null,
-  ui: { importPanelOpen: true, placingMarkerType: null },
+  ui: { importPanelOpen: false, tool: null, selection: null },
 }
 
 export type Action =
@@ -22,10 +30,15 @@ export type Action =
   | { type: 'REMOVE_MARKER'; id: string }
   | { type: 'SET_HOVER_DISTANCE'; distanceMeters: number | null }
   | { type: 'SET_IMPORT_PANEL_OPEN'; open: boolean }
-  | { type: 'SET_PLACING_MARKER_TYPE'; markerType: FeedMarker['type'] | null }
-  /** Appends a new zone right after the last one, computed from the latest state so rapid
-   * repeated clicks never create overlapping zones. */
-  | { type: 'APPEND_ZONE'; id: string; lengthMeters: number; fallbackPaceSecPerKm: number }
+  | { type: 'SET_TOOL'; tool: TimelineTool | null }
+  | { type: 'SELECT'; selection: Selection | null }
+
+const resetPlanUi = { tool: null, selection: null } as const
+
+function clearSelectionIf(state: AppState, kind: Selection['kind'], id: string): AppState['ui'] {
+  const sel = state.ui.selection
+  return sel && sel.kind === kind && sel.id === id ? { ...state.ui, selection: null } : state.ui
+}
 
 export function trackReducer(state: AppState, action: Action): AppState {
   switch (action.type) {
@@ -36,7 +49,7 @@ export function trackReducer(state: AppState, action: Action): AppState {
         zones: [],
         markers: [],
         hoverDistanceMeters: null,
-        ui: { ...state.ui, importPanelOpen: false, placingMarkerType: null },
+        ui: { ...state.ui, ...resetPlanUi, importPanelOpen: false },
       }
 
     case 'CLEAR_TRACK':
@@ -46,7 +59,7 @@ export function trackReducer(state: AppState, action: Action): AppState {
         zones: [],
         markers: [],
         hoverDistanceMeters: null,
-        ui: { ...state.ui, importPanelOpen: true, placingMarkerType: null },
+        ui: { ...state.ui, ...resetPlanUi, importPanelOpen: false },
       }
 
     case 'SET_MAP_STYLE':
@@ -59,6 +72,7 @@ export function trackReducer(state: AppState, action: Action): AppState {
       return {
         ...state,
         zones: [...state.zones, action.zone].sort((a, b) => a.startDistanceMeters - b.startDistanceMeters),
+        ui: { ...state.ui, tool: null, selection: { kind: 'zone', id: action.zone.id } },
       }
 
     case 'UPDATE_ZONE':
@@ -68,13 +82,17 @@ export function trackReducer(state: AppState, action: Action): AppState {
       }
 
     case 'REMOVE_ZONE':
-      return { ...state, zones: state.zones.filter((z) => z.id !== action.id) }
+      return {
+        ...state,
+        zones: state.zones.filter((z) => z.id !== action.id),
+        ui: clearSelectionIf(state, 'zone', action.id),
+      }
 
     case 'ADD_MARKER':
       return {
         ...state,
         markers: [...state.markers, action.marker].sort((a, b) => a.distanceMeters - b.distanceMeters),
-        ui: { ...state.ui, placingMarkerType: null },
+        ui: { ...state.ui, tool: null, selection: { kind: 'marker', id: action.marker.id } },
       }
 
     case 'UPDATE_MARKER':
@@ -84,7 +102,11 @@ export function trackReducer(state: AppState, action: Action): AppState {
       }
 
     case 'REMOVE_MARKER':
-      return { ...state, markers: state.markers.filter((m) => m.id !== action.id) }
+      return {
+        ...state,
+        markers: state.markers.filter((m) => m.id !== action.id),
+        ui: clearSelectionIf(state, 'marker', action.id),
+      }
 
     case 'SET_HOVER_DISTANCE':
       return { ...state, hoverDistanceMeters: action.distanceMeters }
@@ -92,22 +114,11 @@ export function trackReducer(state: AppState, action: Action): AppState {
     case 'SET_IMPORT_PANEL_OPEN':
       return { ...state, ui: { ...state.ui, importPanelOpen: action.open } }
 
-    case 'SET_PLACING_MARKER_TYPE':
-      return { ...state, ui: { ...state.ui, placingMarkerType: action.markerType } }
+    case 'SET_TOOL':
+      return { ...state, ui: { ...state.ui, tool: action.tool, selection: null } }
 
-    case 'APPEND_ZONE': {
-      if (!state.track) return state
-      const total = state.track.totalDistanceMeters
-      const lastEnd = state.zones.reduce((max, z) => Math.max(max, z.endDistanceMeters), 0)
-      if (lastEnd >= total - 1) return state
-      const zone: PaceZone = {
-        id: action.id,
-        startDistanceMeters: lastEnd,
-        endDistanceMeters: Math.min(lastEnd + action.lengthMeters, total),
-        paceSecPerKm: state.settings.globalPaceSecPerKm ?? action.fallbackPaceSecPerKm,
-      }
-      return { ...state, zones: [...state.zones, zone] }
-    }
+    case 'SELECT':
+      return { ...state, ui: { ...state.ui, selection: action.selection, tool: null } }
 
     default:
       return state

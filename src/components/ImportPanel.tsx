@@ -1,4 +1,4 @@
-import { Button, FileInput, Modal, ModalBody, ModalHeader, Spinner, TabItem, Tabs } from 'flowbite-react'
+import { Button, FileInput, Spinner, TabItem, Tabs } from 'flowbite-react'
 import { useEffect, useState } from 'react'
 import { buildTrackPoints, totalElevationGain } from '../lib/geo'
 import { parseGpx, parseGpxName } from '../lib/gpx'
@@ -12,20 +12,28 @@ import { useStravaConnected } from '../lib/useStravaConnected'
 import { useTrackContext } from '../state/TrackContext'
 import { formatDistance } from '../lib/pace'
 
+/** Floating import panel over the map (not a modal: nothing behind it is blocked or dimmed).
+ * Opens only from the top bar's "Importar ruta" button (or after the Strava OAuth redirect)
+ * and drops down from the top-right corner, under that button. */
 export function ImportPanel() {
   const { state, dispatch } = useTrackContext()
-  const open = state.ui.importPanelOpen
-
-  function close() {
-    // Only allow closing without importing if a track is already loaded.
-    if (state.track) dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: false })
-  }
+  if (!state.ui.importPanelOpen) return null
 
   return (
-    <Modal show={open} onClose={close} dismissible={state.track !== null}>
-      <ModalHeader>Importar ruta</ModalHeader>
-      <ModalBody>
-        <Tabs>
+    <section className="absolute top-3 right-3 z-[1100] w-[min(26rem,calc(100%-1.5rem))] rounded-lg border border-gray-200 bg-white/95 shadow-lg backdrop-blur dark:border-gray-700 dark:bg-gray-900/95">
+      <div className="flex items-center justify-between border-b border-gray-100 px-4 py-2.5 dark:border-gray-800">
+        <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Importar ruta</h2>
+        <button
+          type="button"
+          aria-label="Cerrar"
+          className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200"
+          onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: false })}
+        >
+          ✕
+        </button>
+      </div>
+      <div className="px-4 pb-3">
+        <Tabs variant="underline">
           <TabItem title="Subir GPX">
             <GpxUploadTab />
           </TabItem>
@@ -33,8 +41,8 @@ export function ImportPanel() {
             <StravaImportTab />
           </TabItem>
         </Tabs>
-      </ModalBody>
-    </Modal>
+      </div>
+    </section>
   )
 }
 

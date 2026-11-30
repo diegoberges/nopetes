@@ -50,10 +50,17 @@ export interface AppSettings {
   mapStyle: MapStyleId
 }
 
+/** What a click/drag on the timeline does: draw a pace zone or drop a feed marker. */
+export type TimelineTool = 'zone' | FeedMarkerType
+
+/** The zone or feed marker currently open in the inspector. */
+export type Selection = { kind: 'zone'; id: string } | { kind: 'marker'; id: string }
+
 export interface AppUiState {
   importPanelOpen: boolean
-  /** When set, the next click on the elevation profile places a marker of this type. */
-  placingMarkerType: FeedMarkerType | null
+  /** Active timeline tool, or null for plain select/hover. */
+  tool: TimelineTool | null
+  selection: Selection | null
 }
 
 export interface AppState {

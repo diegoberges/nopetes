@@ -1,0 +1,203 @@
+import { useMemo, useRef, useState } from 'react'
+import { findNearestIndexByDistance } from '../lib/geo'
+import { formatElevation, formatPace } from '../lib/pace'
+import { elapsedSecondsAt, formatClock, paceAtDistance } from '../lib/plan'
+import { useElementSize } from '../lib/useElementSize'
+import { zoneRangeFromDrag } from '../lib/zones'
+import { useTrackContext } from '../state/TrackContext'
+import type { TimelineTool } from '../types/track'
+import { AxesGrid } from './elevation/AxesGrid'
+import { ElevationPath } from './elevation/ElevationPath'
+import { HoverCrosshair } from './elevation/HoverCrosshair'
+import { MarkerPins } from './elevation/MarkerPins'
+import { buildProfileScales, distanceAtClientX } from './elevation/scales'
+import { ZoneBands } from './elevation/ZoneBands'
+import { FEED_MARKER_STYLE } from './feedMarkers'
+import { ToolButton } from './ui'
+
+/** 6:00/km, used for new zones until the user sets a target pace. */
+const FALLBACK_ZONE_PACE_SEC_PER_KM = 360
+
+const SECTION_CLASS =
+  'flex h-[clamp(220px,34vh,340px)] shrink-0 flex-col border-t border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900'
+
+const TOOL_HINTS: Record<TimelineTool, string> = {
+  zone: 'Arrastra sobre el perfil para marcar la zona (o haz clic para 1 km)',
+  food: 'Haz clic en el perfil para colocar la comida',
+  drink: 'Haz clic en el perfil para colocar el agua',
+}
+
+/** The race timeline: elevation profile with pace zones and feed markers on top. Everything
+ * in the plan is created and edited directly here (and inspected in the floating panel). */
+export function Timeline() {
+  const { state, dispatch } = useTrackContext()
+  const track = state.track
+  const tool = state.ui.tool
+
+  const [containerRef, { width, height }] = useElementSize<HTMLDivElement>()
+  const svgRef = useRef<SVGSVGElement>(null)
+  const [draft, setDraft] = useState<{ anchor: number; current: number } | null>(null)
+
+  const scales = useMemo(
+    () =>
+      track && width > 0 && height > 0
+        ? buildProfileScales(track.points, track.totalDistanceMeters, width, height)
+        : null,
+    [track, width, height],
+  )
+
+  if (!track) {
+    return (
+      <section className={`${SECTION_CLASS} items-center justify-center px-4 text-center`}>
+        <p className="text-sm text-gray-400 dark:text-gray-500">
+          Aquí verás el perfil de la ruta. Usa <span className="font-medium">Importar ruta</span> (arriba a la
+          derecha) para cargar un GPX o una actividad de Strava.
+        </p>
+      </section>
+    )
+  }
+  const total = track.totalDistanceMeters
+
+  function distanceAt(clientX: number): number {
+    return scales && svgRef.current ? distanceAtClientX(svgRef.current, clientX, scales, total) : 0
+  }
+
+  function handlePointerDown(e: React.PointerEvent<SVGSVGElement>) {
+    const distance = distanceAt(e.clientX)
+    if (tool === 'zone') {
+      e.currentTarget.setPointerCapture(e.pointerId)
+      setDraft({ anchor: distance, current: distance })
+    } else if (tool === 'food' || tool === 'drink') {
+      dispatch({
+        type: 'ADD_MARKER',
+        marker: { id: crypto.randomUUID(), type: tool, distanceMeters: distance },
+      })
+    } else {
+      dispatch({ type: 'SELECT', selection: null })
+    }
+  }
+
+  function handlePointerMove(e: React.PointerEvent<SVGSVGElement>) {
+    const distance = distanceAt(e.clientX)
+    dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: distance })
+    if (draft) setDraft({ ...draft, current: distance })
+  }
+
+  function handlePointerUp() {
+    if (!draft) return
+    const range = zoneRangeFromDrag(state.zones, draft.anchor, draft.current, total)
+    setDraft(null)
+    if (!range) return
+    dispatch({
+      type: 'ADD_ZONE',
+      zone: {
+        id: crypto.randomUUID(),
+        startDistanceMeters: range.start,
+        endDistanceMeters: range.end,
+        paceSecPerKm: state.settings.globalPaceSecPerKm ?? FALLBACK_ZONE_PACE_SEC_PER_KM,
+      },
+    })
+  }
+
+  const draftRange = draft
+    ? (zoneRangeFromDrag(state.zones, draft.anchor, draft.current, total) ?? {
+        start: draft.anchor,
+        end: draft.anchor,
+      })
+    : null
+
+  function toggleTool(next: TimelineTool) {
+    dispatch({ type: 'SET_TOOL', tool: tool === next ? null : next })
+  }
+
+  return (
+    <section className={SECTION_CLASS}>
+      <div className="flex min-h-11 flex-wrap items-center gap-2 px-3 py-1.5">
+        <ToolButton active={tool === 'zone'} onClick={() => toggleTool('zone')}>
+          <span className="inline-block h-2.5 w-2.5 rounded-sm bg-green-500" /> Zona de ritmo
+        </ToolButton>
+        {(['food', 'drink'] as const).map((type) => (
+          <ToolButton key={type} active={tool === type} onClick={() => toggleTool(type)}>
+            {FEED_MARKER_STYLE[type].glyph} {FEED_MARKER_STYLE[type].label}
+          </ToolButton>
+        ))}
+        <p className="ml-1 hidden text-xs text-gray-500 sm:block dark:text-gray-400">
+          {tool ? `${TOOL_HINTS[tool]} · Esc para cancelar` : null}
+        </p>
+        <HoverReadout />
+      </div>
+
+      <div ref={containerRef} className="relative min-h-0 flex-1">
+        {scales && (
+          <svg
+            ref={svgRef}
+            width={width}
+            height={height}
+            className={`absolute inset-0 touch-none select-none ${tool ? 'cursor-crosshair' : ''}`}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerLeave={() => dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: null })}
+          >
+            <AxesGrid scales={scales} />
+            <ZoneBands scales={scales} />
+            <ElevationPath points={track.points} scales={scales} />
+            {draftRange && (
+              <rect
+                x={scales.x(draftRange.start)}
+                y={scales.top}
+                width={Math.max(scales.x(draftRange.end) - scales.x(draftRange.start), 1)}
+                height={scales.bottom - scales.top}
+                className="pointer-events-none fill-blue-500/20 stroke-blue-600"
+                strokeDasharray="4 3"
+              />
+            )}
+            <MarkerPins scales={scales} />
+            <HoverCrosshair
+              points={track.points}
+              hoverDistanceMeters={state.hoverDistanceMeters}
+              scales={scales}
+            />
+          </svg>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/** Live readout for the hovered point: where you are, how high, when you'll get there and
+ * at what pace — the core question while building a race strategy. */
+function HoverReadout() {
+  const { state } = useTrackContext()
+  const track = state.track
+  const d = state.hoverDistanceMeters
+  if (!track || d === null) {
+    return (
+      <p className="ml-auto hidden text-xs text-gray-400 md:block dark:text-gray-500">
+        Pasa el ratón por el perfil o el mapa para ver km, altitud y tiempo de paso
+      </p>
+    )
+  }
+
+  const point = track.points[findNearestIndexByDistance(track.points, d)]
+  const eta = elapsedSecondsAt(d, state.zones, state.settings.globalPaceSecPerKm)
+  const pace = paceAtDistance(d, state.zones, state.settings.globalPaceSecPerKm)
+
+  return (
+    <dl className="ml-auto flex gap-4 font-mono text-xs tabular-nums text-gray-600 dark:text-gray-300">
+      <Readout label="km" value={(d / 1000).toFixed(2)} />
+      <Readout label="alt" value={formatElevation(point.ele)} />
+      <Readout label="paso" value={eta !== null ? formatClock(eta) : '—'} />
+      <Readout label="ritmo" value={pace !== null ? `${formatPace(pace)}/km` : '—'} />
+    </dl>
+  )
+}
+
+function Readout({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-baseline gap-1">
+      <dt className="text-gray-400 dark:text-gray-500">{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  )
+}

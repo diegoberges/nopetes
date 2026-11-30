@@ -1,46 +1,31 @@
-import { useRef } from 'react'
+import { comparePace, formatPace, PACE_COMPARISON_COLORS } from '../../lib/pace'
+import { MIN_ZONE_LENGTH_METERS } from '../../lib/zones'
 import { useTrackContext } from '../../state/TrackContext'
-import { comparePace, PACE_COMPARISON_COLORS } from '../../lib/pace'
 import type { PaceZone } from '../../types/track'
-import { clientPointToViewBox, PROFILE_MARGIN, PROFILE_VIEW_HEIGHT, type ProfileScales } from './scales'
+import { startHorizontalDrag } from './drag'
+import type { ProfileScales } from './scales'
 
-const MIN_ZONE_LENGTH_METERS = 20
 const HANDLE_HIT_WIDTH = 10
+const MIN_LABEL_WIDTH = 34
 
-export function ZoneBands({
-  zones,
-  totalDistanceMeters,
-  globalPaceSecPerKm,
-  scales,
-}: {
-  zones: PaceZone[]
-  totalDistanceMeters: number
-  globalPaceSecPerKm: number | null
-  scales: ProfileScales
-}) {
-  const { dispatch } = useTrackContext()
-  const sortedZones = [...zones].sort((a, b) => a.startDistanceMeters - b.startDistanceMeters)
+export function ZoneBands({ scales }: { scales: ProfileScales }) {
+  const { state } = useTrackContext()
+  const total = state.track?.totalDistanceMeters ?? 0
+  const sortedZones = [...state.zones].sort((a, b) => a.startDistanceMeters - b.startDistanceMeters)
+  const selectedId = state.ui.selection?.kind === 'zone' ? state.ui.selection.id : null
 
   return (
     <g>
-      {sortedZones.map((zone, index) => {
-        const prevZone = sortedZones[index - 1]
-        const nextZone = sortedZones[index + 1]
-        const lowerBound = prevZone ? prevZone.endDistanceMeters : 0
-        const upperBound = nextZone ? nextZone.startDistanceMeters : totalDistanceMeters
-
-        return (
-          <ZoneBand
-            key={zone.id}
-            zone={zone}
-            lowerBound={lowerBound}
-            upperBound={upperBound}
-            globalPaceSecPerKm={globalPaceSecPerKm}
-            scales={scales}
-            dispatch={dispatch}
-          />
-        )
-      })}
+      {sortedZones.map((zone, index) => (
+        <ZoneBand
+          key={zone.id}
+          zone={zone}
+          lowerBound={sortedZones[index - 1]?.endDistanceMeters ?? 0}
+          upperBound={sortedZones[index + 1]?.startDistanceMeters ?? total}
+          selected={zone.id === selectedId}
+          scales={scales}
+        />
+      ))}
     </g>
   )
 }
@@ -49,95 +34,89 @@ function ZoneBand({
   zone,
   lowerBound,
   upperBound,
-  globalPaceSecPerKm,
+  selected,
   scales,
-  dispatch,
 }: {
   zone: PaceZone
   lowerBound: number
   upperBound: number
-  globalPaceSecPerKm: number | null
+  selected: boolean
   scales: ProfileScales
-  dispatch: ReturnType<typeof useTrackContext>['dispatch']
 }) {
-  const draggingEdgeRef = useRef<'start' | 'end' | null>(null)
-
-  const comparison = comparePace(zone.paceSecPerKm, globalPaceSecPerKm)
-  const colors = PACE_COMPARISON_COLORS[comparison]
+  const { state, dispatch } = useTrackContext()
+  const colors = PACE_COMPARISON_COLORS[comparePace(zone.paceSecPerKm, state.settings.globalPaceSecPerKm)]
 
   const x1 = scales.x(zone.startDistanceMeters)
   const x2 = scales.x(zone.endDistanceMeters)
-  const top = PROFILE_MARGIN.top
-  const bottom = PROFILE_VIEW_HEIGHT - PROFILE_MARGIN.bottom
+  const width = Math.max(x2 - x1, 0)
+  const height = scales.bottom - scales.top
 
-  function startDrag(edge: 'start' | 'end', e: React.PointerEvent<SVGElement>) {
-    e.stopPropagation()
-    const svg = e.currentTarget.ownerSVGElement
-    if (!svg) return
-    draggingEdgeRef.current = edge
-    ;(e.target as Element).setPointerCapture(e.pointerId)
-
-    function handleMove(moveEvent: PointerEvent) {
-      const { x } = clientPointToViewBox(svg!, moveEvent.clientX, moveEvent.clientY)
+  function dragEdge(edge: 'start' | 'end', e: React.PointerEvent<SVGElement>) {
+    dispatch({ type: 'SELECT', selection: { kind: 'zone', id: zone.id } })
+    startHorizontalDrag(e, (x) => {
       const distance = scales.x.invert(x)
-
       if (edge === 'start') {
-        const clamped = Math.min(
+        const start = Math.min(
           Math.max(distance, lowerBound),
           zone.endDistanceMeters - MIN_ZONE_LENGTH_METERS,
         )
-        dispatch({ type: 'UPDATE_ZONE', id: zone.id, patch: { startDistanceMeters: Math.max(0, clamped) } })
+        dispatch({ type: 'UPDATE_ZONE', id: zone.id, patch: { startDistanceMeters: start } })
       } else {
-        const clamped = Math.max(
+        const end = Math.max(
           Math.min(distance, upperBound),
           zone.startDistanceMeters + MIN_ZONE_LENGTH_METERS,
         )
-        dispatch({ type: 'UPDATE_ZONE', id: zone.id, patch: { endDistanceMeters: clamped } })
+        dispatch({ type: 'UPDATE_ZONE', id: zone.id, patch: { endDistanceMeters: end } })
       }
-    }
-
-    function handleUp() {
-      draggingEdgeRef.current = null
-      window.removeEventListener('pointermove', handleMove)
-      window.removeEventListener('pointerup', handleUp)
-    }
-
-    window.addEventListener('pointermove', handleMove)
-    window.addEventListener('pointerup', handleUp)
+    })
   }
 
   return (
     <g>
       <rect
         x={x1}
-        y={top}
-        width={Math.max(x2 - x1, 0)}
-        height={bottom - top}
+        y={scales.top}
+        width={width}
+        height={height}
         fill={colors.fill}
         stroke={colors.border}
-        strokeWidth={1}
+        strokeWidth={selected ? 2 : 1}
+        strokeOpacity={selected ? 1 : 0.6}
+        className="cursor-pointer"
+        onPointerDown={(e) => {
+          e.stopPropagation()
+          dispatch({ type: 'SELECT', selection: { kind: 'zone', id: zone.id } })
+        }}
       />
-      {/* Drag handles at each edge — narrow hit targets, stop propagation so dragging a
-          handle never also triggers the root's click-to-place-marker behavior. */}
+      {/* Pace label sitting on the band's top edge. */}
+      {width >= MIN_LABEL_WIDTH && (
+        <text
+          x={x1 + width / 2}
+          y={scales.top - 7}
+          textAnchor="middle"
+          className="pointer-events-none text-[10px] font-semibold tabular-nums"
+          fill={colors.border}
+        >
+          {formatPace(zone.paceSecPerKm)}
+        </text>
+      )}
       <rect
         x={x1 - HANDLE_HIT_WIDTH / 2}
-        y={top}
+        y={scales.top}
         width={HANDLE_HIT_WIDTH}
-        height={bottom - top}
+        height={height}
         fill="transparent"
         className="cursor-ew-resize"
-        onPointerDown={(e) => startDrag('start', e)}
-        onClick={(e) => e.stopPropagation()}
+        onPointerDown={(e) => dragEdge('start', e)}
       />
       <rect
         x={x2 - HANDLE_HIT_WIDTH / 2}
-        y={top}
+        y={scales.top}
         width={HANDLE_HIT_WIDTH}
-        height={bottom - top}
+        height={height}
         fill="transparent"
         className="cursor-ew-resize"
-        onPointerDown={(e) => startDrag('end', e)}
-        onClick={(e) => e.stopPropagation()}
+        onPointerDown={(e) => dragEdge('end', e)}
       />
     </g>
   )

@@ -1,58 +1,53 @@
 import { useTrackContext } from '../../state/TrackContext'
 import type { FeedMarker } from '../../types/track'
-import { clientPointToViewBox, PROFILE_MARGIN, type ProfileScales } from './scales'
+import { FEED_MARKER_STYLE } from '../feedMarkers'
+import { startHorizontalDrag } from './drag'
+import type { ProfileScales } from './scales'
 
-const PIN_GLYPH: Record<FeedMarker['type'], string> = { food: '🍌', drink: '💧' }
-const PIN_COLOR: Record<FeedMarker['type'], string> = { food: '#f59e0b', drink: '#0ea5e9' }
-
-export function MarkerPins({
-  markers,
-  totalDistanceMeters,
-  scales,
-}: {
-  markers: FeedMarker[]
-  totalDistanceMeters: number
-  scales: ProfileScales
-}) {
-  const { dispatch } = useTrackContext()
+export function MarkerPins({ scales }: { scales: ProfileScales }) {
+  const { state, dispatch } = useTrackContext()
+  const total = state.track?.totalDistanceMeters ?? 0
+  const selectedId = state.ui.selection?.kind === 'marker' ? state.ui.selection.id : null
 
   function startDrag(marker: FeedMarker, e: React.PointerEvent<SVGElement>) {
-    e.stopPropagation()
-    const svg = e.currentTarget.ownerSVGElement
-    if (!svg) return
-    ;(e.target as Element).setPointerCapture(e.pointerId)
-
-    function handleMove(moveEvent: PointerEvent) {
-      const { x } = clientPointToViewBox(svg!, moveEvent.clientX, moveEvent.clientY)
-      const distance = Math.min(Math.max(scales.x.invert(x), 0), totalDistanceMeters)
+    dispatch({ type: 'SELECT', selection: { kind: 'marker', id: marker.id } })
+    startHorizontalDrag(e, (x) => {
+      const distance = Math.min(Math.max(scales.x.invert(x), 0), total)
       dispatch({ type: 'UPDATE_MARKER', id: marker.id, patch: { distanceMeters: distance } })
-    }
-
-    function handleUp() {
-      window.removeEventListener('pointermove', handleMove)
-      window.removeEventListener('pointerup', handleUp)
-    }
-
-    window.addEventListener('pointermove', handleMove)
-    window.addEventListener('pointerup', handleUp)
+    })
   }
+
+  // Pins hang from the bottom of the plot so they don't collide with the zone pace labels.
+  const pinY = scales.bottom - 12
 
   return (
     <g>
-      {markers.map((marker) => {
+      {state.markers.map((marker) => {
         const x = scales.x(marker.distanceMeters)
+        const style = FEED_MARKER_STYLE[marker.type]
+        const selected = marker.id === selectedId
         return (
-          <g
-            key={marker.id}
-            transform={`translate(${x}, ${PROFILE_MARGIN.top})`}
-            className="cursor-grab"
-            onPointerDown={(e) => startDrag(marker, e)}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <title>{marker.label ?? (marker.type === 'food' ? 'Avituallamiento' : 'Agua')}</title>
-            <circle r={9} fill={PIN_COLOR[marker.type]} stroke="white" strokeWidth={1.5} />
-            <text textAnchor="middle" dominantBaseline="central" fontSize={10}>
-              {PIN_GLYPH[marker.type]}
+          <g key={marker.id} className="cursor-grab" onPointerDown={(e) => startDrag(marker, e)}>
+            <title>{marker.label || style.label}</title>
+            <line
+              x1={x}
+              x2={x}
+              y1={scales.top}
+              y2={pinY}
+              stroke={style.color}
+              strokeWidth={1}
+              strokeDasharray="3 3"
+            />
+            <circle
+              cx={x}
+              cy={pinY}
+              r={selected ? 11 : 9}
+              fill={style.color}
+              stroke="white"
+              strokeWidth={selected ? 2.5 : 1.5}
+            />
+            <text x={x} y={pinY} textAnchor="middle" dominantBaseline="central" fontSize={10}>
+              {style.glyph}
             </text>
           </g>
         )
