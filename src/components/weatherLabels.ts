@@ -14,6 +14,17 @@ export const RELATIVE_WIND_COLOR: Record<RelativeWind, string> = {
   'cross-right': 'text-gray-600',
 }
 
+/** "18° · 72 % · 9 km/h de cara": weather at a point of the plan, as one short line. */
+export function planWeatherText(w: {
+  temperature: number
+  humidity: number
+  windSpeed: number
+  relative: RelativeWind | null
+}): string {
+  const wind = `${Math.round(w.windSpeed)} km/h${w.relative ? ` ${RELATIVE_WIND_LABEL[w.relative]}` : ''}`
+  return `${Math.round(w.temperature)}° · ${Math.round(w.humidity)} % · ${wind}`
+}
+
 export function windText(speed: number, from: number): string {
   return `${Math.round(speed)} km/h ${compassPoint(from)}`
 }

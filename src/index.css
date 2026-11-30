@@ -42,3 +42,22 @@ body,
 .leaflet-tile-pane {
   filter: saturate(0.6) brightness(1.04);
 }
+
+/* Printing: only the plan document (rendered into <body> by PlanActions) goes to paper. */
+.print-doc {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  #root {
+    display: none !important;
+  }
+  .print-doc {
+    display: block;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

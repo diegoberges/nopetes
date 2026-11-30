@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T14:00:00Z",
+  "generatedAt": "2026-11-30T16:00:00Z",
   "title": "Design System: Run Planification",
   "extensions": {
     "colorMeta": {
@@ -309,6 +309,14 @@
       "description": "Signature: the elevation profile with grade-coloured terrain and a pace zone band.",
       "html": "<svg class=\"ds-profile\" viewBox=\"0 0 320 100\" width=\"320\" height=\"100\"><rect x=\"80\" y=\"0\" width=\"90\" height=\"100\" fill=\"rgba(249,115,22,0.14)\" stroke=\"#f97316\" stroke-opacity=\"0.6\"/><text x=\"125\" y=\"12\" text-anchor=\"middle\" fill=\"#c2410c\" font-size=\"10\" font-weight=\"600\" font-family=\"ui-monospace, monospace\">7:00</text><path d=\"M0,100 L0,80 L60,70 L60,100 Z\" fill=\"#e8d6b3\"/><path d=\"M60,100 L60,70 L120,30 L120,100 Z\" fill=\"#b27a4a\"/><path d=\"M120,100 L120,30 L180,45 L180,100 Z\" fill=\"#d8e0e8\"/><path d=\"M180,100 L180,45 L240,60 L240,100 Z\" fill=\"#d8e0e8\"/><path d=\"M240,100 L240,60 L320,75 L320,100 Z\" fill=\"#eeebe5\"/><path d=\"M0,80 L60,70 L120,30 L180,45 L240,60 L320,75\" fill=\"none\" stroke=\"#475569\" stroke-width=\"1.5\"/><line x1=\"220\" x2=\"220\" y1=\"0\" y2=\"100\" stroke=\"#2563eb\"/><circle cx=\"220\" cy=\"55\" r=\"4\" fill=\"#2563eb\" stroke=\"#fff\" stroke-width=\"1.5\"/></svg>",
       "css": ".ds-profile { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; }"
+    },
+    {
+      "name": "Plan Sheet",
+      "kind": "custom",
+      "refersTo": "plan-sheet",
+      "description": "Signature: the plan as rows (feeds, zone boundaries, 5 km splits) with passage time as the hero figure.",
+      "html": "<table class=\"ds-plan\"><thead><tr><th>km</th><th>Hora</th><th>Acumulado</th><th>Ritmo tramo</th><th>Desnivel tramo</th><th>Hito</th></tr></thead><tbody><tr><td>5.0</td><td class=\"h\">09:30</td><td>29:38</td><td>5:56</td><td><span class=\"up\">+139</span> <span class=\"dn\">−91</span></td><td></td></tr><tr class=\"sel\"><td>6.1</td><td class=\"h\">09:36</td><td>36:27</td><td>6:20</td><td><span class=\"up\">+47</span> <span class=\"dn\">−44</span></td><td class=\"m\"><i class=\"zone\"></i>Zona <b>7:00</b> <span class=\"note\">· Subida larga</span></td></tr><tr><td>8.4</td><td class=\"h\">09:55</td><td>55:10</td><td>7:55</td><td><span class=\"up\">+160</span> <span class=\"dn\">−32</span></td><td class=\"m\"><i class=\"drink\"></i>Agua</td></tr></tbody></table>",
+      "css": ".ds-plan { border-collapse: separate; border-spacing: 0; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; color: #374151; background: #fff; } .ds-plan th { font: 400 11px ui-sans-serif, system-ui, sans-serif; color: #6b7280; text-align: right; padding: 6px 8px; border-bottom: 1px solid #e5e7eb; white-space: nowrap; } .ds-plan th:last-child { text-align: left; padding-left: 24px; } .ds-plan td { padding: 6px 8px; border-bottom: 1px solid #f3f4f6; text-align: right; white-space: nowrap; } .ds-plan td.h { color: #111827; font-weight: 600; } .ds-plan tr:hover td { background: #f9fafb; } .ds-plan tr.sel td { background: #eff6ff; } .ds-plan .up { color: #8a5a2f; } .ds-plan .dn { color: #64748b; } .ds-plan td.m { text-align: left; padding-left: 24px; font-family: ui-sans-serif, system-ui, sans-serif; color: #111827; } .ds-plan .note { color: #6b7280; } .ds-plan i { display: inline-block; margin-right: 6px; vertical-align: middle; } .ds-plan i.zone { width: 10px; height: 10px; border-radius: 2px; border: 1px solid #f97316; background: rgba(249,115,22,0.14); } .ds-plan i.drink { width: 8px; height: 8px; border-radius: 50%; background: #0ea5e9; }"
     }
   ],
   "narrative": {
