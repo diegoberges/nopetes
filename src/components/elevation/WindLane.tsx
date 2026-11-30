@@ -26,7 +26,7 @@ export function WindLane({
         y={y + BAR_HEIGHT / 2}
         textAnchor="end"
         dominantBaseline="central"
-        className="fill-gray-400 text-[10px] dark:fill-gray-500"
+        className="fill-gray-400 text-[10px]"
       >
         viento
       </text>

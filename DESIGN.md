@@ -1,0 +1,298 @@
+---
+name: Run Planification
+description: A personal race notebook laid over the course itself, with a map, an elevation profile and the plan written on top.
+colors:
+  route-blue: '#2563eb'
+  route-blue-deep: '#1d4ed8'
+  route-blue-soft: '#3b82f6'
+  pace-faster: '#22c55e'
+  pace-faster-ink: '#15803d'
+  pace-slower: '#f97316'
+  pace-slower-ink: '#c2410c'
+  pace-even: '#94a3b8'
+  pace-even-ink: '#475569'
+  wind-head: '#ea580c'
+  wind-tail: '#16a34a'
+  wind-cross: '#64748b'
+  feed-food: '#f59e0b'
+  feed-drink: '#0ea5e9'
+  route-slate: '#475569'
+  warning-red: '#dc2626'
+  strava-orange: '#fc4c02'
+  paper: '#f9fafb'
+  sheet: '#ffffff'
+  hairline: '#e5e7eb'
+  field-edge: '#d1d5db'
+  pencil: '#9ca3af'
+  graphite: '#6b7280'
+  ink: '#111827'
+  grade-steep-descent: '#b4c2d1'
+  grade-descent: '#d8e0e8'
+  grade-flat: '#eeebe5'
+  grade-gentle: '#e8d6b3'
+  grade-moderate: '#d6ac74'
+  grade-hard: '#b27a4a'
+  grade-steep: '#7d4a2a'
+typography:
+  eyebrow:
+    fontFamily: 'ui-sans-serif, system-ui, sans-serif'
+    fontSize: '11px'
+    fontWeight: 600
+    letterSpacing: '0.05em'
+  title:
+    fontFamily: 'ui-sans-serif, system-ui, sans-serif'
+    fontSize: '0.875rem'
+    fontWeight: 600
+    lineHeight: 1.43
+  body:
+    fontFamily: 'ui-sans-serif, system-ui, sans-serif'
+    fontSize: '0.75rem'
+    fontWeight: 400
+    lineHeight: 1.33
+  label:
+    fontFamily: 'ui-sans-serif, system-ui, sans-serif'
+    fontSize: '11px'
+    fontWeight: 400
+  figure:
+    fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace'
+    fontSize: '0.875rem'
+    fontWeight: 400
+    fontFeature: 'tnum'
+  figure-hero:
+    fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace'
+    fontSize: '1.125rem'
+    fontWeight: 600
+    lineHeight: 1.25
+    fontFeature: 'tnum'
+  axis:
+    fontFamily: 'ui-sans-serif, system-ui, sans-serif'
+    fontSize: '10px'
+    fontWeight: 400
+rounded:
+  swatch: '2px'
+  sm: '4px'
+  md: '6px'
+  lg: '8px'
+  full: '9999px'
+spacing:
+  xs: '4px'
+  sm: '8px'
+  md: '12px'
+  lg: '16px'
+  xl: '24px'
+components:
+  tool-button:
+    backgroundColor: '{colors.sheet}'
+    textColor: '#374151'
+    typography: '{typography.body}'
+    rounded: '{rounded.md}'
+    padding: '4px 10px'
+  tool-button-hover:
+    backgroundColor: '{colors.paper}'
+  tool-button-active:
+    backgroundColor: '{colors.route-blue}'
+    textColor: '{colors.sheet}'
+    rounded: '{rounded.md}'
+    padding: '4px 10px'
+  input-field:
+    backgroundColor: '{colors.paper}'
+    textColor: '{colors.ink}'
+    typography: '{typography.figure}'
+    rounded: '{rounded.lg}'
+    padding: '4px 8px'
+  inspector-panel:
+    backgroundColor: '{colors.sheet}'
+    textColor: '{colors.ink}'
+    rounded: '{rounded.lg}'
+    padding: '12px'
+    width: '288px'
+  map-style-switch:
+    backgroundColor: '{colors.sheet}'
+    textColor: '{colors.graphite}'
+    rounded: '{rounded.md}'
+    padding: '2px'
+  strava-connect:
+    backgroundColor: '{colors.strava-orange}'
+    textColor: '{colors.sheet}'
+    rounded: '{rounded.md}'
+    padding: '4px 10px'
+  top-bar:
+    backgroundColor: '{colors.sheet}'
+    textColor: '{colors.ink}'
+    height: '56px'
+    padding: '8px 16px'
+---
+
+# Design System: Run Planification
+
+## Overview
+
+**Creative North Star: "The Race Notebook"**
+
+Run Planification is the notebook a runner fills in before a race: the course drawn full-size, the elevation profile underneath, and the plan (pace zones, feed stations, passage times, wind) written straight onto it in a small, careful hand. The terrain is the page; the interface is the margin. A full-bleed map takes the top of the screen, a fixed timeline band holds the profile at the bottom, and a thin top bar carries the race's headline numbers. Nothing sits between the runner and the course except what they wrote there.
+
+The system is neutral grey with one ink colour, Route Blue, for the things the user is acting on: the selected tool, the hovered point, the estimated finish time. All other colour is semantic and reserved for plan data. Green and orange show faster or slower than target pace, and headwind or tailwind; amber and sky mark food and water. Figures are always set in tabular monospace so times and paces read like a split sheet. The app is light only: a calm white page where colour belongs to the data, with the terrain itself (grade) coloured in earth tones on the profile.
+
+The user wants the controls to feel **friendly and clear**: approachable and easy to read, not a pro instrument panel. Today's controls are compact (12px text, tight padding). New or reworked controls should lean toward readable sizes, explicit labels and some breathing room, while still giving way to the map and profile. Confirmed rejections: no fitness-app marketing look, and no decoration.
+
+**Key Characteristics:**
+
+- The course is the canvas: full-bleed map above, elevation timeline below, UI only in the margins.
+- White, light-only page with quiet grey chrome and a single blue accent for interaction and focus.
+- Colour beyond blue is data: grade (earth ramp), pace comparison, wind, feed type.
+- Numbers in tabular monospace; words in the system sans.
+- Flat at rest; only floating panels over the map get a shadow.
+- Spanish-language UI, short labels, help in `title` tooltips.
+
+## Colors
+
+A cool, near-colourless grey sheet with one ink blue for action, plus a small data vocabulary in green, orange, amber and sky.
+
+### Primary
+
+- **Route Blue** (`route-blue`): the one interactive accent. Active tool buttons, the primary "Importar ruta" call, the hover crosshair and its dot on the profile, the selected-marker ring on the map, focus rings, the zone-draft rectangle (at 20% fill), and the estimated-finish figure in the top bar. `route-blue-deep` sets the finish time; `route-blue-soft` is the lighter blue of the clock-time marks on the profile.
+
+### Secondary (data semantics, not decoration)
+
+- **Faster Green** (`pace-faster`, ink `pace-faster-ink`): a pace zone faster than target, shown as a band with about 14% fill, a solid edge and dark-green label text.
+- **Slower Orange** (`pace-slower`, ink `pace-slower-ink`): a pace zone slower than target.
+- **Even Slate** (`pace-even`, ink `pace-even-ink`): a zone at target pace, or with no target set.
+- **Headwind Orange** (`wind-head`) / **Tailwind Green** (`wind-tail`) / **Crosswind Slate** (`wind-cross`): wind arrows on the map and the profile's wind lane, plus the "de cara / a favor / lateral" labels.
+- **Terrain ramp** (`grade-steep-descent` → `grade-steep`): fills the area under the elevation profile by grade, measured over a 250 m window. Cool stone greys for descents, a near-white neutral for flat, then earth tones that deepen through 3–6 %, 6–10 %, 10–15 % and +15 %. It is the profile's dominant colour and the legend sits in the timeline toolbar.
+- **Banana Amber** (`feed-food`) and **Water Sky** (`feed-drink`): food and drink feed markers, always shown with their glyph (🍌, 💧).
+
+### Tertiary
+
+- **Strava Orange** (`strava-orange`): a third-party brand colour, used only on the "Conectar con Strava" button and the Strava logo. It is never used as a general accent.
+- **Warning Red** (`warning-red`): destructive text actions ("Eliminar") and weather error status.
+
+### Neutral
+
+- **Paper** (`paper`): the input fill and hover tint.
+- **Sheet** (`sheet`): the page, top bar, timeline band, panels and tool buttons. The app is white.
+- **Hairline** (`hairline`): every divider and panel border (1px).
+- **Field Edge** (`field-edge`): input borders.
+- **Pencil** (`pencil`): placeholder hints, readout labels, empty-state copy.
+- **Graphite** (`graphite`): secondary labels (`dt`), the elevation line and area, and units.
+- **Ink** (`ink`): primary text and figures.
+- **Route Slate** (`route-slate`): the course line on the map, drawn 4px wide over a 7px white casing.
+
+### Named Rules
+
+**The One Ink Rule.** Route Blue means "this is what you're acting on". It never decorates, and no second accent may compete with it.
+
+**The Data Colour Rule.** Green, orange, amber, sky and the earth ramp belong to plan data (pace, wind, feeds, grade) and keep the same meaning everywhere: map, profile, inspector and hover card. Faster or tailwind is always green, slower or headwind always orange, grade always earth.
+
+**The Calm Page Rule.** The app is light only, on a white page: no dark theme. Chrome stays grey and quiet, the base map is desaturated (`saturate(0.6)`), and colour appears where there is data the runner is working on.
+
+## Typography
+
+**Body Font:** the system sans (`ui-sans-serif, system-ui`), Tailwind's default stack.
+**Figure Font:** the system monospace (`ui-monospace, SFMono-Regular, Menlo`) with tabular numerals.
+
+**Character:** a plain, native sans for words, paired with a monospaced split-sheet face for every time, pace, distance and altitude. The pairing makes numbers line up and read as measurements.
+
+### Hierarchy
+
+- **Eyebrow** (600, 11px, 0.05em, uppercase, Route Blue): the product name above the route title in the top bar. Used once.
+- **Title** (600, 14px): the route name and inspector panel titles.
+- **Figure Hero** (mono 600, 18px): the estimated finish time. It is the single largest number on screen.
+- **Figure** (mono 400, 12–14px, tabular): every stat, pace, clock time, input value and hover readout.
+- **Body** (400–500, 12px): controls, hints and toolbar text.
+- **Label** (400, 11px, Graphite): `dt` labels above figures and field labels in the inspector.
+- **Axis** (10px, Pencil): profile axis ticks and time marks.
+
+### Named Rules
+
+**The Split Sheet Rule.** Any value a runner would read off a pace band (time, pace, km, metres, °C, km/h) uses the tabular monospace. Words never do.
+
+**The One Big Number Rule.** Only the estimated finish time is set large. Every other figure stays at body or label size.
+
+## Layout
+
+A full-viewport, three-band column (`100dvh`, no page scroll):
+
+1. **Top bar** (min 56px, wraps): the route identity on the left, headline stats in a `dl` row in the middle (distance, ascent, target pace, start, estimated time, average pace), and actions plus the Strava account on the right, after a hairline divider. Secondary stats drop out at `md` and `lg`.
+2. **Map** (flexible): Leaflet, full-bleed. Overlays float in its corners (zoom top-left, the Asfalto/Trail switch top-right, the inspector top-right below the bar).
+3. **Timeline** (`clamp(220px, 34vh, 340px)`): a toolbar row (tools, terrain toggle, hint, live hover readout on the right), then the SVG elevation profile filling the rest, with a wind lane when weather is loaded.
+
+Spacing follows Tailwind's 4px grid. Gaps of 4–8px sit inside controls, 12–16px between groups, and 24px between top-bar stats. The layout is desktop-first. Below `md` the bar wraps and hides secondary stats, but no separate mobile layout exists yet.
+
+**The Course-First Rule.** The map and profile get all space not needed for a control. UI goes in bars and floating corners, never in sidebars that shrink the course.
+
+## Elevation & Depth
+
+Flat by default. Bars and bands are separated by 1px hairlines, not shadows. Depth appears only on things floating over the map:
+
+### Shadow Vocabulary
+
+- **Float** (`box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)` plus `backdrop-filter: blur(8px)` on a 95% sheet): the inspector panel and the import panel.
+- **Map card** (`box-shadow: 0 4px 12px rgb(0 0 0 / 0.15)`): the hover point card on the route.
+- **Lift** (`box-shadow: 0 1px 2px rgb(0 0 0 / 0.05)`): the map-style switch.
+- **Pin** (`box-shadow: 0 1px 3px rgba(0,0,0,.35)`; selected: `0 0 0 3px #fff, 0 0 0 5px #2563eb`): feed markers on the map.
+
+**The Flat Page Rule.** Anything attached to the page (top bar, timeline, toolbar) has no shadow. Only overlays on the map float.
+
+## Shapes
+
+Gently rounded, never pill-shaped except for avatars and markers. Inputs and panels use 8px corners, buttons and the segmented switch 6px, small icon buttons 4px, and colour swatches 2px. Borders are 1px hairlines throughout. Feed markers and the hover dot are circles. Pace zones are square-cornered bands that run the full height of the profile, with draggable 1px edges.
+
+## Components
+
+### Buttons
+
+Discreet but clear. Compact today; new buttons should favour legibility.
+
+- **Shape:** gently rounded (6px), 1px border.
+- **Tool button (default):** Sheet background, Hairline border, grey-700 text, 12px medium, padding 4px 10px, optional leading glyph or swatch. Hover changes the fill to Paper.
+- **Tool button (active):** Route Blue fill and border with white text. This marks the armed tool or the primary call.
+- **Disabled:** 40% opacity with a not-allowed cursor.
+- **Text action:** red 12px medium text with an underline on hover. Used for "Eliminar".
+- **Strava connect:** Strava Orange fill, white semibold text and logo, brighter on hover.
+
+### Inputs / Fields
+
+- **Style:** Paper fill, 1px Field Edge border, 8px corners, 12px tabular monospace for values, short placeholders that show the format ("5:30", "08:30").
+- **Focus:** the border and ring turn Route Blue.
+- **Commit model:** values commit on blur or Enter (`CommitInput`), not on every keystroke.
+
+### Inspector panel
+
+A floating card that appears when a zone or marker is selected: 288px wide, 95% Sheet with blur, Float shadow, 8px corners. It has a header (14px title plus a close icon), a body of labelled fields and figures (12px padding, 12px gaps) and a footer with the destructive text action.
+
+### Map-style switch
+
+A segmented control in the map's top-right corner. A 6px-cornered Sheet container with a 2px inset holds two 4px-cornered segments ("Asfalto" / "Trail"). The active segment is filled with Ink and white text. It is neutral, not Route Blue, because it sets a view rather than starting an action. Inactive segments darken their text on hover.
+
+### Top-bar stat
+
+A `dt`/`dd` pair: an 11px Graphite label above a tabular figure. The emphasised variant (estimated time) uses Figure Hero in Route Blue.
+
+### Elevation timeline (signature)
+
+The plan's main editing surface. The elevation is a slate line (1.5px, `route-slate`) over an area filled with the terrain ramp by grade, with similar consecutive segments merged into calm blocks. Pace zones are full-height bands at about 14% fill, coloured by the Data Colour Rule, with their pace as a label in the zone's ink colour. The grade legend sits in the toolbar where tool hints appear, and the hover readout includes the grade (`pend`). Feed pins sit on top, and clock-time ticks run along the profile. The optional wind lane runs along the bottom. Hovering draws a Route Blue crosshair with a dot, mirrored on the map, and fills the readout row. Tools are armed from the toolbar and used directly on the profile: drag for a zone, click for a feed.
+
+### Point card (map hover)
+
+A plain white card with an 8px radius, 1px hairline border and Map card shadow. It shows km and altitude in the header, a two-column grid of passage time and pace in tabular mono, and a weather row with a wind arrow and a relative-wind label in its data colour.
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** keep Route Blue for the thing being acted on: armed tool, hover, focus, the finish time.
+- **Do** set every time, pace, distance and altitude in tabular monospace.
+- **Do** colour plan data by the Data Colour Rule, and use the same colour on the map, profile and inspector.
+- **Do** put new UI in the top bar, the timeline toolbar or a floating corner over the map, never in a sidebar.
+- **Do** make new and reworked controls friendly and clear: readable labels, enough padding, help in plain Spanish.
+- **Do** keep the app light only. Don't add `dark:` variants: the dark variant is bound to a `.dark` class the app never sets.
+- **Do** give every data colour a legend or text label, as with the wind legend, the grade legend and the zone pace labels.
+
+### Don't:
+
+- **Don't** give the UI a fitness-app marketing look: no energetic gradients, neon or sporty hero styling.
+- **Don't** decorate: no illustrations, heavy shadows or cards-for-everything.
+- **Don't** use Strava Orange outside Strava-branded elements.
+- **Don't** add shadows to bars or bands attached to the page. Only overlays on the map float.
+- **Don't** introduce a second accent colour or reuse a data colour for a different meaning. Earth tones are for grade only.
+- **Don't** use saturated fills for big areas: zone bands stay at about 14% fill, and the terrain ramp stays pale until the climb is steep.

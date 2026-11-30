@@ -95,7 +95,7 @@ function ZoneBand({
           y={scales.top + 12}
           textAnchor="middle"
           className="pointer-events-none text-[10px] font-semibold tabular-nums"
-          fill={colors.border}
+          fill={colors.text}
         >
           {formatPace(zone.paceSecPerKm)}
         </text>

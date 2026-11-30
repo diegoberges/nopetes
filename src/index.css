@@ -2,6 +2,15 @@
 @import 'flowbite-react/plugin/tailwindcss';
 @source '../.flowbite-react/class-list.json';
 
+/* Light only: a calm white page where colour is kept for the data (grade, wind, pace). The
+ * dark variant only applies under an explicit .dark class, which the app never sets, so
+ * flowbite's built-in dark styles stay off even when the OS is in dark mode. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+}
+
 html,
 body,
 #root {
@@ -11,7 +20,7 @@ body,
 @layer base {
   body {
     margin: 0;
-    @apply bg-gray-50 text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100;
+    @apply bg-white text-gray-900 antialiased;
   }
 }
 
@@ -27,4 +36,9 @@ body,
   border-radius: 8px;
   box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
   white-space: normal;
+}
+
+/* Mute the base map a little so the route, wind and feed colours on top carry the attention. */
+.leaflet-tile-pane {
+  filter: saturate(0.6) brightness(1.04);
 }

@@ -20,8 +20,28 @@ export interface EffortProfile {
   factor: number[]
 }
 
-/** Grade at each segment is measured over a window around it (not point to point) so
- * smoothing noise doesn't turn into wild grades. */
+/** Grade (percent) of the segment ending at each point, measured over a window around it (not
+ * point to point) so smoothing noise doesn't turn into wild grades. Index 0 repeats index 1. */
+export function segmentGrades(points: TrackPoint[], gradeWindowMeters = 100): number[] {
+  const n = points.length
+  const grades: number[] = new Array(n).fill(0)
+  if (n < 2) return grades
+
+  const half = gradeWindowMeters / 2
+  let lo = 0
+  let hi = 0
+  for (let i = 1; i < n; i++) {
+    const mid = (points[i - 1].distance + points[i].distance) / 2
+    while (lo < n - 1 && points[lo + 1].distance <= mid - half) lo++
+    if (hi < i) hi = i
+    while (hi < n - 1 && points[hi].distance < mid + half) hi++
+    const run = points[hi].distance - points[lo].distance
+    grades[i] = run > 0 ? ((points[hi].ele - points[lo].ele) / run) * 100 : 0
+  }
+  grades[0] = grades[1]
+  return grades
+}
+
 export function buildEffortProfile(points: TrackPoint[], gradeWindowMeters = 100): EffortProfile {
   const n = points.length
   const distances = points.map((p) => p.distance)
@@ -29,17 +49,9 @@ export function buildEffortProfile(points: TrackPoint[], gradeWindowMeters = 100
   const factor: number[] = new Array(n).fill(1)
   if (n < 2) return { distances, effort, factor }
 
-  const half = gradeWindowMeters / 2
-  let lo = 0
-  let hi = 0
+  const grades = segmentGrades(points, gradeWindowMeters)
   for (let i = 1; i < n; i++) {
-    const mid = (distances[i - 1] + distances[i]) / 2
-    while (lo < n - 1 && distances[lo + 1] <= mid - half) lo++
-    if (hi < i) hi = i
-    while (hi < n - 1 && distances[hi] < mid + half) hi++
-    const run = distances[hi] - distances[lo]
-    const grade = run > 0 ? ((points[hi].ele - points[lo].ele) / run) * 100 : 0
-    factor[i] = gradeFactor(grade)
+    factor[i] = gradeFactor(grades[i])
     effort[i] = effort[i - 1] + (distances[i] - distances[i - 1]) * factor[i]
   }
   factor[0] = factor[1]

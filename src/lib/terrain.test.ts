@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { TrackPoint } from '../types/track'
-import { buildEffortProfile, effortAt, factorAt, gradeFactor } from './terrain'
+import { buildEffortProfile, effortAt, factorAt, gradeFactor, segmentGrades } from './terrain'
 
 /** Straight track: `grade` percent over its whole length, one point every `step` meters. */
 function track(lengthMeters: number, grade: number | ((d: number) => number), step = 10): TrackPoint[] {
@@ -68,5 +68,18 @@ describe('buildEffortProfile', () => {
     expect(climb).toBeGreaterThan(descent)
     expect(factorAt(p, 250)).toBeCloseTo(1.44, 2)
     expect(factorAt(p, 750)).toBeCloseTo(0.86, 2)
+  })
+})
+
+describe('segmentGrades', () => {
+  it('measures a constant grade along a straight climb', () => {
+    const grades = segmentGrades(track(1000, 8))
+    expect(grades[50]).toBeCloseTo(8, 5)
+    expect(grades[0]).toBe(grades[1])
+  })
+
+  it('is flat for a single point or a level track', () => {
+    expect(segmentGrades(track(0, 0))).toEqual([0])
+    expect(segmentGrades(track(500, 0)).every((g) => g === 0)).toBe(true)
   })
 })

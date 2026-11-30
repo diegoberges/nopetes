@@ -50,12 +50,7 @@ export function StravaAccount() {
 
   if (status === 'disconnected') return <StravaConnectButton />
   if (status === 'loading') {
-    return (
-      <div
-        className="h-8 w-8 animate-pulse rounded-full bg-gray-200 dark:bg-gray-700"
-        aria-label="Cargando"
-      />
-    )
+    return <div className="h-8 w-8 animate-pulse rounded-full bg-gray-200" aria-label="Cargando" />
   }
 
   const name = athlete ? `${athlete.firstName} ${athlete.lastName}`.trim() : 'Strava'
@@ -68,24 +63,24 @@ export function StravaAccount() {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 rounded-full py-0.5 pr-2.5 pl-0.5 hover:bg-gray-100 dark:hover:bg-gray-800"
+        className="flex items-center gap-2 rounded-full py-0.5 pr-2.5 pl-0.5 hover:bg-gray-100"
       >
         <span className="relative">
           {athlete?.avatarUrl ? (
             <img src={athlete.avatarUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
           ) : (
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-200 text-xs font-semibold text-gray-700 dark:bg-gray-700 dark:text-gray-200">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-200 text-xs font-semibold text-gray-700">
               {initials}
             </span>
           )}
           <span
-            className="absolute -right-0.5 -bottom-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full text-white ring-2 ring-white dark:ring-gray-900"
+            className="absolute -right-0.5 -bottom-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full text-white ring-2 ring-white"
             style={{ background: STRAVA_ORANGE }}
           >
             <StravaLogo className="h-2 w-2" />
           </span>
         </span>
-        <span className="hidden max-w-32 truncate text-sm font-medium text-gray-800 sm:block dark:text-gray-100">
+        <span className="hidden max-w-32 truncate text-sm font-medium text-gray-800 sm:block">
           {athlete?.firstName || name}
         </span>
       </button>
@@ -93,11 +88,11 @@ export function StravaAccount() {
       {open && (
         <div
           role="menu"
-          className="absolute top-full right-0 z-[1200] mt-2 w-56 rounded-lg border border-gray-200 bg-white py-1 shadow-lg dark:border-gray-700 dark:bg-gray-900"
+          className="absolute top-full right-0 z-[1200] mt-2 w-56 rounded-lg border border-gray-200 bg-white py-1 shadow-lg"
         >
-          <div className="border-b border-gray-100 px-3 py-2 dark:border-gray-800">
-            <p className="truncate text-sm font-semibold text-gray-900 dark:text-white">{name}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">Conectado con Strava</p>
+          <div className="border-b border-gray-100 px-3 py-2">
+            <p className="truncate text-sm font-semibold text-gray-900">{name}</p>
+            <p className="text-xs text-gray-500">Conectado con Strava</p>
           </div>
           {athlete && (
             <a
@@ -105,7 +100,7 @@ export function StravaAccount() {
               href={`https://www.strava.com/athletes/${athlete.id}`}
               target="_blank"
               rel="noreferrer"
-              className="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-800"
+              className="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
             >
               Ver perfil en Strava
             </a>
@@ -117,7 +112,7 @@ export function StravaAccount() {
               setOpen(false)
               void disconnect()
             }}
-            className="block w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-gray-50 dark:text-red-400 dark:hover:bg-gray-800"
+            className="block w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-gray-50"
           >
             Desconectar
           </button>
