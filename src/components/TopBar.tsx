@@ -77,16 +77,18 @@ export function TopBar() {
       )}
 
       <div className="flex items-center gap-2">
-        <ToolButton
-          active={!track || state.ui.importPanelOpen}
-          aria-expanded={state.ui.importPanelOpen}
-          onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: !state.ui.importPanelOpen })}
-        >
-          Importar ruta
-        </ToolButton>
-        {track && (
+        {/* One route at a time: import while empty, "Limpiar" to start over with another. */}
+        {track ? (
           <ToolButton onClick={handleClear} title="Quitar la ruta y empezar de nuevo">
             Limpiar
+          </ToolButton>
+        ) : (
+          <ToolButton
+            active
+            aria-expanded={state.ui.importPanelOpen}
+            onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: !state.ui.importPanelOpen })}
+          >
+            Importar ruta
           </ToolButton>
         )}
         <div className="ml-2 border-l border-gray-200 pl-3 dark:border-gray-700">
