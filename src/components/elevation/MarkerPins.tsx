@@ -11,9 +11,10 @@ export function MarkerPins({ scales }: { scales: ProfileScales }) {
 
   function startDrag(marker: FeedMarker, e: React.PointerEvent<SVGElement>) {
     dispatch({ type: 'SELECT', selection: { kind: 'marker', id: marker.id } })
+    dispatch({ type: 'CHECKPOINT' })
     startHorizontalDrag(e, (x) => {
       const distance = Math.min(Math.max(scales.x.invert(x), 0), total)
-      dispatch({ type: 'UPDATE_MARKER', id: marker.id, patch: { distanceMeters: distance } })
+      dispatch({ type: 'UPDATE_MARKER', id: marker.id, patch: { distanceMeters: distance }, gesture: true })
     })
   }
 

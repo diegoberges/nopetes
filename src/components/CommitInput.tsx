@@ -1,51 +1,82 @@
 import { TextInput, type TextInputProps } from 'flowbite-react'
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 
 /** Text input bound to a store value that the user can edit freely: while focused it shows
  * the raw draft, and only on blur/Enter is the draft parsed and committed. When not focused
- * it always shows `format(value)`, so external changes (dragging on the profile, another
- * row's edit) are reflected immediately. Invalid drafts are discarded on commit. */
+ * it shows `format(value)`, so external changes (dragging on the profile, another row's edit)
+ * are reflected immediately.
+ *
+ * An invalid draft is not thrown away silently: it stays in the field, marked as invalid with
+ * `invalidMessage` under it, until the user fixes it or presses Escape to restore the value. */
 export function CommitInput<T>({
   value,
   format,
   parse,
   onCommit,
+  invalidMessage = 'Valor no válido',
   ...inputProps
 }: {
   value: T
   format: (value: T) => string
-  /** Returns `undefined` when the text is invalid (the draft is then discarded). */
+  /** Returns `undefined` when the text is invalid. */
   parse: (text: string) => T | undefined
   onCommit: (value: T) => void
-} & Omit<TextInputProps, 'value' | 'onChange' | 'onBlur' | 'onFocus' | 'onKeyDown'>) {
+  /** Shown under the field when the typed text can't be parsed, e.g. "Usa m:ss, como 5:30". */
+  invalidMessage?: string
+} & Omit<TextInputProps, 'value' | 'onChange' | 'onBlur' | 'onFocus' | 'onKeyDown' | 'color'>) {
   const [draft, setDraft] = useState<string | null>(null)
+  const [invalid, setInvalid] = useState(false)
   const cancelledRef = useRef(false)
+  const messageId = useId()
 
   function commit() {
     if (cancelledRef.current || draft === null) {
       cancelledRef.current = false
       setDraft(null)
+      setInvalid(false)
       return
     }
     const parsed = parse(draft)
-    if (parsed !== undefined) onCommit(parsed)
+    if (parsed === undefined) {
+      setInvalid(true) // keep the draft so the user can fix it
+      return
+    }
+    onCommit(parsed)
     setDraft(null)
+    setInvalid(false)
   }
 
   return (
-    <TextInput
-      {...inputProps}
-      value={draft ?? format(value)}
-      onFocus={() => setDraft(format(value))}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={commit}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
-        if (e.key === 'Escape') {
-          cancelledRef.current = true
-          ;(e.target as HTMLInputElement).blur()
-        }
-      }}
-    />
+    <span className="relative block">
+      <TextInput
+        {...inputProps}
+        color={invalid ? 'failure' : undefined}
+        aria-invalid={invalid || undefined}
+        aria-describedby={invalid ? messageId : undefined}
+        value={draft ?? format(value)}
+        onFocus={() => {
+          if (!invalid) setDraft(format(value))
+        }}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
+          if (e.key === 'Escape') {
+            e.stopPropagation()
+            cancelledRef.current = true
+            ;(e.target as HTMLInputElement).blur()
+          }
+        }}
+      />
+      {invalid && (
+        <span
+          id={messageId}
+          role="alert"
+          className="absolute top-full left-0 z-[1200] mt-1 rounded border border-red-200 bg-white px-1.5 py-0.5 text-[11px] whitespace-nowrap text-red-700 shadow-sm"
+        >
+          {invalidMessage}
+        </span>
+      )}
+    </span>
   )
 }

@@ -3,10 +3,14 @@ import type {
   FeedMarker,
   MapStyleId,
   PaceZone,
+  PlanSnapshot,
   Selection,
   TimelineTool,
   Track,
 } from '../types/track'
+
+/** How many steps undo can go back. */
+export const HISTORY_LIMIT = 50
 
 export const initialAppState: AppState = {
   track: null,
@@ -20,7 +24,8 @@ export const initialAppState: AppState = {
     mapStyle: 'road',
   },
   hoverDistanceMeters: null,
-  ui: { importPanelOpen: false, tool: null, selection: null },
+  ui: { importPanelOpen: false, tool: null, selection: null, notice: null },
+  history: [],
 }
 
 export type Action =
@@ -32,11 +37,16 @@ export type Action =
   | { type: 'SET_RACE_DATE'; raceDate: string | null }
   | { type: 'SET_RACE_TIME'; raceTime: string | null }
   | { type: 'ADD_ZONE'; zone: PaceZone }
-  | { type: 'UPDATE_ZONE'; id: string; patch: Partial<Omit<PaceZone, 'id'>> }
+  /** `gesture`: part of a drag that already saved an undo step with CHECKPOINT. */
+  | { type: 'UPDATE_ZONE'; id: string; patch: Partial<Omit<PaceZone, 'id'>>; gesture?: boolean }
   | { type: 'REMOVE_ZONE'; id: string }
   | { type: 'ADD_MARKER'; marker: FeedMarker }
-  | { type: 'UPDATE_MARKER'; id: string; patch: Partial<Omit<FeedMarker, 'id'>> }
+  | { type: 'UPDATE_MARKER'; id: string; patch: Partial<Omit<FeedMarker, 'id'>>; gesture?: boolean }
   | { type: 'REMOVE_MARKER'; id: string }
+  /** Save an undo step before a drag, whose updates then don't each add one. */
+  | { type: 'CHECKPOINT' }
+  | { type: 'UNDO' }
+  | { type: 'DISMISS_NOTICE' }
   | { type: 'SET_HOVER_DISTANCE'; distanceMeters: number | null }
   | { type: 'SET_IMPORT_PANEL_OPEN'; open: boolean }
   | { type: 'SET_TOOL'; tool: TimelineTool | null }
@@ -49,27 +59,113 @@ function clearSelectionIf(state: AppState, kind: Selection['kind'], id: string):
   return sel && sel.kind === kind && sel.id === id ? { ...state.ui, selection: null } : state.ui
 }
 
+function sameSnapshot(a: PlanSnapshot, state: AppState): boolean {
+  return a.track === state.track && a.zones === state.zones && a.markers === state.markers
+}
+
+function snapshotOf(state: AppState): PlanSnapshot {
+  return { track: state.track, zones: state.zones, markers: state.markers }
+}
+
+/** The state with the current route and plan saved as an undo step. */
+function withCheckpoint(state: AppState): AppState {
+  return { ...state, history: [...state.history, snapshotOf(state)].slice(-HISTORY_LIMIT) }
+}
+
+let noticeSeq = 0
+function notice(text: string): AppState['ui']['notice'] {
+  noticeSeq += 1
+  return { id: noticeSeq, text }
+}
+
+function patchChanges<T extends object>(item: T, patch: Partial<T>): boolean {
+  return (Object.keys(patch) as (keyof T)[]).some((k) => item[k] !== patch[k])
+}
+
+/** Zones and feeds carried over to a new route: dropped past its end, clamped to it. */
+export function fitPlanToDistance(
+  zones: PaceZone[],
+  markers: FeedMarker[],
+  total: number,
+): { zones: PaceZone[]; markers: FeedMarker[] } {
+  return {
+    zones: zones
+      .filter((z) => z.startDistanceMeters < total)
+      .map((z) => ({ ...z, endDistanceMeters: Math.min(z.endDistanceMeters, total) })),
+    markers: markers.filter((m) => m.distanceMeters <= total),
+  }
+}
+
+function plural(n: number, one: string, many: string): string {
+  return `${n} ${n === 1 ? one : many}`
+}
+
 export function trackReducer(state: AppState, action: Action): AppState {
   switch (action.type) {
-    case 'LOAD_TRACK':
+    case 'LOAD_TRACK': {
+      // Changing route keeps the plan (clamped to the new distance); undo brings the old back.
+      const replacing = state.track !== null
+      const kept = fitPlanToDistance(state.zones, state.markers, action.track.totalDistanceMeters)
+      const hadPlan = state.zones.length + state.markers.length > 0
+      const base = replacing ? withCheckpoint(state) : state
       return {
-        ...state,
+        ...base,
         track: action.track,
-        zones: [],
-        markers: [],
+        zones: replacing ? kept.zones : [],
+        markers: replacing ? kept.markers : [],
         hoverDistanceMeters: null,
-        ui: { ...state.ui, ...resetPlanUi, importPanelOpen: false },
+        ui: {
+          ...state.ui,
+          ...resetPlanUi,
+          importPanelOpen: false,
+          notice:
+            replacing && hadPlan
+              ? notice(
+                  `Ruta cambiada: se mantienen ${plural(kept.zones.length, 'zona', 'zonas')} y ${plural(kept.markers.length, 'avituallamiento', 'avituallamientos')}`,
+                )
+              : state.ui.notice,
+        },
       }
+    }
 
     case 'CLEAR_TRACK':
       return {
-        ...state,
+        ...withCheckpoint(state),
         track: null,
         zones: [],
         markers: [],
         hoverDistanceMeters: null,
-        ui: { ...state.ui, ...resetPlanUi, importPanelOpen: false },
+        ui: { ...state.ui, ...resetPlanUi, importPanelOpen: false, notice: notice('Ruta y plan quitados') },
       }
+
+    case 'CHECKPOINT':
+      return withCheckpoint(state)
+
+    case 'UNDO': {
+      // Skip steps that changed nothing (e.g. a click on a pin that didn't become a drag).
+      let history = state.history
+      while (history.length > 0 && sameSnapshot(history.at(-1) as PlanSnapshot, state)) {
+        history = history.slice(0, -1)
+      }
+      const previous = history.at(-1)
+      if (!previous) return history === state.history ? state : { ...state, history }
+      const sel = state.ui.selection
+      const stillThere =
+        sel &&
+        (sel.kind === 'zone'
+          ? previous.zones.some((z) => z.id === sel.id)
+          : previous.markers.some((m) => m.id === sel.id))
+      return {
+        ...state,
+        ...previous,
+        history: history.slice(0, -1),
+        hoverDistanceMeters: null,
+        ui: { ...state.ui, tool: null, selection: stillThere ? sel : null, notice: notice('Deshecho') },
+      }
+    }
+
+    case 'DISMISS_NOTICE':
+      return { ...state, ui: { ...state.ui, notice: null } }
 
     case 'SET_MAP_STYLE':
       return { ...state, settings: { ...state.settings, mapStyle: action.mapStyleId } }
@@ -88,42 +184,48 @@ export function trackReducer(state: AppState, action: Action): AppState {
 
     case 'ADD_ZONE':
       return {
-        ...state,
+        ...withCheckpoint(state),
         zones: [...state.zones, action.zone].sort((a, b) => a.startDistanceMeters - b.startDistanceMeters),
         ui: { ...state.ui, tool: null, selection: { kind: 'zone', id: action.zone.id } },
       }
 
-    case 'UPDATE_ZONE':
+    case 'UPDATE_ZONE': {
+      const zone = state.zones.find((z) => z.id === action.id)
+      if (!zone || !patchChanges(zone, action.patch)) return state
       return {
-        ...state,
+        ...(action.gesture ? state : withCheckpoint(state)),
         zones: state.zones.map((z) => (z.id === action.id ? { ...z, ...action.patch } : z)),
       }
+    }
 
     case 'REMOVE_ZONE':
       return {
-        ...state,
+        ...withCheckpoint(state),
         zones: state.zones.filter((z) => z.id !== action.id),
-        ui: clearSelectionIf(state, 'zone', action.id),
+        ui: { ...clearSelectionIf(state, 'zone', action.id), notice: notice('Zona eliminada') },
       }
 
     case 'ADD_MARKER':
       return {
-        ...state,
+        ...withCheckpoint(state),
         markers: [...state.markers, action.marker].sort((a, b) => a.distanceMeters - b.distanceMeters),
         ui: { ...state.ui, tool: null, selection: { kind: 'marker', id: action.marker.id } },
       }
 
-    case 'UPDATE_MARKER':
+    case 'UPDATE_MARKER': {
+      const marker = state.markers.find((m) => m.id === action.id)
+      if (!marker || !patchChanges(marker, action.patch)) return state
       return {
-        ...state,
+        ...(action.gesture ? state : withCheckpoint(state)),
         markers: state.markers.map((m) => (m.id === action.id ? { ...m, ...action.patch } : m)),
       }
+    }
 
     case 'REMOVE_MARKER':
       return {
-        ...state,
+        ...withCheckpoint(state),
         markers: state.markers.filter((m) => m.id !== action.id),
-        ui: clearSelectionIf(state, 'marker', action.id),
+        ui: { ...clearSelectionIf(state, 'marker', action.id), notice: notice('Avituallamiento eliminado') },
       }
 
     case 'SET_HOVER_DISTANCE':

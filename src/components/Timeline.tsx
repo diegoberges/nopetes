@@ -149,12 +149,12 @@ export function Timeline() {
           </>
         ) : (
           <>
-            <ToolButton active={tool === 'zone'} onClick={() => toggleTool('zone')}>
+            <ToolButton toggle active={tool === 'zone'} onClick={() => toggleTool('zone')}>
               <span className="inline-block h-2.5 w-2.5 rounded-sm border border-current opacity-60" /> Zona
               de ritmo
             </ToolButton>
             {(['food', 'drink'] as const).map((type) => (
-              <ToolButton key={type} active={tool === type} onClick={() => toggleTool(type)}>
+              <ToolButton key={type} toggle active={tool === type} onClick={() => toggleTool(type)}>
                 {FEED_MARKER_STYLE[type].glyph} {FEED_MARKER_STYLE[type].label}
               </ToolButton>
             ))}

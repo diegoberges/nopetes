@@ -24,20 +24,41 @@ const marker = (id: string, distanceMeters: number): FeedMarker => ({ id, type: 
 const withTrack: AppState = trackReducer(initialAppState, { type: 'LOAD_TRACK', track })
 
 describe('trackReducer', () => {
-  it('LOAD_TRACK resets plan data and closes the import panel', () => {
+  it('LOAD_TRACK into an empty app starts a clean plan and closes the import panel', () => {
     const dirty: AppState = {
-      ...withTrack,
-      zones: [zone('z', 0, 1000)],
-      markers: [marker('m', 500)],
+      ...initialAppState,
       hoverDistanceMeters: 10,
-      ui: { importPanelOpen: true, tool: 'food', selection: { kind: 'zone', id: 'z' } },
+      ui: { importPanelOpen: true, tool: 'food', selection: null, notice: null },
     }
     const next = trackReducer(dirty, { type: 'LOAD_TRACK', track })
     expect(next.track).toBe(track)
     expect(next.zones).toEqual([])
     expect(next.markers).toEqual([])
     expect(next.hoverDistanceMeters).toBeNull()
-    expect(next.ui).toEqual({ importPanelOpen: false, tool: null, selection: null })
+    expect(next.ui).toEqual({ importPanelOpen: false, tool: null, selection: null, notice: null })
+    expect(next.history).toEqual([])
+  })
+
+  it('LOAD_TRACK over a route keeps the plan, clamped to the new distance, and can be undone', () => {
+    const planned: AppState = {
+      ...withTrack,
+      zones: [zone('in', 1000, 2000), zone('cut', 4000, 9000), zone('gone', 6000, 8000)],
+      markers: [marker('m1', 3000), marker('m2', 7000)],
+    }
+    const shorter: Track = { ...track, id: 't2', totalDistanceMeters: 5000 }
+    const next = trackReducer(planned, { type: 'LOAD_TRACK', track: shorter })
+    expect(next.track).toBe(shorter)
+    expect(next.zones.map((z) => [z.id, z.endDistanceMeters])).toEqual([
+      ['in', 2000],
+      ['cut', 5000],
+    ])
+    expect(next.markers.map((m) => m.id)).toEqual(['m1'])
+    expect(next.ui.notice?.text).toBe('Ruta cambiada: se mantienen 2 zonas y 1 avituallamiento')
+
+    const undone = trackReducer(next, { type: 'UNDO' })
+    expect(undone.track).toBe(track)
+    expect(undone.zones).toBe(planned.zones)
+    expect(undone.markers).toBe(planned.markers)
   })
 
   it('CLEAR_TRACK removes the track without opening the import panel', () => {
@@ -132,6 +153,50 @@ describe('trackReducer', () => {
       expect(s.ui).toMatchObject({ tool: null, selection: { kind: 'marker', id: 'm' } })
       s = trackReducer(s, { type: 'SET_TOOL', tool: 'food' })
       expect(s.ui).toMatchObject({ tool: 'food', selection: null })
+    })
+  })
+
+  describe('undo', () => {
+    it('undoes add, edit and remove one step at a time', () => {
+      let s = trackReducer(withTrack, { type: 'ADD_ZONE', zone: zone('a', 0, 1000) })
+      s = trackReducer(s, { type: 'UPDATE_ZONE', id: 'a', patch: { paceSecPerKm: 250 } })
+      s = trackReducer(s, { type: 'REMOVE_ZONE', id: 'a' })
+      expect(s.ui.notice?.text).toBe('Zona eliminada')
+      s = trackReducer(s, { type: 'UNDO' })
+      expect(s.zones[0].paceSecPerKm).toBe(250)
+      s = trackReducer(s, { type: 'UNDO' })
+      expect(s.zones[0].paceSecPerKm).toBe(300)
+      s = trackReducer(s, { type: 'UNDO' })
+      expect(s.zones).toEqual([])
+      expect(trackReducer(s, { type: 'UNDO' })).toBe(s)
+    })
+
+    it('a drag is one step: checkpoint, then gesture updates', () => {
+      let s = trackReducer(withTrack, { type: 'ADD_MARKER', marker: marker('m', 1000) })
+      s = trackReducer(s, { type: 'CHECKPOINT' })
+      for (const d of [1100, 1200, 1300]) {
+        s = trackReducer(s, { type: 'UPDATE_MARKER', id: 'm', patch: { distanceMeters: d }, gesture: true })
+      }
+      s = trackReducer(s, { type: 'UNDO' })
+      expect(s.markers[0].distanceMeters).toBe(1000)
+    })
+
+    it('skips steps that changed nothing (a click without a drag)', () => {
+      let s = trackReducer(withTrack, { type: 'ADD_MARKER', marker: marker('m', 1000) })
+      s = trackReducer(s, { type: 'UPDATE_MARKER', id: 'm', patch: { distanceMeters: 2000 } })
+      s = trackReducer(s, { type: 'CHECKPOINT' })
+      s = trackReducer(s, { type: 'UPDATE_MARKER', id: 'm', patch: { label: undefined } })
+      s = trackReducer(s, { type: 'UNDO' })
+      expect(s.markers[0].distanceMeters).toBe(1000)
+    })
+
+    it('restores a cleared route and its plan', () => {
+      let s = trackReducer(withTrack, { type: 'ADD_ZONE', zone: zone('a', 0, 1000) })
+      s = trackReducer(s, { type: 'CLEAR_TRACK' })
+      expect(s.track).toBeNull()
+      s = trackReducer(s, { type: 'UNDO' })
+      expect(s.track).toBe(track)
+      expect(s.zones.map((z) => z.id)).toEqual(['a'])
     })
   })
 

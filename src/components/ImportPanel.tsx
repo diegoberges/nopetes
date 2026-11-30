@@ -26,7 +26,9 @@ export function ImportPanel() {
   return (
     <section className="absolute top-3 right-3 z-[1100] w-[min(26rem,calc(100%-1.5rem))] rounded-lg border border-gray-200 bg-white/95 shadow-lg backdrop-blur">
       <div className="flex items-center justify-between border-b border-gray-100 px-4 py-2.5">
-        <h2 className="text-sm font-semibold text-gray-900">Importar ruta</h2>
+        <h2 className="text-sm font-semibold text-gray-900">
+          {state.track ? 'Cambiar ruta' : 'Importar ruta'}
+        </h2>
         <button
           type="button"
           aria-label="Cerrar"
@@ -37,6 +39,12 @@ export function ImportPanel() {
         </button>
       </div>
       <div className="px-4 pb-3">
+        {state.track && (state.zones.length > 0 || state.markers.length > 0) && (
+          <p className="mt-2.5 text-xs text-gray-600">
+            Tus zonas y avituallamientos se mantienen en la nueva ruta (los que queden más allá de la meta se
+            quitan). Puedes deshacerlo.
+          </p>
+        )}
         <Tabs variant="underline">
           <TabItem title="Rutas de Strava">
             <StravaRoutesTab />
@@ -59,6 +67,8 @@ function GpxUploadTab() {
     try {
       const text = await file.text()
       const points = buildTrackPoints(parseGpx(text))
+      if (points.length < 2)
+        throw new Error('El archivo GPX tiene menos de dos puntos: no hay recorrido que planificar.')
       dispatch({
         type: 'LOAD_TRACK',
         track: {

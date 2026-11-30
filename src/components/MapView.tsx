@@ -16,6 +16,7 @@ import { useTrackContext } from '../state/TrackContext'
 import type { FeedMarker } from '../types/track'
 import { FEED_MARKER_STYLE } from './feedMarkers'
 import { ImportPanel } from './ImportPanel'
+import { UndoToast } from './UndoToast'
 import { PointCard } from './PointCard'
 import { WindArrows } from './WindArrows'
 import { WindLegend } from './WindLegend'
@@ -196,6 +197,7 @@ export function MapView() {
       <WindLegend />
       <Inspector />
       <ImportPanel />
+      <UndoToast />
     </div>
   )
 }
