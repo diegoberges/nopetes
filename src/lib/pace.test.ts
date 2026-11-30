@@ -9,6 +9,7 @@ import {
   parseKm,
   parsePace,
   parsePaceInput,
+  parseTimeOfDay,
 } from './pace'
 
 describe('formatPace', () => {
@@ -99,5 +100,25 @@ describe('parseKm', () => {
   it('rejects negative and non-numeric input', () => {
     expect(parseKm('-1')).toBeUndefined()
     expect(parseKm('abc')).toBeUndefined()
+  })
+})
+
+describe('parseTimeOfDay', () => {
+  it('accepts common ways of typing a time', () => {
+    expect(parseTimeOfDay('8:30')).toBe('08:30')
+    expect(parseTimeOfDay('08:30')).toBe('08:30')
+    expect(parseTimeOfDay('8.30')).toBe('08:30')
+    expect(parseTimeOfDay('8h30')).toBe('08:30')
+    expect(parseTimeOfDay('0830')).toBe('08:30')
+    expect(parseTimeOfDay('8')).toBe('08:00')
+    expect(parseTimeOfDay('9h')).toBe('09:00')
+    expect(parseTimeOfDay(' 23:59 ')).toBe('23:59')
+  })
+
+  it('rejects invalid times', () => {
+    expect(parseTimeOfDay('24:00')).toBeUndefined()
+    expect(parseTimeOfDay('8:60')).toBeUndefined()
+    expect(parseTimeOfDay('abc')).toBeUndefined()
+    expect(parseTimeOfDay('8:3')).toBeUndefined()
   })
 })

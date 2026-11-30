@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { fetchRouteWeather, type WeatherData } from '../lib/weather'
 import { useTrackContext } from './TrackContext'
+import { raceStartOf } from './trackReducer'
 import { WeatherContext, type WeatherContextValue } from './WeatherContext'
 
 const DEBOUNCE_MS = 500
@@ -15,7 +16,7 @@ function todayLocal(): string {
 export function WeatherProvider({ children }: { children: ReactNode }) {
   const { state } = useTrackContext()
   const track = state.track
-  const raceStart = state.settings.raceStart
+  const raceStart = raceStartOf(state.settings)
   const requestKey = track && raceStart ? `${track.id}|${raceStart}` : null
 
   const [result, setResult] = useState<{

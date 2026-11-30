@@ -18,6 +18,8 @@ import type { FeedMarker } from '../types/track'
 import { FEED_MARKER_STYLE } from './feedMarkers'
 import { ImportPanel } from './ImportPanel'
 import { PointCard } from './PointCard'
+import { WindArrows } from './WindArrows'
+import { WindLegend } from './WindLegend'
 import { usePointInfo } from '../lib/usePointInfo'
 import { Inspector } from './Inspector'
 import { MapStyleSwitch } from './MapStyleSwitch'
@@ -235,10 +237,12 @@ export function MapView() {
         <DeselectOnMapClick />
         <RoutePolyline />
         <ZoneSegments />
+        <WindArrows />
         <HoverPositionMarker />
         <FeedMarkerPins />
       </MapContainer>
       <MapStyleSwitch />
+      <WindLegend />
       <Inspector />
       <ImportPanel />
     </div>

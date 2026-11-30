@@ -12,7 +12,7 @@ export const initialAppState: AppState = {
   track: null,
   zones: [],
   markers: [],
-  settings: { globalPaceSecPerKm: null, raceStart: null, mapStyle: 'road' },
+  settings: { globalPaceSecPerKm: null, raceDate: null, raceTime: null, mapStyle: 'road' },
   hoverDistanceMeters: null,
   ui: { importPanelOpen: false, tool: null, selection: null },
 }
@@ -22,7 +22,8 @@ export type Action =
   | { type: 'CLEAR_TRACK' }
   | { type: 'SET_MAP_STYLE'; mapStyleId: MapStyleId }
   | { type: 'SET_GLOBAL_PACE'; paceSecPerKm: number | null }
-  | { type: 'SET_RACE_START'; raceStart: string | null }
+  | { type: 'SET_RACE_DATE'; raceDate: string | null }
+  | { type: 'SET_RACE_TIME'; raceTime: string | null }
   | { type: 'ADD_ZONE'; zone: PaceZone }
   | { type: 'UPDATE_ZONE'; id: string; patch: Partial<Omit<PaceZone, 'id'>> }
   | { type: 'REMOVE_ZONE'; id: string }
@@ -69,8 +70,11 @@ export function trackReducer(state: AppState, action: Action): AppState {
     case 'SET_GLOBAL_PACE':
       return { ...state, settings: { ...state.settings, globalPaceSecPerKm: action.paceSecPerKm } }
 
-    case 'SET_RACE_START':
-      return { ...state, settings: { ...state.settings, raceStart: action.raceStart } }
+    case 'SET_RACE_DATE':
+      return { ...state, settings: { ...state.settings, raceDate: action.raceDate } }
+
+    case 'SET_RACE_TIME':
+      return { ...state, settings: { ...state.settings, raceTime: action.raceTime } }
 
     case 'ADD_ZONE':
       return {
@@ -127,4 +131,9 @@ export function trackReducer(state: AppState, action: Action): AppState {
     default:
       return state
   }
+}
+
+/** Race start as one local timestamp, "YYYY-MM-DDTHH:MM", once both date and time are set. */
+export function raceStartOf(settings: AppState['settings']): string | null {
+  return settings.raceDate && settings.raceTime ? `${settings.raceDate}T${settings.raceTime}` : null
 }

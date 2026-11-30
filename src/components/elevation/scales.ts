@@ -24,6 +24,8 @@ export function buildProfileScales(
   totalDistanceMeters: number,
   width: number,
   height: number,
+  /** Extra space reserved under the km axis (e.g. for the wind lane). */
+  extraBottom = 0,
 ): ProfileScales {
   const [minEle, maxEle] = extent(points, (p) => p.ele) as [number | undefined, number | undefined]
   const lo = minEle ?? 0
@@ -35,7 +37,7 @@ export function buildProfileScales(
   const left = PROFILE_MARGIN.left
   const right = Math.max(width - PROFILE_MARGIN.right, left + 1)
   const top = PROFILE_MARGIN.top
-  const bottom = Math.max(height - PROFILE_MARGIN.bottom, top + 1)
+  const bottom = Math.max(height - PROFILE_MARGIN.bottom - extraBottom, top + 1)
 
   const x = scaleLinear()
     .domain([0, Math.max(totalDistanceMeters, 1)])

@@ -1,4 +1,4 @@
-import { formatDistance, formatElevation, formatPace, parsePaceInput } from '../lib/pace'
+import { formatDistance, formatElevation, formatPace, parsePaceInput, parseTimeOfDay } from '../lib/pace'
 import { elapsedSecondsAt, formatClock } from '../lib/plan'
 import { useTrackContext } from '../state/TrackContext'
 import { useWeather } from '../state/WeatherContext'
@@ -126,12 +126,12 @@ function Stat({
   )
 }
 
-/** Race start (local date + time). Needed to know when you pass each km, and so to look up
- * the expected weather along the route. */
+/** Race start: date from the calendar, time typed by hand. Needed to know when you pass
+ * each km, and so to look up the expected weather along the route. */
 function RaceStartField() {
   const { state, dispatch } = useTrackContext()
   const weather = useWeather()
-  const raceStart = state.settings.raceStart
+  const { raceDate, raceTime } = state.settings
 
   const status =
     weather.status === 'loading'
@@ -157,25 +157,39 @@ function RaceStartField() {
                     'Aún no hay previsión para esa fecha: estimación con la media del mismo día en años anteriores',
                   className: 'text-amber-600 dark:text-amber-400',
                 }
-          : null
+          : raceDate && !raceTime
+            ? { text: 'falta la hora', title: undefined, className: 'text-gray-400' }
+            : null
 
   return (
     <div>
       <dt className="flex items-baseline gap-1.5 text-[11px] text-gray-500 dark:text-gray-400">
-        <label htmlFor="race-start">Salida</label>
+        <label htmlFor="race-date">Salida</label>
         {status && (
           <span className={status.className} title={status.title}>
             · {status.text}
           </span>
         )}
       </dt>
-      <dd>
+      <dd className="flex gap-1.5">
         <input
-          id="race-start"
-          type="datetime-local"
-          value={raceStart ?? ''}
-          onChange={(e) => dispatch({ type: 'SET_RACE_START', raceStart: e.target.value || null })}
-          className="w-44 rounded-md border border-gray-300 bg-gray-50 px-2 py-1 font-mono text-xs text-gray-900 tabular-nums focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+          id="race-date"
+          type="date"
+          aria-label="Fecha de la carrera"
+          value={raceDate ?? ''}
+          onChange={(e) => dispatch({ type: 'SET_RACE_DATE', raceDate: e.target.value || null })}
+          className="w-34 rounded-lg border border-gray-300 bg-gray-50 px-2 py-1 text-xs text-gray-900 tabular-nums focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+        />
+        <CommitInput
+          sizing="sm"
+          aria-label="Hora de salida (HH:MM)"
+          inputMode="numeric"
+          placeholder="08:30"
+          className="w-16 [&_input]:py-1 [&_input]:font-mono [&_input]:tabular-nums"
+          value={raceTime}
+          format={(v) => v ?? ''}
+          parse={(text) => (text.trim() === '' ? null : parseTimeOfDay(text))}
+          onCommit={(time) => dispatch({ type: 'SET_RACE_TIME', raceTime: time })}
         />
       </dd>
     </div>

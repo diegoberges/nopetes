@@ -2,6 +2,7 @@ import { formatElevation, formatPace } from '../lib/pace'
 import { formatClock } from '../lib/plan'
 import type { PointInfo } from '../lib/usePointInfo'
 import { useTrackContext } from '../state/TrackContext'
+import { raceStartOf } from '../state/trackReducer'
 import { useWeather } from '../state/WeatherContext'
 import { WindArrow } from './WeatherBits'
 import { RELATIVE_WIND_COLOR, RELATIVE_WIND_LABEL, windText } from './weatherLabels'
@@ -45,8 +46,8 @@ export function PointCard({ info }: { info: PointInfo }) {
         </div>
       ) : (
         <p className="border-t border-gray-100 pt-1.5 text-[11px] text-gray-400">
-          {!state.settings.raceStart
-            ? 'Indica la salida para ver el tiempo'
+          {!raceStartOf(state.settings)
+            ? 'Indica fecha y hora de salida para ver el tiempo'
             : info.eta === null
               ? 'Indica un ritmo para estimar el tiempo'
               : weather.status === 'loading'

@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { formatElevation, formatPace } from '../lib/pace'
 import { formatClock } from '../lib/plan'
 import { usePointInfo } from '../lib/usePointInfo'
+import { useWindAlongRoute } from '../lib/useWindAlongRoute'
 import { useElementSize } from '../lib/useElementSize'
 import { zoneRangeFromDrag } from '../lib/zones'
 import { useTrackContext } from '../state/TrackContext'
@@ -11,6 +12,7 @@ import { ElevationPath } from './elevation/ElevationPath'
 import { HoverCrosshair } from './elevation/HoverCrosshair'
 import { MarkerPins } from './elevation/MarkerPins'
 import { buildProfileScales, distanceAtClientX } from './elevation/scales'
+import { WIND_LANE_HEIGHT, WindLane } from './elevation/WindLane'
 import { ZoneBands } from './elevation/ZoneBands'
 import { FEED_MARKER_STYLE } from './feedMarkers'
 import { ToolButton } from './ui'
@@ -40,12 +42,20 @@ export function Timeline() {
   const svgRef = useRef<SVGSVGElement>(null)
   const [draft, setDraft] = useState<{ anchor: number; current: number } | null>(null)
 
+  const wind = useWindAlongRoute()
+  const hasWind = wind.length > 0
   const scales = useMemo(
     () =>
       track && width > 0 && height > 0
-        ? buildProfileScales(track.points, track.totalDistanceMeters, width, height)
+        ? buildProfileScales(
+            track.points,
+            track.totalDistanceMeters,
+            width,
+            height,
+            hasWind ? WIND_LANE_HEIGHT : 0,
+          )
         : null,
-    [track, width, height],
+    [track, width, height, hasWind],
   )
 
   if (!track) {
@@ -154,6 +164,7 @@ export function Timeline() {
                 strokeDasharray="4 3"
               />
             )}
+            <WindLane points={wind} scales={scales} total={total} />
             <MarkerPins scales={scales} />
             <HoverCrosshair
               points={track.points}

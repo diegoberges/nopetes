@@ -17,3 +17,12 @@ export const RELATIVE_WIND_COLOR: Record<RelativeWind, string> = {
 export function windText(speed: number, from: number): string {
   return `${Math.round(speed)} km/h ${compassPoint(from)}`
 }
+
+/** Hex colors for SVG/Leaflet drawings (head = orange, tail = green, cross = slate). */
+export const RELATIVE_WIND_HEX: Record<RelativeWind | 'unknown', string> = {
+  head: '#ea580c',
+  tail: '#16a34a',
+  'cross-left': '#64748b',
+  'cross-right': '#64748b',
+  unknown: '#64748b',
+}
