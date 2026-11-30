@@ -24,13 +24,13 @@ export function ImportPanel() {
   if (!state.ui.importPanelOpen) return null
 
   return (
-    <section className="absolute top-3 right-3 z-[1100] w-[min(26rem,calc(100%-1.5rem))] rounded-lg border border-gray-200 bg-white/95 shadow-lg backdrop-blur dark:border-gray-700 dark:bg-gray-900/95">
-      <div className="flex items-center justify-between border-b border-gray-100 px-4 py-2.5 dark:border-gray-800">
-        <h2 className="text-sm font-semibold text-gray-900 dark:text-white">Importar ruta</h2>
+    <section className="absolute top-3 right-3 z-[1100] w-[min(26rem,calc(100%-1.5rem))] rounded-lg border border-gray-200 bg-white/95 shadow-lg backdrop-blur">
+      <div className="flex items-center justify-between border-b border-gray-100 px-4 py-2.5">
+        <h2 className="text-sm font-semibold text-gray-900">Importar ruta</h2>
         <button
           type="button"
           aria-label="Cerrar"
-          className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200"
+          className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
           onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: false })}
         >
           ✕
@@ -78,7 +78,7 @@ function GpxUploadTab() {
 
   return (
     <div className="space-y-3 py-1">
-      <p className="text-xs text-gray-500 dark:text-gray-400">Sube un archivo .gpx con el recorrido.</p>
+      <p className="text-xs text-gray-500">Sube un archivo .gpx con el recorrido.</p>
       <FileInput
         sizing="sm"
         accept=".gpx"
@@ -99,7 +99,7 @@ function StravaGate({ children }: { children: ReactNode }) {
   if (status === 'disconnected') {
     return (
       <div className="space-y-3 py-1">
-        <p className="text-xs text-gray-500 dark:text-gray-400">
+        <p className="text-xs text-gray-500">
           Conecta tu cuenta de Strava para importar las rutas que has creado allí.
         </p>
         {oauthError && <p className="text-xs text-red-600">{oauthError}</p>}
@@ -176,13 +176,13 @@ function StravaRouteList() {
   if (!routes) return <Spinner size="sm" className="my-3" />
   if (routes.length === 0) {
     return (
-      <p className="py-1 text-xs text-gray-500 dark:text-gray-400">
+      <p className="py-1 text-xs text-gray-500">
         No tienes rutas en Strava.{' '}
         <a
           href="https://www.strava.com/routes/new"
           target="_blank"
           rel="noreferrer"
-          className="font-medium text-blue-600 hover:underline dark:text-blue-400"
+          className="font-medium text-blue-600 hover:underline"
         >
           Crea una en Strava
         </a>{' '}
@@ -194,12 +194,12 @@ function StravaRouteList() {
   return (
     <div className="space-y-2">
       {error && <p className="text-xs text-red-600">{error}</p>}
-      <ul className="-mx-1 max-h-[min(20rem,50vh)] divide-y divide-gray-100 overflow-y-auto dark:divide-gray-800">
+      <ul className="-mx-1 max-h-[min(20rem,50vh)] divide-y divide-gray-100 overflow-y-auto">
         {routes.map((route) => (
           <li key={route.id} className="flex items-center justify-between gap-3 px-1 py-2">
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-gray-800 dark:text-gray-100">{route.name}</p>
-              <p className="text-xs text-gray-500 dark:text-gray-400">{routeDetail(route)}</p>
+              <p className="truncate text-sm font-medium text-gray-800">{route.name}</p>
+              <p className="text-xs text-gray-500">{routeDetail(route)}</p>
             </div>
             <ToolButton disabled={importingId !== null} onClick={() => void handleImport(route)}>
               {importingId === route.id ? 'Importando…' : 'Importar'}
@@ -208,7 +208,7 @@ function StravaRouteList() {
         ))}
       </ul>
       {state.settings.globalPaceSecPerKm === null && (
-        <p className="text-[11px] text-gray-400 dark:text-gray-500">
+        <p className="text-[11px] text-gray-400">
           ⏱ es la estimación de Strava. Al importar, se usará como ritmo objetivo inicial.
         </p>
       )}

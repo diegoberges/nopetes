@@ -1,11 +1,15 @@
 import { useMemo, useRef, useState } from 'react'
 import { formatElevation, formatPace } from '../lib/pace'
 import { formatClock } from '../lib/plan'
+import { usePlan } from '../lib/usePlan'
+import { findNearestIndexByDistance } from '../lib/geo'
+import { segmentGrades } from '../lib/terrain'
 import { usePointInfo } from '../lib/usePointInfo'
 import { useWindAlongRoute } from '../lib/useWindAlongRoute'
 import { useElementSize } from '../lib/useElementSize'
 import { zoneRangeFromDrag } from '../lib/zones'
 import { useTrackContext } from '../state/TrackContext'
+import { raceStartOf } from '../state/trackReducer'
 import type { TimelineTool } from '../types/track'
 import { AxesGrid } from './elevation/AxesGrid'
 import { ElevationPath } from './elevation/ElevationPath'
@@ -13,8 +17,10 @@ import { HoverCrosshair } from './elevation/HoverCrosshair'
 import { MarkerPins } from './elevation/MarkerPins'
 import { buildProfileScales, distanceAtClientX } from './elevation/scales'
 import { WIND_LANE_HEIGHT, WindLane } from './elevation/WindLane'
+import { TimeTicks } from './elevation/TimeTicks'
 import { ZoneBands } from './elevation/ZoneBands'
 import { FEED_MARKER_STYLE } from './feedMarkers'
+import { GRADE_BANDS, GRADE_COLOR_WINDOW_METERS } from './gradeColors'
 import { ToolButton } from './ui'
 import { WindArrow } from './WeatherBits'
 import { RELATIVE_WIND_COLOR, RELATIVE_WIND_LABEL } from './weatherLabels'
@@ -22,8 +28,7 @@ import { RELATIVE_WIND_COLOR, RELATIVE_WIND_LABEL } from './weatherLabels'
 /** 6:00/km, used for new zones until the user sets a target pace. */
 const FALLBACK_ZONE_PACE_SEC_PER_KM = 360
 
-const SECTION_CLASS =
-  'flex h-[clamp(220px,34vh,340px)] shrink-0 flex-col border-t border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900'
+const SECTION_CLASS = 'flex h-[clamp(220px,34vh,340px)] shrink-0 flex-col border-t border-gray-200 bg-white'
 
 const TOOL_HINTS: Record<TimelineTool, string> = {
   zone: 'Arrastra sobre el perfil para marcar la zona (o haz clic para 1 km)',
@@ -43,16 +48,19 @@ export function Timeline() {
   const [draft, setDraft] = useState<{ anchor: number; current: number } | null>(null)
 
   const wind = useWindAlongRoute()
+  const plan = usePlan()
+  const raceStart = raceStartOf(state.settings)
   const laneHeight = wind.length > 0 ? WIND_LANE_HEIGHT : 0
   const scales = useMemo(() => {
     if (!track || width <= 0 || height <= 0) return null
     return buildProfileScales(track.points, track.totalDistanceMeters, width, height, laneHeight)
   }, [track, width, height, laneHeight])
+  const grades = useMemo(() => (track ? segmentGrades(track.points, GRADE_COLOR_WINDOW_METERS) : []), [track])
 
   if (!track) {
     return (
       <section className={`${SECTION_CLASS} items-center justify-center px-4 text-center`}>
-        <p className="text-sm text-gray-400 dark:text-gray-500">
+        <p className="text-sm text-gray-400">
           Aquí verás el perfil de la ruta. Usa <span className="font-medium">Importar ruta</span> (arriba a la
           derecha) para cargar un GPX o una de tus rutas de Strava.
         </p>
@@ -60,6 +68,7 @@ export function Timeline() {
     )
   }
   const total = track.totalDistanceMeters
+  const totalSeconds = plan.etaAt(total)
 
   function distanceAt(clientX: number): number {
     return scales && svgRef.current ? distanceAtClientX(svgRef.current, clientX, scales, total) : 0
@@ -117,17 +126,32 @@ export function Timeline() {
     <section className={SECTION_CLASS}>
       <div className="flex min-h-11 flex-wrap items-center gap-2 px-3 py-1.5">
         <ToolButton active={tool === 'zone'} onClick={() => toggleTool('zone')}>
-          <span className="inline-block h-2.5 w-2.5 rounded-sm bg-green-500" /> Zona de ritmo
+          <span className="inline-block h-2.5 w-2.5 rounded-sm border border-current opacity-60" /> Zona de
+          ritmo
         </ToolButton>
         {(['food', 'drink'] as const).map((type) => (
           <ToolButton key={type} active={tool === type} onClick={() => toggleTool(type)}>
             {FEED_MARKER_STYLE[type].glyph} {FEED_MARKER_STYLE[type].label}
           </ToolButton>
         ))}
-        <p className="ml-1 hidden text-xs text-gray-500 sm:block dark:text-gray-400">
-          {tool ? `${TOOL_HINTS[tool]} · Esc para cancelar` : null}
-        </p>
-        <HoverReadout />
+        <label
+          className="ml-1 flex cursor-pointer items-center gap-1.5 text-xs text-gray-600"
+          title="Reparte el tiempo de cada tramo según la pendiente: más lento subiendo, más rápido bajando. El tiempo total no cambia."
+        >
+          <input
+            type="checkbox"
+            className="h-3.5 w-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            checked={state.settings.terrainAdjust}
+            onChange={(e) => dispatch({ type: 'SET_TERRAIN_ADJUST', enabled: e.target.checked })}
+          />
+          Ajustar por desnivel
+        </label>
+        {tool ? (
+          <p className="ml-1 hidden text-xs text-gray-500 sm:block">{`${TOOL_HINTS[tool]} · Esc para cancelar`}</p>
+        ) : (
+          <GradeLegend />
+        )}
+        <HoverReadout grades={grades} />
       </div>
 
       <div ref={containerRef} className="relative min-h-0 flex-1">
@@ -144,7 +168,15 @@ export function Timeline() {
           >
             <AxesGrid scales={scales} />
             <ZoneBands scales={scales} />
-            <ElevationPath points={track.points} scales={scales} />
+            <ElevationPath points={track.points} grades={grades} scales={scales} />
+            {totalSeconds !== null && totalSeconds > 0 && (
+              <TimeTicks
+                scales={scales}
+                totalSeconds={totalSeconds}
+                distanceAt={plan.distanceAt}
+                raceStart={raceStart}
+              />
+            )}
             {draftRange && (
               <rect
                 x={scales.x(draftRange.start)}
@@ -171,12 +203,13 @@ export function Timeline() {
 
 /** Live readout for the hovered point: where you are, how high, when you'll get there, at
  * what pace and (with a race start) the expected weather. */
-function HoverReadout() {
+function HoverReadout({ grades }: Readonly<{ grades: number[] }>) {
   const { state } = useTrackContext()
   const info = usePointInfo(state.hoverDistanceMeters)
+  const points = state.track?.points
   if (!info) {
     return (
-      <p className="ml-auto hidden text-xs text-gray-400 md:block dark:text-gray-500">
+      <p className="ml-auto hidden text-xs text-gray-400 md:block">
         Pasa el ratón por el perfil o el mapa para ver km, altitud, paso y tiempo
       </p>
     )
@@ -184,9 +217,15 @@ function HoverReadout() {
 
   const w = info.weather
   return (
-    <dl className="ml-auto flex flex-wrap items-center gap-x-4 font-mono text-xs tabular-nums text-gray-600 dark:text-gray-300">
+    <dl className="ml-auto flex flex-wrap items-center gap-x-4 font-mono text-xs tabular-nums text-gray-600">
       <Readout label="km" value={(info.distance / 1000).toFixed(2)} />
       <Readout label="alt" value={formatElevation(info.elevation)} />
+      {points && grades.length > 0 && (
+        <Readout
+          label="pend"
+          value={formatGrade(grades[findNearestIndexByDistance(points, info.distance)])}
+        />
+      )}
       <Readout label="paso" value={info.eta !== null ? formatClock(info.eta) : '—'} />
       <Readout label="ritmo" value={info.pace !== null ? `${formatPace(info.pace)}/km` : '—'} />
       {w && (
@@ -211,10 +250,32 @@ function HoverReadout() {
   )
 }
 
+function formatGrade(grade: number): string {
+  const rounded = Math.round(grade)
+  return `${rounded > 0 ? '+' : ''}${rounded} %`
+}
+
+/** Key for the profile's grade colours; sits where the tool hint goes when no tool is armed. */
+function GradeLegend() {
+  return (
+    <div className="ml-1 hidden items-center gap-2 text-[11px] text-gray-500 lg:flex">
+      <span>Pendiente</span>
+      <ul className="flex items-center gap-1.5">
+        {GRADE_BANDS.map((band) => (
+          <li key={band.label} className="flex items-center gap-1">
+            <span className="h-2.5 w-2.5 rounded-sm ring-1 ring-black/5" style={{ background: band.color }} />
+            {band.label}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 function Readout({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline gap-1">
-      <dt className="text-gray-400 dark:text-gray-500">{label}</dt>
+      <dt className="text-gray-400">{label}</dt>
       <dd>{value}</dd>
     </div>
   )

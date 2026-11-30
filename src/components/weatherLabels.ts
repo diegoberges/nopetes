@@ -8,10 +8,10 @@ export const RELATIVE_WIND_LABEL: Record<RelativeWind, string> = {
 }
 
 export const RELATIVE_WIND_COLOR: Record<RelativeWind, string> = {
-  head: 'text-orange-600 dark:text-orange-400',
-  tail: 'text-green-600 dark:text-green-400',
-  'cross-left': 'text-gray-600 dark:text-gray-300',
-  'cross-right': 'text-gray-600 dark:text-gray-300',
+  head: 'text-orange-600',
+  tail: 'text-green-600',
+  'cross-left': 'text-gray-600',
+  'cross-right': 'text-gray-600',
 }
 
 export function windText(speed: number, from: number): string {

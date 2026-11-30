@@ -1,5 +1,6 @@
 import { formatDistance, formatElevation, formatPace, parsePaceInput, parseTimeOfDay } from '../lib/pace'
-import { elapsedSecondsAt, formatClock } from '../lib/plan'
+import { formatClock } from '../lib/plan'
+import { usePlan } from '../lib/usePlan'
 import { useTrackContext } from '../state/TrackContext'
 import { useWeather, type WeatherContextValue } from '../state/WeatherContext'
 import { CommitInput } from './CommitInput'
@@ -11,7 +12,8 @@ export function TopBar() {
   const track = state.track
   const globalPace = state.settings.globalPaceSecPerKm
 
-  const totalSeconds = track ? elapsedSecondsAt(track.totalDistanceMeters, state.zones, globalPace) : null
+  const { etaAt } = usePlan()
+  const totalSeconds = track ? etaAt(track.totalDistanceMeters) : null
   const averagePace =
     track && totalSeconds !== null ? totalSeconds / (track.totalDistanceMeters / 1000) : null
 
@@ -22,14 +24,10 @@ export function TopBar() {
   }
 
   return (
-    <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-b border-gray-200 bg-white px-4 py-2 dark:border-gray-800 dark:bg-gray-900">
+    <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-b border-gray-200 bg-white px-4 py-2">
       <div className="min-w-0 flex-1 basis-40">
-        <p className="text-[11px] font-semibold tracking-wider text-blue-600 uppercase dark:text-blue-400">
-          Run Planification
-        </p>
-        <h1 className="truncate text-sm font-semibold text-gray-900 dark:text-white">
-          {track ? track.name : 'Sin ruta'}
-        </h1>
+        <p className="text-[11px] font-semibold tracking-wider text-blue-600 uppercase">Run Planification</p>
+        <h1 className="truncate text-sm font-semibold text-gray-900">{track ? track.name : 'Sin ruta'}</h1>
       </div>
 
       {track && (
@@ -45,7 +43,7 @@ export function TopBar() {
             className="hidden md:block"
           />
           <div>
-            <dt className="text-[11px] text-gray-500 dark:text-gray-400">
+            <dt className="text-[11px] text-gray-500">
               <label htmlFor="global-pace">Ritmo objetivo</label>
             </dt>
             <dd>
@@ -91,7 +89,7 @@ export function TopBar() {
             Importar ruta
           </ToolButton>
         )}
-        <div className="ml-2 border-l border-gray-200 pl-3 dark:border-gray-700">
+        <div className="ml-2 border-l border-gray-200 pl-3">
           <StravaAccount />
         </div>
       </div>
@@ -114,12 +112,10 @@ function Stat({
 }) {
   return (
     <div className={className} title={title}>
-      <dt className="text-[11px] text-gray-500 dark:text-gray-400">{label}</dt>
+      <dt className="text-[11px] text-gray-500">{label}</dt>
       <dd
         className={`font-mono tabular-nums ${
-          emphasis
-            ? 'text-lg leading-tight font-semibold text-blue-700 dark:text-blue-400'
-            : 'text-sm text-gray-900 dark:text-gray-100'
+          emphasis ? 'text-lg leading-tight font-semibold text-blue-700' : 'text-sm text-gray-900'
         }`}
       >
         {value}
@@ -139,7 +135,7 @@ function RaceStartField() {
 
   return (
     <div>
-      <dt className="flex items-baseline gap-1.5 text-[11px] text-gray-500 dark:text-gray-400">
+      <dt className="flex items-baseline gap-1.5 text-[11px] text-gray-500">
         <label htmlFor="race-date">Salida</label>
         {status && (
           <span className={status.className} title={status.title}>
@@ -154,7 +150,7 @@ function RaceStartField() {
           aria-label="Fecha de la carrera"
           value={raceDate ?? ''}
           onChange={(e) => dispatch({ type: 'SET_RACE_DATE', raceDate: e.target.value || null })}
-          className="w-34 rounded-lg border border-gray-300 bg-gray-50 px-2 py-1 text-xs text-gray-900 tabular-nums focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+          className="w-34 rounded-lg border border-gray-300 bg-gray-50 px-2 py-1 text-xs text-gray-900 tabular-nums focus:border-blue-500 focus:ring-blue-500"
         />
         <CommitInput
           sizing="sm"
@@ -190,7 +186,7 @@ function weatherStatusLabel(weather: WeatherContextValue, missingTime: boolean):
       return {
         text: 'previsión',
         title: 'Previsión de Open-Meteo',
-        className: 'text-green-600 dark:text-green-400',
+        className: 'text-green-600',
       }
     }
     if (source === 'archive') {
@@ -203,7 +199,7 @@ function weatherStatusLabel(weather: WeatherContextValue, missingTime: boolean):
     return {
       text: `media ${Math.min(...years)}–${Math.max(...years)}`,
       title: 'Aún no hay previsión para esa fecha: estimación con la media del mismo día en años anteriores',
-      className: 'text-amber-600 dark:text-amber-400',
+      className: 'text-amber-600',
     }
   }
   if (missingTime) return { text: 'falta la hora', className: 'text-gray-400' }

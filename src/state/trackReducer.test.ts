@@ -53,9 +53,11 @@ describe('trackReducer', () => {
     s = trackReducer(s, { type: 'SET_RACE_DATE', raceDate: '2026-12-06' })
     expect(raceStartOf(s.settings)).toBeNull()
     s = trackReducer(s, { type: 'SET_RACE_TIME', raceTime: '08:30' })
+    s = trackReducer(s, { type: 'SET_TERRAIN_ADJUST', enabled: false })
     expect(s.settings).toEqual({
       mapStyle: 'trail',
       globalPaceSecPerKm: 330,
+      terrainAdjust: false,
       raceDate: '2026-12-06',
       raceTime: '08:30',
     })

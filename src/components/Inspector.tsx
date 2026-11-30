@@ -8,7 +8,8 @@ import {
   parseKm,
   parsePaceInput,
 } from '../lib/pace'
-import { elapsedSecondsAt, formatClock } from '../lib/plan'
+import { formatClock } from '../lib/plan'
+import { usePlan } from '../lib/usePlan'
 import { MIN_ZONE_LENGTH_METERS } from '../lib/zones'
 import { useTrackContext } from '../state/TrackContext'
 import type { FeedMarker, PaceZone } from '../types/track'
@@ -59,25 +60,21 @@ function Panel({
 }) {
   const { dispatch } = useTrackContext()
   return (
-    <aside className="absolute top-14 right-3 z-[1000] w-72 rounded-lg border border-gray-200 bg-white/95 shadow-lg backdrop-blur dark:border-gray-700 dark:bg-gray-900/95">
-      <div className="flex items-center justify-between border-b border-gray-100 px-3 py-2 dark:border-gray-800">
-        <h2 className="text-sm font-semibold text-gray-900 dark:text-white">{title}</h2>
+    <aside className="absolute top-14 right-3 z-[1000] w-72 rounded-lg border border-gray-200 bg-white/95 shadow-lg backdrop-blur">
+      <div className="flex items-center justify-between border-b border-gray-100 px-3 py-2">
+        <h2 className="text-sm font-semibold text-gray-900">{title}</h2>
         <button
           type="button"
           aria-label="Cerrar"
-          className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200"
+          className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
           onClick={() => dispatch({ type: 'SELECT', selection: null })}
         >
           ✕
         </button>
       </div>
       <div className="space-y-3 p-3">{children}</div>
-      <div className="flex justify-end border-t border-gray-100 px-3 py-2 dark:border-gray-800">
-        <button
-          type="button"
-          className="text-xs font-medium text-red-600 hover:underline dark:text-red-400"
-          onClick={onDelete}
-        >
+      <div className="flex justify-end border-t border-gray-100 px-3 py-2">
+        <button type="button" className="text-xs font-medium text-red-600 hover:underline" onClick={onDelete}>
           Eliminar
         </button>
       </div>
@@ -88,7 +85,7 @@ function Panel({
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[11px] text-gray-500 dark:text-gray-400">{label}</span>
+      <span className="mb-1 block text-[11px] text-gray-500">{label}</span>
       {children}
     </label>
   )
@@ -111,7 +108,9 @@ function ZoneInspector({
   const comparison = comparePace(zone.paceSecPerKm, state.settings.globalPaceSecPerKm)
   const color = PACE_COMPARISON_COLORS[comparison]
   const seconds = ((zone.endDistanceMeters - zone.startDistanceMeters) / 1000) * zone.paceSecPerKm
-  const arrival = elapsedSecondsAt(zone.startDistanceMeters, state.zones, state.settings.globalPaceSecPerKm)
+  const { etaAt } = usePlan()
+  const arrival = etaAt(zone.startDistanceMeters)
+  const exit = etaAt(zone.endDistanceMeters)
   const update = (patch: Partial<PaceZone>) => dispatch({ type: 'UPDATE_ZONE', id: zone.id, patch })
 
   return (
@@ -177,13 +176,13 @@ function ZoneInspector({
       </p>
       <dl className="grid grid-cols-2 gap-2 text-xs">
         <div>
-          <dt className="text-gray-500 dark:text-gray-400">Duración</dt>
-          <dd className="font-mono tabular-nums text-gray-900 dark:text-gray-100">{formatClock(seconds)}</dd>
+          <dt className="text-gray-500">Duración</dt>
+          <dd className="font-mono tabular-nums text-gray-900">{formatClock(seconds)}</dd>
         </div>
         <div>
-          <dt className="text-gray-500 dark:text-gray-400">Llegas a la zona</dt>
-          <dd className="font-mono tabular-nums text-gray-900 dark:text-gray-100">
-            {arrival !== null ? formatClock(arrival) : '—'}
+          <dt className="text-gray-500">Entras → sales</dt>
+          <dd className="font-mono tabular-nums text-gray-900">
+            {arrival !== null && exit !== null ? `${formatClock(arrival)} → ${formatClock(exit)}` : '—'}
           </dd>
         </div>
       </dl>
@@ -202,7 +201,8 @@ function ZoneInspector({
 function MarkerInspector({ marker }: { marker: FeedMarker }) {
   const { state, dispatch } = useTrackContext()
   const total = state.track?.totalDistanceMeters ?? 0
-  const eta = elapsedSecondsAt(marker.distanceMeters, state.zones, state.settings.globalPaceSecPerKm)
+  const { etaAt } = usePlan()
+  const eta = etaAt(marker.distanceMeters)
   const update = (patch: Partial<FeedMarker>) => dispatch({ type: 'UPDATE_MARKER', id: marker.id, patch })
   const style = FEED_MARKER_STYLE[marker.type]
 
@@ -231,8 +231,8 @@ function MarkerInspector({ marker }: { marker: FeedMarker }) {
           />
         </Field>
         <div>
-          <span className="mb-1 block text-[11px] text-gray-500 dark:text-gray-400">Paso estimado</span>
-          <p className="py-1 font-mono text-sm tabular-nums text-gray-900 dark:text-gray-100">
+          <span className="mb-1 block text-[11px] text-gray-500">Paso estimado</span>
+          <p className="py-1 font-mono text-sm tabular-nums text-gray-900">
             {eta !== null ? formatClock(eta) : '—'}
           </p>
         </div>
