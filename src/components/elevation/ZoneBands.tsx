@@ -53,6 +53,7 @@ function ZoneBand({
 
   function dragEdge(edge: 'start' | 'end', e: React.PointerEvent<SVGElement>) {
     dispatch({ type: 'SELECT', selection: { kind: 'zone', id: zone.id } })
+    dispatch({ type: 'CHECKPOINT' })
     startHorizontalDrag(e, (x) => {
       const distance = scales.x.invert(x)
       if (edge === 'start') {
@@ -60,13 +61,13 @@ function ZoneBand({
           Math.max(distance, lowerBound),
           zone.endDistanceMeters - MIN_ZONE_LENGTH_METERS,
         )
-        dispatch({ type: 'UPDATE_ZONE', id: zone.id, patch: { startDistanceMeters: start } })
+        dispatch({ type: 'UPDATE_ZONE', id: zone.id, patch: { startDistanceMeters: start }, gesture: true })
       } else {
         const end = Math.max(
           Math.min(distance, upperBound),
           zone.startDistanceMeters + MIN_ZONE_LENGTH_METERS,
         )
-        dispatch({ type: 'UPDATE_ZONE', id: zone.id, patch: { endDistanceMeters: end } })
+        dispatch({ type: 'UPDATE_ZONE', id: zone.id, patch: { endDistanceMeters: end }, gesture: true })
       }
     })
   }

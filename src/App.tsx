@@ -8,7 +8,8 @@ import { TrackProvider } from './state/TrackProvider'
 import { WeatherProvider } from './state/WeatherProvider'
 
 /** Esc closes the import panel, cancels the active tool or closes the inspector; Delete/Backspace removes the selected
- * zone or marker (ignored while typing in an input). */
+ * zone or marker; Cmd/Ctrl+Z undoes the last change to the route or plan (all ignored while typing in an input, which
+ * keeps its own text undo). */
 function useKeyboardShortcuts() {
   const { state, dispatch } = useTrackContext()
   const { selection, tool } = state.ui
@@ -19,7 +20,10 @@ function useKeyboardShortcuts() {
       const target = e.target as HTMLElement | null
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable))
         return
-      if (e.key === 'Escape') {
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+        e.preventDefault()
+        dispatch({ type: 'UNDO' })
+      } else if (e.key === 'Escape') {
         if (importPanelOpen) dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: false })
         else if (tool) dispatch({ type: 'SET_TOOL', tool: null })
         else if (selection) dispatch({ type: 'SELECT', selection: null })

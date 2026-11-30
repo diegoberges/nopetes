@@ -62,11 +62,26 @@ export type TimelineTool = 'zone' | FeedMarkerType
 /** The zone or feed marker currently open in the inspector. */
 export type Selection = { kind: 'zone'; id: string } | { kind: 'marker'; id: string }
 
+/** Short message after an action that can be undone ("Zona eliminada · Deshacer"). */
+export interface Notice {
+  /** Changes on every notice so the toast restarts its timer. */
+  id: number
+  text: string
+}
+
 export interface AppUiState {
   importPanelOpen: boolean
   /** Active timeline tool, or null for plain select/hover. */
   tool: TimelineTool | null
   selection: Selection | null
+  notice: Notice | null
+}
+
+/** What undo restores: the route and the plan drawn on it. */
+export interface PlanSnapshot {
+  track: Track | null
+  zones: PaceZone[]
+  markers: FeedMarker[]
 }
 
 export interface AppState {
@@ -78,6 +93,8 @@ export interface AppState {
    * Transient — never persisted to localStorage. */
   hoverDistanceMeters: number | null
   ui: AppUiState
+  /** Undo stack, most recent last. Transient — never persisted. */
+  history: PlanSnapshot[]
 }
 
 /** The subset of AppState that gets written to localStorage. */

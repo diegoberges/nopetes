@@ -280,6 +280,14 @@ The plan written out: one row per feed, zone boundary and split, plus start and 
 
 Printing replaces the app with a print-only document. The A4 sheet has the title, a facts line in mono, a small static profile with terrain, zones and feeds, and the full table. The pace band is a 58 mm strip with a 1px Ink border and only km, passage time (12pt semibold mono) and elapsed time, with feeds and zone starts noted in small sans.
 
+### Undo notice
+
+A small Sheet card with Map card shadow, centred near the bottom of the map above the attribution. It shows a short past-tense message ("Zona eliminada", "Ruta cambiada: se mantienen 2 zonas y 1 avituallamiento"), a "Deshacer" text button in Route Blue and a close icon. It dismisses itself after 6 s and is announced politely to screen readers. Every change to the route or plan can be undone (Cmd/Ctrl+Z as well), so destructive actions ("Eliminar", "Limpiar", Delete key) never ask for confirmation.
+
+### Field errors
+
+A value that can't be parsed stays in the field instead of being discarded. The field turns to the failure style, and a small white tag with a red-200 border and red-700 text under it says how to write the value ("Usa min:seg por km, como 5:30", "Usa HH:MM, como 08:30"). Escape restores the previous value.
+
 ### Point card (map hover)
 
 A plain white card with an 8px radius, 1px hairline border and Map card shadow. It shows km and altitude in the header, a two-column grid of passage time and pace in tabular mono, and a weather row with a wind arrow and a relative-wind label in its data colour.

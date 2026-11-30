@@ -76,6 +76,7 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault()
                           dispatch({ type: 'SELECT', selection: target })
+                          focusInspector()
                         }
                       }
                     : undefined
@@ -102,7 +103,7 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
                     <WeatherCell weather={row.weather} loading={weatherLoading} />
                   </Td>
                 )}
-                <Td className="pr-4 pl-6 font-sans">
+                <Td wrap className="min-w-48 pr-4 pl-6 font-sans">
                   <Milestones milestones={row.milestones} globalPace={globalPace} />
                 </Td>
               </tr>
@@ -134,8 +135,20 @@ function Th({
   )
 }
 
-function Td({ className = '', children }: { className?: string; children: React.ReactNode }) {
-  return <td className={`border-b border-gray-100 px-2 py-1.5 whitespace-nowrap ${className}`}>{children}</td>
+function Td({
+  className = '',
+  wrap = false,
+  children,
+}: {
+  className?: string
+  wrap?: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <td className={`border-b border-gray-100 px-2 py-1.5 ${wrap ? '' : 'whitespace-nowrap'} ${className}`}>
+      {children}
+    </td>
+  )
 }
 
 export function Climb({ gain, loss }: Readonly<{ gain: number; loss: number }>) {
@@ -230,6 +243,13 @@ function MilestoneLabel({ milestone: m }: Readonly<{ milestone: PlanMilestone }>
         </span>
       )
   }
+}
+
+/** After opening an item from the keyboard, move focus into its inspector panel. */
+function focusInspector() {
+  requestAnimationFrame(() => {
+    document.querySelector<HTMLElement>('[data-inspector] input, [data-inspector] button')?.focus()
+  })
 }
 
 function milestoneKey(m: PlanMilestone): string {

@@ -17,12 +17,6 @@ export function TopBar() {
   const averagePace =
     track && totalSeconds !== null ? totalSeconds / (track.totalDistanceMeters / 1000) : null
 
-  function handleClear() {
-    if (window.confirm('¿Seguro que quieres quitar la ruta actual y empezar de nuevo?')) {
-      dispatch({ type: 'CLEAR_TRACK' })
-    }
-  }
-
   return (
     <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-6 gap-y-2 border-b border-gray-200 bg-white px-4 py-2">
       <div className="min-w-0 flex-1 basis-40">
@@ -56,6 +50,7 @@ export function TopBar() {
                 value={globalPace}
                 format={(v) => (v === null ? '' : formatPace(v))}
                 parse={(text) => (text.trim() === '' ? null : parsePaceInput(text))}
+                invalidMessage="Usa min:seg por km, como 5:30"
                 onCommit={(sec) => dispatch({ type: 'SET_GLOBAL_PACE', paceSecPerKm: sec })}
               />
             </dd>
@@ -76,11 +71,24 @@ export function TopBar() {
       )}
 
       <div className="flex items-center gap-2">
-        {/* One route at a time: import while empty, "Limpiar" to start over with another. */}
+        {/* One route at a time. "Cambiar ruta" keeps the plan on the new route; "Limpiar" starts
+            over. Both can be undone, so neither asks for confirmation. */}
         {track ? (
-          <ToolButton onClick={handleClear} title="Quitar la ruta y empezar de nuevo">
-            Limpiar
-          </ToolButton>
+          <>
+            <ToolButton
+              aria-expanded={state.ui.importPanelOpen}
+              onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: !state.ui.importPanelOpen })}
+              title="Cargar otra ruta manteniendo tus zonas y avituallamientos"
+            >
+              Cambiar ruta
+            </ToolButton>
+            <ToolButton
+              onClick={() => dispatch({ type: 'CLEAR_TRACK' })}
+              title="Quitar la ruta y el plan (se puede deshacer)"
+            >
+              Limpiar
+            </ToolButton>
+          </>
         ) : (
           <ToolButton
             active
@@ -143,6 +151,16 @@ function RaceStartField() {
             · {status.text}
           </span>
         )}
+        {weather.status === 'error' && (
+          <button
+            type="button"
+            onClick={weather.retry}
+            title={weather.error ?? undefined}
+            className="font-medium text-gray-700 underline underline-offset-2 hover:text-gray-900"
+          >
+            reintentar
+          </button>
+        )}
       </dt>
       <dd className="flex gap-1.5">
         <input
@@ -162,6 +180,7 @@ function RaceStartField() {
           value={raceTime}
           format={(v) => v ?? ''}
           parse={(text) => (text.trim() === '' ? null : parseTimeOfDay(text))}
+          invalidMessage="Usa HH:MM, como 08:30"
           onCommit={(time) => dispatch({ type: 'SET_RACE_TIME', raceTime: time })}
         />
       </dd>
@@ -179,7 +198,7 @@ interface StatusLabel {
 function weatherStatusLabel(weather: WeatherContextValue, missingTime: boolean): StatusLabel | null {
   if (weather.status === 'loading') return { text: 'cargando tiempo…', className: 'text-gray-400' }
   if (weather.status === 'error') {
-    return { text: 'sin tiempo', title: weather.error ?? undefined, className: 'text-red-500' }
+    return { text: 'sin tiempo', title: weather.error ?? undefined, className: 'text-red-700' }
   }
   if (weather.status === 'ready' && weather.data) {
     const { source, years = [] } = weather.data

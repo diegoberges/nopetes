@@ -60,7 +60,11 @@ function Panel({
 }) {
   const { dispatch } = useTrackContext()
   return (
-    <aside className="absolute top-14 right-3 z-[1000] w-72 rounded-lg border border-gray-200 bg-white/95 shadow-lg backdrop-blur">
+    <aside
+      data-inspector
+      aria-label={typeof title === 'string' ? title : 'Editar'}
+      className="absolute top-14 right-3 z-[1000] w-72 rounded-lg border border-gray-200 bg-white/95 shadow-lg backdrop-blur"
+    >
       <div className="flex items-center justify-between border-b border-gray-100 px-3 py-2">
         <h2 className="text-sm font-semibold text-gray-900">{title}</h2>
         <button
@@ -131,6 +135,7 @@ function ZoneInspector({
             value={zone.startDistanceMeters / 1000}
             format={formatKm}
             parse={parseKm}
+            invalidMessage="Escribe los km, como 12,5"
             onCommit={(km) =>
               update({
                 startDistanceMeters: Math.min(
@@ -149,6 +154,7 @@ function ZoneInspector({
             value={zone.endDistanceMeters / 1000}
             format={formatKm}
             parse={parseKm}
+            invalidMessage="Escribe los km, como 12,5"
             onCommit={(km) =>
               update({
                 endDistanceMeters: Math.max(
@@ -168,6 +174,7 @@ function ZoneInspector({
           value={zone.paceSecPerKm}
           format={formatPace}
           parse={parsePaceInput}
+          invalidMessage="Usa min:seg por km, como 5:30"
           onCommit={(sec) => update({ paceSecPerKm: sec })}
         />
       </Field>
@@ -188,10 +195,12 @@ function ZoneInspector({
       </dl>
       <Field label="Nota">
         <TextInput
+          key={zone.label ?? ''}
           sizing="sm"
+          maxLength={80}
           defaultValue={zone.label ?? ''}
           placeholder="Subida, viento, aprieta…"
-          onBlur={(e) => update({ label: e.target.value })}
+          onBlur={(e) => update({ label: e.target.value.trim() || undefined })}
         />
       </Field>
     </Panel>
@@ -213,7 +222,7 @@ function MarkerInspector({ marker }: { marker: FeedMarker }) {
     >
       <div className="flex gap-2">
         {(['food', 'drink'] as const).map((type) => (
-          <ToolButton key={type} active={marker.type === type} onClick={() => update({ type })}>
+          <ToolButton key={type} toggle active={marker.type === type} onClick={() => update({ type })}>
             {FEED_MARKER_STYLE[type].glyph} {FEED_MARKER_STYLE[type].label}
           </ToolButton>
         ))}
@@ -227,6 +236,7 @@ function MarkerInspector({ marker }: { marker: FeedMarker }) {
             value={marker.distanceMeters / 1000}
             format={formatKm}
             parse={parseKm}
+            invalidMessage="Escribe los km, como 12,5"
             onCommit={(km) => update({ distanceMeters: Math.min(Math.max(km * 1000, 0), total) })}
           />
         </Field>
@@ -239,10 +249,12 @@ function MarkerInspector({ marker }: { marker: FeedMarker }) {
       </div>
       <Field label="Nota">
         <TextInput
+          key={marker.label ?? ''}
           sizing="sm"
+          maxLength={80}
           defaultValue={marker.label ?? ''}
           placeholder="Gel, isotónica…"
-          onBlur={(e) => update({ label: e.target.value })}
+          onBlur={(e) => update({ label: e.target.value.trim() || undefined })}
         />
       </Field>
     </Panel>

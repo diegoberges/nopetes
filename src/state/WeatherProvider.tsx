@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { fetchRouteWeather, type WeatherData } from '../lib/weather'
 import { useTrackContext } from './TrackContext'
 import { raceStartOf } from './trackReducer'
@@ -17,7 +17,10 @@ export function WeatherProvider({ children }: Readonly<{ children: ReactNode }>)
   const { state } = useTrackContext()
   const track = state.track
   const raceStart = raceStartOf(state.settings)
-  const requestKey = track && raceStart ? `${track.id}|${raceStart}` : null
+  // Bumped by retry() so the same route/start is fetched again.
+  const [attempt, setAttempt] = useState(0)
+  const requestKey = track && raceStart ? `${track.id}|${raceStart}|${attempt}` : null
+  const retry = useCallback(() => setAttempt((n) => n + 1), [])
 
   const [result, setResult] = useState<{
     key: string
@@ -47,12 +50,12 @@ export function WeatherProvider({ children }: Readonly<{ children: ReactNode }>)
   }, [track, raceStart, requestKey])
 
   const value = useMemo<WeatherContextValue>(() => {
-    if (!requestKey) return { status: 'idle', data: null, error: null }
-    if (result?.key !== requestKey) return { status: 'loading', data: null, error: null }
+    if (!requestKey) return { status: 'idle', data: null, error: null, retry }
+    if (result?.key !== requestKey) return { status: 'loading', data: null, error: null, retry }
     return result.error
-      ? { status: 'error', data: null, error: result.error }
-      : { status: 'ready', data: result.data, error: null }
-  }, [requestKey, result])
+      ? { status: 'error', data: null, error: result.error, retry }
+      : { status: 'ready', data: result.data, error: null, retry }
+  }, [requestKey, result, retry])
 
   return <WeatherContext.Provider value={value}>{children}</WeatherContext.Provider>
 }
