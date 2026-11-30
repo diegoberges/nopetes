@@ -20,6 +20,10 @@ import { WIND_LANE_HEIGHT, WindLane } from './elevation/WindLane'
 import { TimeTicks } from './elevation/TimeTicks'
 import { ZoneBands } from './elevation/ZoneBands'
 import { FEED_MARKER_STYLE } from './feedMarkers'
+import { SPLIT_OPTIONS, type SplitMeters } from '../lib/planSheet'
+import { useSplitInterval } from '../lib/useSplitInterval'
+import { PlanActions } from './PlanPrint'
+import { PlanSheetTable } from './PlanSheet'
 import { GRADE_BANDS, GRADE_COLOR_WINDOW_METERS } from './gradeColors'
 import { ToolButton } from './ui'
 import { WindArrow } from './WeatherBits'
@@ -46,6 +50,8 @@ export function Timeline() {
   const [containerRef, { width, height }] = useElementSize<HTMLDivElement>()
   const svgRef = useRef<SVGSVGElement>(null)
   const [draft, setDraft] = useState<{ anchor: number; current: number } | null>(null)
+  const [view, setView] = useState<BandView>(readBandView)
+  const [split, setSplit] = useSplitInterval(track)
 
   const wind = useWindAlongRoute()
   const plan = usePlan()
@@ -122,39 +128,77 @@ export function Timeline() {
     dispatch({ type: 'SET_TOOL', tool: tool === next ? null : next })
   }
 
+  function showView(next: BandView) {
+    if (next === 'plan' && tool) dispatch({ type: 'SET_TOOL', tool: null })
+    setView(next)
+    try {
+      localStorage.setItem(BAND_VIEW_KEY, next)
+    } catch {
+      // Private mode or blocked storage: the tab just won't be remembered.
+    }
+  }
+
   return (
     <section className={SECTION_CLASS}>
       <div className="flex min-h-11 flex-wrap items-center gap-2 px-3 py-1.5">
-        <ToolButton active={tool === 'zone'} onClick={() => toggleTool('zone')}>
-          <span className="inline-block h-2.5 w-2.5 rounded-sm border border-current opacity-60" /> Zona de
-          ritmo
-        </ToolButton>
-        {(['food', 'drink'] as const).map((type) => (
-          <ToolButton key={type} active={tool === type} onClick={() => toggleTool(type)}>
-            {FEED_MARKER_STYLE[type].glyph} {FEED_MARKER_STYLE[type].label}
-          </ToolButton>
-        ))}
-        <label
-          className="ml-1 flex cursor-pointer items-center gap-1.5 text-xs text-gray-600"
-          title="Reparte el tiempo de cada tramo según la pendiente: más lento subiendo, más rápido bajando. El tiempo total no cambia."
-        >
-          <input
-            type="checkbox"
-            className="h-3.5 w-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-            checked={state.settings.terrainAdjust}
-            onChange={(e) => dispatch({ type: 'SET_TERRAIN_ADJUST', enabled: e.target.checked })}
-          />
-          Ajustar por desnivel
-        </label>
-        {tool ? (
-          <p className="ml-1 hidden text-xs text-gray-500 sm:block">{`${TOOL_HINTS[tool]} · Esc para cancelar`}</p>
+        <BandTabs view={view} onChange={showView} />
+        {view === 'plan' ? (
+          <>
+            <SplitSelector value={split} onChange={setSplit} />
+            <PlanActions split={split} />
+          </>
         ) : (
-          <GradeLegend />
+          <>
+            <ToolButton active={tool === 'zone'} onClick={() => toggleTool('zone')}>
+              <span className="inline-block h-2.5 w-2.5 rounded-sm border border-current opacity-60" /> Zona
+              de ritmo
+            </ToolButton>
+            {(['food', 'drink'] as const).map((type) => (
+              <ToolButton key={type} active={tool === type} onClick={() => toggleTool(type)}>
+                {FEED_MARKER_STYLE[type].glyph} {FEED_MARKER_STYLE[type].label}
+              </ToolButton>
+            ))}
+            <label
+              className="ml-1 flex cursor-pointer items-center gap-1.5 text-xs text-gray-600"
+              title="Reparte el tiempo de cada tramo según la pendiente: más lento subiendo, más rápido bajando. El tiempo total no cambia."
+            >
+              <input
+                type="checkbox"
+                className="h-3.5 w-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                checked={state.settings.terrainAdjust}
+                onChange={(e) => dispatch({ type: 'SET_TERRAIN_ADJUST', enabled: e.target.checked })}
+              />
+              Ajustar por desnivel
+            </label>
+            {tool ? (
+              <p className="ml-1 hidden text-xs text-gray-500 sm:block">{`${TOOL_HINTS[tool]} · Esc para cancelar`}</p>
+            ) : (
+              <GradeLegend />
+            )}
+            <HoverReadout grades={grades} />
+          </>
         )}
-        <HoverReadout grades={grades} />
       </div>
 
-      <div ref={containerRef} className="relative min-h-0 flex-1">
+      {view === 'plan' && (
+        <div
+          id="band-panel-plan"
+          role="tabpanel"
+          aria-labelledby="band-tab-plan"
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          <PlanSheetTable split={split} />
+        </div>
+      )}
+      {/* The profile stays mounted (hidden) on the Plan tab so its size observer keeps working. */}
+      <div
+        ref={containerRef}
+        id="band-panel-profile"
+        role="tabpanel"
+        aria-labelledby="band-tab-profile"
+        hidden={view !== 'profile'}
+        className="relative min-h-0 flex-1"
+      >
         {scales && (
           <svg
             ref={svgRef}
@@ -247,6 +291,98 @@ function HoverReadout({ grades }: Readonly<{ grades: number[] }>) {
         </>
       )}
     </dl>
+  )
+}
+
+type BandView = 'profile' | 'plan'
+
+/** Last band tab the user opened, remembered per browser. */
+const BAND_VIEW_KEY = 'run-planification:band-view'
+
+function readBandView(): BandView {
+  try {
+    return localStorage.getItem(BAND_VIEW_KEY) === 'plan' ? 'plan' : 'profile'
+  } catch {
+    return 'profile'
+  }
+}
+
+const BAND_VIEWS: { id: BandView; label: string }[] = [
+  { id: 'profile', label: 'Perfil' },
+  { id: 'plan', label: 'Plan' },
+]
+
+/** Perfil | Plan: the same band shows the editable profile or the plan as a table. A view
+ * switch, so it uses the neutral segmented style (like Asfalto/Trail), not the action blue. */
+function BandTabs({ view, onChange }: Readonly<{ view: BandView; onChange: (v: BandView) => void }>) {
+  function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    e.preventDefault()
+    const next = view === 'profile' ? 'plan' : 'profile'
+    onChange(next)
+    document.getElementById(`band-tab-${next}`)?.focus()
+  }
+  return (
+    <div
+      role="tablist"
+      aria-label="Vista de la banda inferior"
+      onKeyDown={onKeyDown}
+      className="mr-2 flex rounded-md border border-gray-200 bg-white p-0.5"
+    >
+      {BAND_VIEWS.map((v) => {
+        const active = v.id === view
+        return (
+          <button
+            key={v.id}
+            id={`band-tab-${v.id}`}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            aria-controls={`band-panel-${v.id}`}
+            tabIndex={active ? 0 : -1}
+            onClick={() => onChange(v.id)}
+            className={`rounded px-3 py-1 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 ${
+              active ? 'bg-gray-900 text-white' : 'text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            {v.label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
+
+/** Split interval for the plan sheet: 1, 2 or 5 km (defaults by race distance). */
+function SplitSelector({
+  value,
+  onChange,
+}: Readonly<{ value: SplitMeters; onChange: (v: SplitMeters) => void }>) {
+  return (
+    <fieldset className="flex items-center gap-2 text-xs text-gray-600">
+      <legend className="sr-only">Intervalo de parciales</legend>
+      <span aria-hidden="true">Parciales cada</span>
+      <div className="flex rounded-md border border-gray-200 bg-white p-0.5">
+        {SPLIT_OPTIONS.map((m) => {
+          const active = m === value
+          return (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={active}
+              aria-label={`Parciales cada ${m / 1000} km`}
+              onClick={() => onChange(m)}
+              className={`rounded px-2 py-0.5 font-mono font-medium tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 ${
+                active ? 'bg-gray-900 text-white' : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              {m / 1000}
+            </button>
+          )
+        })}
+      </div>
+      <span aria-hidden="true">km</span>
+    </fieldset>
   )
 }
 

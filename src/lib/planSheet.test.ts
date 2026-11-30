@@ -1,0 +1,166 @@
+import { describe, expect, it } from 'vitest'
+import type { TrackPoint } from '../types/track'
+import {
+  buildPlanRows,
+  climbBetween,
+  defaultSplitMeters,
+  formatClimb,
+  milestoneText,
+  planToText,
+} from './planSheet'
+
+/** Flat-ish track, one point every 100 m, with a 100 m climb between km 2 and 3. */
+function track(totalMeters: number): TrackPoint[] {
+  const points: TrackPoint[] = []
+  for (let d = 0; d <= totalMeters; d += 100) {
+    const ele = d <= 2000 ? 100 : d <= 3000 ? 100 + (d - 2000) / 10 : 200 - Math.min(d - 3000, 500) / 10
+    points.push({ lat: 0, lon: 0, ele, distance: d })
+  }
+  return points
+}
+
+const PACE = 300 // 5:00/km, no zones → eta = distance/1000 * 300
+const etaAt = (d: number) => (d / 1000) * PACE
+
+describe('climbBetween', () => {
+  it('adds up climb and descent within the range', () => {
+    const points = track(5000)
+    expect(climbBetween(points, 0, 2000)).toEqual({ gain: 0, loss: 0 })
+    const c = climbBetween(points, 2000, 3500)
+    expect(c.gain).toBeCloseTo(100, 5)
+    expect(c.loss).toBeCloseTo(50, 5)
+  })
+})
+
+describe('buildPlanRows', () => {
+  it('has start, 5 km splits and finish', () => {
+    const rows = buildPlanRows({
+      points: track(12000),
+      total: 12000,
+      zones: [],
+      markers: [],
+      etaAt,
+      splitEveryMeters: 5000,
+    })
+    expect(rows.map((r) => r.distance)).toEqual([0, 5000, 10000, 12000])
+    expect(rows[0].milestones).toEqual([{ kind: 'start' }])
+    expect(rows.at(-1)?.milestones).toEqual([{ kind: 'finish' }])
+    expect(rows[1].legSeconds).toBe(1500)
+    expect(rows[1].legPace).toBe(300)
+    expect(rows[1].gain).toBeCloseTo(100, 5)
+  })
+
+  it('interleaves feeds and zone boundaries, and drops splits next to them', () => {
+    const rows = buildPlanRows({
+      points: track(12000),
+      total: 12000,
+      zones: [
+        { id: 'z', startDistanceMeters: 2000, endDistanceMeters: 4900, paceSecPerKm: 420, label: 'Subida' },
+      ],
+      markers: [{ id: 'm', type: 'drink', distanceMeters: 8000 }],
+      etaAt,
+      splitEveryMeters: 5000,
+    })
+    expect(rows.map((r) => r.distance)).toEqual([0, 2000, 4900, 8000, 10000, 12000])
+    expect(rows[1].milestones).toEqual([{ kind: 'zone-start', id: 'z', pace: 420, note: 'Subida' }])
+    expect(rows[2].milestones).toEqual([{ kind: 'zone-end', id: 'z' }])
+  })
+
+  it('groups milestones at the same spot, zone end before the next start', () => {
+    const rows = buildPlanRows({
+      points: track(6000),
+      total: 6000,
+      zones: [
+        { id: 'b', startDistanceMeters: 3000, endDistanceMeters: 4000, paceSecPerKm: 360 },
+        { id: 'a', startDistanceMeters: 1000, endDistanceMeters: 3000, paceSecPerKm: 330 },
+      ],
+      markers: [{ id: 'm', type: 'food', distanceMeters: 3000 }],
+      etaAt,
+    })
+    const at3k = rows.find((r) => r.distance === 3000)
+    expect(at3k?.milestones.map((m) => m.kind)).toEqual(['zone-end', 'feed', 'zone-start'])
+  })
+
+  it('leaves timing empty when the plan cannot be timed', () => {
+    const rows = buildPlanRows({
+      points: track(6000),
+      total: 6000,
+      zones: [],
+      markers: [],
+      etaAt: () => null,
+    })
+    expect(rows.every((r) => r.eta === null && r.legPace === null)).toBe(true)
+  })
+})
+
+describe('split interval', () => {
+  it('defaults to every km up to a half marathon, 5 km beyond', () => {
+    expect(defaultSplitMeters(10000)).toBe(1000)
+    expect(defaultSplitMeters(21097)).toBe(1000)
+    expect(defaultSplitMeters(30000)).toBe(5000)
+  })
+
+  it('splits a 10K every km, merging only splits within 100 m of a milestone', () => {
+    const rows = buildPlanRows({
+      points: track(10000),
+      total: 10000,
+      zones: [],
+      markers: [
+        { id: 'a', type: 'drink', distanceMeters: 3050 },
+        { id: 'b', type: 'food', distanceMeters: 5800 },
+      ],
+      etaAt,
+    })
+    expect(rows.map((r) => r.distance)).toEqual([
+      0, 1000, 2000, 3050, 4000, 5000, 5800, 6000, 7000, 8000, 9000, 10000,
+    ])
+  })
+})
+
+describe('labels', () => {
+  it('formats milestones and climb', () => {
+    expect(milestoneText({ kind: 'feed', id: 'x', feedType: 'drink', note: 'Bidón' })).toBe('Agua · Bidón')
+    expect(milestoneText({ kind: 'zone-start', id: 'x', pace: 420 })).toBe('Zona 7:00')
+    expect(formatClimb(140.4, 19.6)).toBe('+140 −20')
+    expect(formatClimb(0, 0)).toBe('')
+  })
+})
+
+describe('planToText', () => {
+  it('renders an aligned table with a summary line', () => {
+    const rows = buildPlanRows({
+      points: track(10000),
+      total: 10000,
+      zones: [],
+      markers: [{ id: 'm', type: 'drink', distanceMeters: 2500 }],
+      etaAt,
+    })
+    const text = planToText({
+      title: 'Test 10K',
+      raceStart: '2026-12-06T09:00',
+      rows,
+      totalDistance: 10000,
+      totalGain: 100,
+    })
+    const lines = text.split('\n')
+    expect(lines[0]).toBe('Test 10K · salida 2026-12-06 09:00')
+    expect(lines[2]).toMatch(/^km\s+hora\s+acum\s+ritmo\s+desn\.$/)
+    expect(text).toContain('09:13')
+    expect(text).toContain('Agua')
+    expect(lines.at(-1)).toBe('Total: 10.00 km · +100 m · 50:00 · 5:00/km')
+  })
+
+  it('adds a meteo column when weather text is given', () => {
+    const rows = buildPlanRows({ points: track(2000), total: 2000, zones: [], markers: [], etaAt })
+    const text = planToText({
+      title: 'T',
+      raceStart: null,
+      rows,
+      totalDistance: 2000,
+      totalGain: 0,
+      weatherText: () => '18° · 72 %',
+    })
+    expect(text.split('\n')[2]).toMatch(/meteo/)
+    expect(text).toContain('18° · 72 %')
+  })
+})

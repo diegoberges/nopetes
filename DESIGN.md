@@ -272,6 +272,18 @@ A `dt`/`dd` pair: an 11px Graphite label above a tabular figure. The emphasised 
 
 The plan's main editing surface. The elevation is a slate line (1.5px, `route-slate`) over an area filled with the terrain ramp by grade, with similar consecutive segments merged into calm blocks. Pace zones are full-height bands at about 14% fill, coloured by the Data Colour Rule, with their pace as a label in the zone's ink colour. The grade legend sits in the toolbar where tool hints appear, and the hover readout includes the grade (`pend`). Feed pins sit on top, and clock-time ticks run along the profile. The optional wind lane runs along the bottom. Hovering draws a Route Blue crosshair with a dot, mirrored on the map, and fills the readout row. Tools are armed from the toolbar and used directly on the profile: drag for a zone, click for a feed.
 
+### Band tabs (Perfil | Plan)
+
+The timeline band switches between the editable profile and the plan sheet. A neutral segmented control (like Asfalto/Trail) sits at the start of the toolbar: Ink fill for the active tab, arrow keys to switch. It is a view switch, so it never uses Route Blue. The last tab is remembered per browser.
+
+### Plan sheet (signature)
+
+The plan written out: one row per feed, zone boundary and split, plus start and finish. Splits default to every km up to a half marathon and every 5 km beyond, and a neutral "Parciales cada 1 · 2 · 5 km" segmented control overrides that, remembered per route. Meteo reads `18° · 72 % · 9 km/h de cara`. Columns are km, Hora (hero: Ink, semibold), Acumulado, Ritmo tramo, Desnivel tramo, Meteo and Hito. Climb is in earth ink (`#8a5a2f`) and descent in slate (`#64748b`), the text-safe versions of the terrain ramp. Hito marks reuse the data colours: feed dots, zone squares in their pace colour, a dashed square for the end of a zone. The header is sticky over a scrolling body, rows are separated by hairlines, and hovering a row moves the crosshair on the map. Rows with a zone or feed are focusable and open the inspector. Actions (Copiar texto, Imprimir hoja, Imprimir pace band) sit at the right of the toolbar.
+
+### Print documents
+
+Printing replaces the app with a print-only document. The A4 sheet has the title, a facts line in mono, a small static profile with terrain, zones and feeds, and the full table. The pace band is a 58 mm strip with a 1px Ink border and only km, passage time (12pt semibold mono) and elapsed time, with feeds and zone starts noted in small sans.
+
 ### Point card (map hover)
 
 A plain white card with an 8px radius, 1px hairline border and Map card shadow. It shows km and altitude in the header, a two-column grid of passage time and pace in tabular mono, and a weather row with a wind arrow and a relative-wind label in its data colour.

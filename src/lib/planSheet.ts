@@ -1,0 +1,253 @@
+import type { FeedMarker, FeedMarkerType, PaceZone, TrackPoint } from '../types/track'
+import { formatPace } from './pace'
+import { formatClock } from './plan'
+import { clockAt } from './timeFormat'
+
+/** Something worth a row of its own on the plan sheet. */
+export type PlanMilestone =
+  | { kind: 'start' }
+  | { kind: 'finish' }
+  | { kind: 'feed'; id: string; feedType: FeedMarkerType; note?: string }
+  | { kind: 'zone-start'; id: string; pace: number; note?: string }
+  | { kind: 'zone-end'; id: string }
+
+export interface PlanRow {
+  /** Distance from the start, meters. */
+  distance: number
+  /** Milestones at this distance; empty for a plain split. */
+  milestones: PlanMilestone[]
+  /** Elapsed seconds at this distance, null when the plan can't be timed. */
+  eta: number | null
+  /** Seconds since the previous row, null on the first row or without timing. */
+  legSeconds: number | null
+  /** Average pace (sec/km) since the previous row. */
+  legPace: number | null
+  /** Climb and descent since the previous row, meters. */
+  gain: number
+  loss: number
+}
+
+export interface PlanSheetInput {
+  points: TrackPoint[]
+  total: number
+  zones: PaceZone[]
+  markers: FeedMarker[]
+  etaAt: (distance: number) => number | null
+  /** Plain split interval (default: defaultSplitMeters(total)). */
+  splitEveryMeters?: number
+  /** A split this close to a milestone is dropped: the milestone row already marks the spot.
+   * Defaults to a share of the split interval (100–300 m). */
+  mergeWithinMeters?: number
+}
+
+/** Split intervals offered on the sheet, meters. */
+export const SPLIT_OPTIONS = [1000, 2000, 5000] as const
+export type SplitMeters = (typeof SPLIT_OPTIONS)[number]
+
+/** Up to a half marathon every km tells where the climbs and the wind are; longer races read
+ * better every 5 km. */
+export function defaultSplitMeters(totalMeters: number): SplitMeters {
+  return totalMeters <= 21_300 ? 1000 : 5000
+}
+
+function defaultMergeMeters(splitMeters: number): number {
+  return Math.min(300, Math.max(100, splitMeters * 0.06))
+}
+
+/** Climb and descent between two distances along the (smoothed) track. */
+export function climbBetween(points: TrackPoint[], from: number, to: number): { gain: number; loss: number } {
+  let gain = 0
+  let loss = 0
+  let prev: number | null = null
+  for (const p of points) {
+    if (p.distance < from) continue
+    if (p.distance > to) break
+    if (prev !== null) {
+      const delta = p.ele - prev
+      if (delta > 0) gain += delta
+      else loss -= delta
+    }
+    prev = p.ele
+  }
+  return { gain, loss }
+}
+
+/** Rows of the plan sheet: start, finish, every feed, every zone boundary and a split every
+ * `splitEveryMeters`, sorted by distance, with timing and climb for each leg. */
+export function buildPlanRows({
+  points,
+  total,
+  zones,
+  markers,
+  etaAt,
+  splitEveryMeters = defaultSplitMeters(total),
+  mergeWithinMeters = defaultMergeMeters(splitEveryMeters),
+}: PlanSheetInput): PlanRow[] {
+  const stops: { distance: number; milestone: PlanMilestone | null }[] = [
+    { distance: 0, milestone: { kind: 'start' } },
+    { distance: total, milestone: { kind: 'finish' } },
+  ]
+  for (const m of markers) {
+    stops.push({
+      distance: clamp(m.distanceMeters, 0, total),
+      milestone: { kind: 'feed', id: m.id, feedType: m.type, note: m.label || undefined },
+    })
+  }
+  for (const z of zones) {
+    stops.push({
+      distance: clamp(z.startDistanceMeters, 0, total),
+      milestone: { kind: 'zone-start', id: z.id, pace: z.paceSecPerKm, note: z.label || undefined },
+    })
+    stops.push({ distance: clamp(z.endDistanceMeters, 0, total), milestone: { kind: 'zone-end', id: z.id } })
+  }
+  const milestoneDistances = stops.map((s) => s.distance)
+  for (let d = splitEveryMeters; d < total; d += splitEveryMeters) {
+    if (milestoneDistances.some((m) => Math.abs(m - d) < mergeWithinMeters)) continue
+    stops.push({ distance: d, milestone: null })
+  }
+
+  // Group stops at the same spot (within a metre) into one row.
+  stops.sort((a, b) => a.distance - b.distance)
+  const grouped: { distance: number; milestones: PlanMilestone[] }[] = []
+  for (const s of stops) {
+    const last = grouped.at(-1)
+    if (last && Math.abs(last.distance - s.distance) < 1) {
+      if (s.milestone) last.milestones.push(s.milestone)
+    } else {
+      grouped.push({ distance: s.distance, milestones: s.milestone ? [s.milestone] : [] })
+    }
+  }
+  for (const g of grouped) g.milestones.sort((a, b) => MILESTONE_ORDER[a.kind] - MILESTONE_ORDER[b.kind])
+
+  const rows: PlanRow[] = []
+  for (const g of grouped) {
+    const prev = rows.at(-1)
+    const eta = etaAt(g.distance)
+    const legSeconds = prev && eta !== null && prev.eta !== null ? eta - prev.eta : null
+    const legMeters = prev ? g.distance - prev.distance : 0
+    const climb = prev ? climbBetween(points, prev.distance, g.distance) : { gain: 0, loss: 0 }
+    rows.push({
+      distance: g.distance,
+      milestones: g.milestones,
+      eta,
+      legSeconds,
+      legPace: legSeconds !== null && legMeters > 0 ? legSeconds / (legMeters / 1000) : null,
+      gain: climb.gain,
+      loss: climb.loss,
+    })
+  }
+  return rows
+}
+
+/** Within a row: the end of one zone reads before the start of the next, feeds in between. */
+const MILESTONE_ORDER: Record<PlanMilestone['kind'], number> = {
+  start: 0,
+  'zone-end': 1,
+  feed: 2,
+  'zone-start': 3,
+  finish: 4,
+}
+
+function clamp(v: number, lo: number, hi: number): number {
+  return Math.min(Math.max(v, lo), hi)
+}
+
+// ---------------------------------------------------------------------------------------
+// Labels shared by the screen table, the print views and the text export
+
+export const FEED_NAME: Record<FeedMarkerType, string> = { food: 'Comida', drink: 'Agua' }
+
+export function milestoneText(m: PlanMilestone): string {
+  switch (m.kind) {
+    case 'start':
+      return 'Salida'
+    case 'finish':
+      return 'Meta'
+    case 'feed':
+      return m.note ? `${FEED_NAME[m.feedType]} · ${m.note}` : FEED_NAME[m.feedType]
+    case 'zone-start':
+      return `Zona ${formatPace(m.pace)}${m.note ? ` · ${m.note}` : ''}`
+    case 'zone-end':
+      return 'Fin de zona'
+  }
+}
+
+/** "8.3" style km with one decimal, as on the profile axis. */
+export function formatRowKm(meters: number): string {
+  return (meters / 1000).toFixed(1)
+}
+
+export function formatClimb(gain: number, loss: number): string {
+  const g = Math.round(gain)
+  const l = Math.round(loss)
+  if (g === 0 && l === 0) return ''
+  return [g > 0 ? `+${g}` : '', l > 0 ? `−${l}` : ''].filter(Boolean).join(' ')
+}
+
+/** Passage time for a row: clock time with a race start, elapsed time otherwise. */
+export function passageText(eta: number | null, raceStart: string | null): string {
+  if (eta === null) return '—'
+  return raceStart ? clockAt(raceStart, eta) : formatClock(eta)
+}
+
+export interface PlanTextInput {
+  title: string
+  raceStart: string | null
+  rows: PlanRow[]
+  /** Weather text per row ("18° · 72 % · 9 km/h de cara"); adds a column when any is set. */
+  weatherText?: (row: PlanRow, index: number) => string
+  totalDistance: number
+  totalGain: number
+}
+
+/** The sheet as aligned plain text, for pasting into a chat or notes. */
+export function planToText({
+  title,
+  raceStart,
+  rows,
+  totalDistance,
+  totalGain,
+  weatherText,
+}: PlanTextInput): string {
+  const meteo = weatherText ? rows.map((r, i) => weatherText(r, i)) : []
+  const withMeteo = meteo.some(Boolean)
+  const header = [
+    'km',
+    ...(raceStart ? ['hora', 'acum'] : ['tiempo']),
+    'ritmo',
+    'desn.',
+    ...(withMeteo ? ['meteo'] : []),
+    '',
+  ]
+  const body = rows.map((r, i) => [
+    formatRowKm(r.distance),
+    passageText(r.eta, raceStart),
+    ...(raceStart ? [r.eta === null ? '—' : formatClock(r.eta)] : []),
+    r.legPace === null ? '' : formatPace(r.legPace),
+    formatClimb(r.gain, r.loss),
+    ...(withMeteo ? [meteo[i]] : []),
+    r.milestones.map(milestoneText).join(' / '),
+  ])
+  const table = [header, ...body]
+  const widths = header.map((_, c) => Math.max(...table.map((row) => row[c].length)))
+  const lines = table.map((row) =>
+    row
+      .map((cell, c) => (c === row.length - 1 ? cell : cell.padEnd(widths[c])))
+      .join('  ')
+      .trimEnd(),
+  )
+
+  const finish = rows.at(-1)
+  const totalTime = finish?.eta ?? null
+  const startLine = raceStart ? ` · salida ${raceStart.replace('T', ' ')}` : ''
+  const summary = [
+    `${(totalDistance / 1000).toFixed(2)} km`,
+    `+${Math.round(totalGain)} m`,
+    totalTime === null ? null : formatClock(totalTime),
+    totalTime === null || totalDistance <= 0 ? null : `${formatPace(totalTime / (totalDistance / 1000))}/km`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+  return [`${title}${startLine}`, '', ...lines, '', `Total: ${summary}`].join('\n')
+}
