@@ -208,11 +208,11 @@ A cool, near-colourless grey sheet with one ink blue for action, plus a small da
 
 A full-viewport, three-band column (`100dvh`, no page scroll):
 
-1. **Top bar** (min 56px, wraps): the route identity on the left, headline stats in a `dl` row in the middle (distance, ascent, target pace, start, estimated time, average pace), and actions plus the Strava account on the right, after a hairline divider. Secondary stats drop out at `md` and `lg`.
-2. **Map** (flexible): Leaflet, full-bleed. Overlays float in its corners (zoom top-left, the Asfalto/Trail switch top-right, the inspector top-right below the bar).
-3. **Timeline** (`clamp(220px, 34vh, 340px)`): a toolbar row (tools, terrain toggle, hint, live hover readout on the right), then the SVG elevation profile filling the rest, with a wind lane when weather is loaded.
+1. **Top bar** (min 56px): the route identity on the left, the plan figures in a `dl` (distance, ascent, target pace, start, total time, average pace), and actions plus the Strava account on the right, after a hairline divider. From 1400px it is one row. Below that, the title and actions share the first row and the figures take the second. Distance and ascent drop out below `md`, and average pace below `lg`. On a phone the total time comes first, and the Strava account hides once a route is loaded (it stays in the import panel).
+2. **Map** (flexible): Leaflet, full-bleed. Overlays float in its corners: zoom top-left, the Asfalto/Trail switch top-right, the inspector top-right below the bar, and the wind legend bottom-left above the credits (top-left beside the zoom on a phone). The point card sits above the hovered point and flips below or to the side near the edges.
+3. **Timeline** (`clamp(220px, 34vh, 340px)`; `clamp(260px, 46dvh, 420px)` on a phone, where the plan is what you check): a toolbar row (Perfil | Plan, tools, terrain toggle, legend, "?"), a fixed status line, then the SVG elevation profile filling the rest, with a wind lane when weather is loaded.
 
-Spacing follows Tailwind's 4px grid. Gaps of 4–8px sit inside controls, 12–16px between groups, and 24px between top-bar stats. The layout is desktop-first. Below `md` the bar wraps and hides secondary stats, but no separate mobile layout exists yet.
+Spacing follows Tailwind's 4px grid. Gaps of 4–8px sit inside controls, 12–16px between groups, and 24px between top-bar stats (12px on a phone). Desktop is the main use. On a phone the same three bands stay: the plan sheet drops Acumulado and Meteo, the status line keeps km, grade, passage and pace, the tile credits shrink to 9px without Leaflet's prefix, and buttons grow to a 36px touch height on coarse pointers.
 
 **The Course-First Rule.** The map and profile get all space not needed for a control. UI goes in bars and floating corners, never in sidebars that shrink the course.
 

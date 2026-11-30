@@ -111,15 +111,37 @@ function RoutePolyline() {
   )
 }
 
+type CardDirection = 'top' | 'bottom' | 'left' | 'right'
+/** Room the point card needs (px) before it flips to another side of the point. */
+const CARD_ROOM = { above: 170, side: 110 }
+const CARD_OFFSET: Record<CardDirection, [number, number]> = {
+  top: [0, -10],
+  bottom: [0, 10],
+  left: [-10, 0],
+  right: [10, 0],
+}
+
+/** The card goes above the point unless it would leave the map: then below, or to the side
+ * near the left and right edges. */
+function cardDirection(map: L.Map, position: { lat: number; lon: number }): CardDirection {
+  const p = map.latLngToContainerPoint([position.lat, position.lon])
+  const { x: width } = map.getSize()
+  if (p.x < CARD_ROOM.side) return 'right'
+  if (p.x > width - CARD_ROOM.side) return 'left'
+  return p.y < CARD_ROOM.above ? 'bottom' : 'top'
+}
+
 /** Highlights the point on the map matching the current hoverDistanceMeters, whichever side
  * (map or timeline) originated the hover, with a card showing timing and expected weather. */
 function HoverPositionMarker() {
   const { state } = useTrackContext()
+  const map = useMap()
   const info = usePointInfo(state.hoverDistanceMeters)
   if (!state.track || state.hoverDistanceMeters === null || !info) return null
 
   const position = interpolateAtDistance(state.track.points, state.hoverDistanceMeters)
   if (!position) return null
+  const direction = cardDirection(map, position)
 
   return (
     <CircleMarker
@@ -128,7 +150,13 @@ function HoverPositionMarker() {
       interactive={false}
       pathOptions={{ color: '#fff', fillColor: '#2563eb', fillOpacity: 1, weight: 3 }}
     >
-      <Tooltip permanent direction="top" offset={[0, -10]} className="point-card-tooltip">
+      <Tooltip
+        key={direction}
+        permanent
+        direction={direction}
+        offset={CARD_OFFSET[direction]}
+        className="point-card-tooltip"
+      >
         <PointCard info={info} />
       </Tooltip>
     </CircleMarker>
@@ -171,6 +199,16 @@ function DeselectOnMapClick() {
   return null
 }
 
+/** On a phone, drop Leaflet's own "Leaflet" prefix so the required tile credits fit in less
+ * room (the tile providers' credits always stay). */
+function CompactAttribution() {
+  const map = useMap()
+  useEffect(() => {
+    if (window.matchMedia('(max-width: 639px)').matches) map.attributionControl.setPrefix(false)
+  }, [map])
+  return null
+}
+
 export function MapView() {
   const { state } = useTrackContext()
   const style = MAP_STYLES[state.settings.mapStyle]
@@ -178,6 +216,7 @@ export function MapView() {
   return (
     <div className="relative isolate z-0 min-h-0 flex-1">
       <MapContainer center={[40.4168, -3.7038]} zoom={6} className="h-full w-full" scrollWheelZoom>
+        <CompactAttribution />
         <TileLayer
           key={state.settings.mapStyle}
           url={style.url}
