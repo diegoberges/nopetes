@@ -3,7 +3,9 @@ import { createPortal } from 'react-dom'
 import { formatElevation, formatPace, comparePace, PACE_COMPARISON_COLORS } from '../lib/pace'
 import { formatClock } from '../lib/plan'
 import { formatRowKm, milestoneText, passageText, planToText } from '../lib/planSheet'
+import { buildTcxCourse, courseFileName, courseStart } from '../lib/tcx'
 import { segmentGrades } from '../lib/terrain'
+import { usePlan } from '../lib/usePlan'
 import { usePlanSheet, type PlanSheet } from '../lib/usePlanSheet'
 import { useTrackContext } from '../state/TrackContext'
 import type { Track } from '../types/track'
@@ -23,6 +25,7 @@ export function PlanActions({ split }: Readonly<{ split: number }>) {
   const { state } = useTrackContext()
   const [printMode, setPrintMode] = useState<PrintMode | null>(null)
   const [copied, setCopied] = useState<'ok' | 'error' | null>(null)
+  const plan = usePlan()
 
   // Render the print document first, then open the dialog; drop it once printing is done.
   useEffect(() => {
@@ -66,6 +69,26 @@ export function PlanActions({ split }: Readonly<{ split: number }>) {
     }
   }
 
+  function exportGarmin() {
+    if (!sheet || !track) return
+    const tcx = buildTcxCourse({
+      name: track.name,
+      points: track.points,
+      zones: state.zones,
+      markers: state.markers,
+      etaAt: plan.etaAt,
+      start: courseStart(sheet.raceStart),
+    })
+    if (!tcx) return
+    const url = URL.createObjectURL(new Blob([tcx], { type: 'application/vnd.garmin.tcx+xml' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = courseFileName(track.name)
+    link.click()
+    // Revoke after the download has started (revoking at once can cancel it in some browsers).
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
   return (
     <div className="ml-auto flex items-center gap-2">
       <span role="status" className="text-xs text-gray-600">
@@ -83,6 +106,17 @@ export function PlanActions({ split }: Readonly<{ split: number }>) {
         title="Tira estrecha con km y hora de paso para recortar y llevar en la muñeca"
       >
         Imprimir pace band
+      </ToolButton>
+      <ToolButton
+        onClick={exportGarmin}
+        disabled={sheet.untimed}
+        title={
+          sheet.untimed
+            ? 'Pon un ritmo objetivo para exportar el recorrido con horas de paso'
+            : 'Descarga un recorrido .tcx con avituallamientos y zonas como puntos y tu ritmo previsto, para importarlo en Garmin Connect'
+        }
+      >
+        Exportar a Garmin
       </ToolButton>
       {printMode &&
         createPortal(
