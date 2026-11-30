@@ -19,3 +19,12 @@ body,
 .leaflet-container {
   font: inherit;
 }
+
+/* Hover card on the route: plain white card instead of Leaflet's default tooltip chrome. */
+.leaflet-tooltip.point-card-tooltip {
+  padding: 8px 10px;
+  border: 1px solid rgb(229 231 235);
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+  white-space: normal;
+}

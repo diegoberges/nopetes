@@ -16,6 +16,10 @@ implementado como funciones serverless de Vercel.
 - [Leaflet](https://leafletjs.com) / [react-leaflet](https://react-leaflet.js.org) con tiles
   gratuitos de OpenStreetMap (asfalto) y OpenTopoMap (trail) — sin API key
 - SVG propio + `d3-scale`/`d3-array` para el perfil de elevación y la edición de zonas/marcadores
+- [Open-Meteo](https://open-meteo.com) (sin API key) para la temperatura, humedad y viento
+  estimados por km: previsión si la carrera es en los próximos ~16 días y, si es más adelante,
+  la media del mismo día en los 3 años anteriores. Se consulta desde el navegador enviando un
+  punto por km del recorrido y la fecha de la carrera.
 - Funciones serverless en `/api` (Vercel) + `iron-session` para el flujo OAuth de Strava
 
 > Aviso: los tiles de OpenStreetMap/OpenTopoMap son servicios gratuitos pensados para uso

@@ -1,6 +1,15 @@
 import L from 'leaflet'
 import { useEffect, useMemo, useRef } from 'react'
-import { CircleMarker, MapContainer, Marker, Polyline, TileLayer, useMap, useMapEvents } from 'react-leaflet'
+import {
+  CircleMarker,
+  MapContainer,
+  Marker,
+  Polyline,
+  TileLayer,
+  Tooltip,
+  useMap,
+  useMapEvents,
+} from 'react-leaflet'
 import { findNearestIndexByLatLng, interpolateAtDistance } from '../lib/geo'
 import { MAP_STYLES } from '../lib/mapStyles'
 import { comparePace, PACE_COMPARISON_COLORS } from '../lib/pace'
@@ -8,6 +17,8 @@ import { useTrackContext } from '../state/TrackContext'
 import type { FeedMarker } from '../types/track'
 import { FEED_MARKER_STYLE } from './feedMarkers'
 import { ImportPanel } from './ImportPanel'
+import { PointCard } from './PointCard'
+import { usePointInfo } from '../lib/usePointInfo'
 import { Inspector } from './Inspector'
 import { MapStyleSwitch } from './MapStyleSwitch'
 
@@ -146,10 +157,11 @@ function ZoneSegments() {
 }
 
 /** Highlights the point on the map matching the current hoverDistanceMeters, whichever side
- * (map or profile) originated the hover. */
+ * (map or timeline) originated the hover, with a card showing timing and expected weather. */
 function HoverPositionMarker() {
   const { state } = useTrackContext()
-  if (!state.track || state.hoverDistanceMeters === null) return null
+  const info = usePointInfo(state.hoverDistanceMeters)
+  if (!state.track || state.hoverDistanceMeters === null || !info) return null
 
   const position = interpolateAtDistance(state.track.points, state.hoverDistanceMeters)
   if (!position) return null
@@ -158,8 +170,13 @@ function HoverPositionMarker() {
     <CircleMarker
       center={[position.lat, position.lon]}
       radius={7}
+      interactive={false}
       pathOptions={{ color: '#fff', fillColor: '#2563eb', fillOpacity: 1, weight: 3 }}
-    />
+    >
+      <Tooltip permanent direction="top" offset={[0, -10]} className="point-card-tooltip">
+        <PointCard info={info} />
+      </Tooltip>
+    </CircleMarker>
   )
 }
 

@@ -49,6 +49,8 @@ export type MapStyleId = 'road' | 'trail'
 
 export interface AppSettings {
   globalPaceSecPerKm: number | null
+  /** Race start as local wall time at the race, "YYYY-MM-DDTHH:MM". Drives the weather. */
+  raceStart: string | null
   mapStyle: MapStyleId
 }
 

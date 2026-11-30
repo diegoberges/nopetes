@@ -49,7 +49,8 @@ describe('trackReducer', () => {
   it('updates settings', () => {
     let s = trackReducer(withTrack, { type: 'SET_MAP_STYLE', mapStyleId: 'trail' })
     s = trackReducer(s, { type: 'SET_GLOBAL_PACE', paceSecPerKm: 330 })
-    expect(s.settings).toEqual({ mapStyle: 'trail', globalPaceSecPerKm: 330 })
+    s = trackReducer(s, { type: 'SET_RACE_START', raceStart: '2026-12-06T08:30' })
+    expect(s.settings).toEqual({ mapStyle: 'trail', globalPaceSecPerKm: 330, raceStart: '2026-12-06T08:30' })
   })
 
   it('ADD_ZONE keeps zones sorted by start', () => {

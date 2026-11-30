@@ -1,6 +1,7 @@
 import { formatDistance, formatElevation, formatPace, parsePaceInput } from '../lib/pace'
 import { elapsedSecondsAt, formatClock } from '../lib/plan'
 import { useTrackContext } from '../state/TrackContext'
+import { useWeather } from '../state/WeatherContext'
 import { CommitInput } from './CommitInput'
 import { StravaAccount } from './StravaAccount'
 import { ToolButton } from './ui'
@@ -60,6 +61,7 @@ export function TopBar() {
               />
             </dd>
           </div>
+          <RaceStartField />
           <Stat
             label="Tiempo estimado"
             value={totalSeconds !== null ? formatClock(totalSeconds) : '—'}
@@ -119,6 +121,62 @@ function Stat({
         }`}
       >
         {value}
+      </dd>
+    </div>
+  )
+}
+
+/** Race start (local date + time). Needed to know when you pass each km, and so to look up
+ * the expected weather along the route. */
+function RaceStartField() {
+  const { state, dispatch } = useTrackContext()
+  const weather = useWeather()
+  const raceStart = state.settings.raceStart
+
+  const status =
+    weather.status === 'loading'
+      ? { text: 'cargando tiempo…', title: undefined, className: 'text-gray-400' }
+      : weather.status === 'error'
+        ? { text: 'sin tiempo', title: weather.error ?? undefined, className: 'text-red-500' }
+        : weather.status === 'ready' && weather.data
+          ? weather.data.source === 'forecast'
+            ? {
+                text: 'previsión',
+                title: 'Previsión de Open-Meteo',
+                className: 'text-green-600 dark:text-green-400',
+              }
+            : weather.data.source === 'archive'
+              ? {
+                  text: 'tiempo real',
+                  title: 'Tiempo registrado ese día (Open-Meteo)',
+                  className: 'text-gray-500',
+                }
+              : {
+                  text: `media ${Math.min(...(weather.data.years ?? []))}–${Math.max(...(weather.data.years ?? []))}`,
+                  title:
+                    'Aún no hay previsión para esa fecha: estimación con la media del mismo día en años anteriores',
+                  className: 'text-amber-600 dark:text-amber-400',
+                }
+          : null
+
+  return (
+    <div>
+      <dt className="flex items-baseline gap-1.5 text-[11px] text-gray-500 dark:text-gray-400">
+        <label htmlFor="race-start">Salida</label>
+        {status && (
+          <span className={status.className} title={status.title}>
+            · {status.text}
+          </span>
+        )}
+      </dt>
+      <dd>
+        <input
+          id="race-start"
+          type="datetime-local"
+          value={raceStart ?? ''}
+          onChange={(e) => dispatch({ type: 'SET_RACE_START', raceStart: e.target.value || null })}
+          className="w-44 rounded-md border border-gray-300 bg-gray-50 px-2 py-1 font-mono text-xs text-gray-900 tabular-nums focus:border-blue-500 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+        />
       </dd>
     </div>
   )

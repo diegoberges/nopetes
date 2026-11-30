@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react'
-import { findNearestIndexByDistance } from '../lib/geo'
 import { formatElevation, formatPace } from '../lib/pace'
-import { elapsedSecondsAt, formatClock, paceAtDistance } from '../lib/plan'
+import { formatClock } from '../lib/plan'
+import { usePointInfo } from '../lib/usePointInfo'
 import { useElementSize } from '../lib/useElementSize'
 import { zoneRangeFromDrag } from '../lib/zones'
 import { useTrackContext } from '../state/TrackContext'
@@ -14,6 +14,8 @@ import { buildProfileScales, distanceAtClientX } from './elevation/scales'
 import { ZoneBands } from './elevation/ZoneBands'
 import { FEED_MARKER_STYLE } from './feedMarkers'
 import { ToolButton } from './ui'
+import { WindArrow } from './WeatherBits'
+import { RELATIVE_WIND_COLOR, RELATIVE_WIND_LABEL } from './weatherLabels'
 
 /** 6:00/km, used for new zones until the user sets a target pace. */
 const FALLBACK_ZONE_PACE_SEC_PER_KM = 360
@@ -165,30 +167,44 @@ export function Timeline() {
   )
 }
 
-/** Live readout for the hovered point: where you are, how high, when you'll get there and
- * at what pace — the core question while building a race strategy. */
+/** Live readout for the hovered point: where you are, how high, when you'll get there, at
+ * what pace and (with a race start) the expected weather. */
 function HoverReadout() {
   const { state } = useTrackContext()
-  const track = state.track
-  const d = state.hoverDistanceMeters
-  if (!track || d === null) {
+  const info = usePointInfo(state.hoverDistanceMeters)
+  if (!info) {
     return (
       <p className="ml-auto hidden text-xs text-gray-400 md:block dark:text-gray-500">
-        Pasa el ratón por el perfil o el mapa para ver km, altitud y tiempo de paso
+        Pasa el ratón por el perfil o el mapa para ver km, altitud, paso y tiempo
       </p>
     )
   }
 
-  const point = track.points[findNearestIndexByDistance(track.points, d)]
-  const eta = elapsedSecondsAt(d, state.zones, state.settings.globalPaceSecPerKm)
-  const pace = paceAtDistance(d, state.zones, state.settings.globalPaceSecPerKm)
-
+  const w = info.weather
   return (
-    <dl className="ml-auto flex gap-4 font-mono text-xs tabular-nums text-gray-600 dark:text-gray-300">
-      <Readout label="km" value={(d / 1000).toFixed(2)} />
-      <Readout label="alt" value={formatElevation(point.ele)} />
-      <Readout label="paso" value={eta !== null ? formatClock(eta) : '—'} />
-      <Readout label="ritmo" value={pace !== null ? `${formatPace(pace)}/km` : '—'} />
+    <dl className="ml-auto flex flex-wrap items-center gap-x-4 font-mono text-xs tabular-nums text-gray-600 dark:text-gray-300">
+      <Readout label="km" value={(info.distance / 1000).toFixed(2)} />
+      <Readout label="alt" value={formatElevation(info.elevation)} />
+      <Readout label="paso" value={info.eta !== null ? formatClock(info.eta) : '—'} />
+      <Readout label="ritmo" value={info.pace !== null ? `${formatPace(info.pace)}/km` : '—'} />
+      {w && (
+        <>
+          <Readout label="temp" value={`${Math.round(w.temperature)}°C`} />
+          <Readout label="hum" value={`${Math.round(w.humidity)}%`} />
+          <div className="flex items-center gap-1">
+            <dt className="sr-only">viento</dt>
+            <WindArrow from={w.windFrom} className="h-3 w-3" />
+            <dd>
+              {Math.round(w.windSpeed)} km/h
+              {w.relative && (
+                <span className={`ml-1 font-sans ${RELATIVE_WIND_COLOR[w.relative]}`}>
+                  {RELATIVE_WIND_LABEL[w.relative]}
+                </span>
+              )}
+            </dd>
+          </div>
+        </>
+      )}
     </dl>
   )
 }
