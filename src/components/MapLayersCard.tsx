@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { MAP_STYLES } from '../lib/mapStyles'
+import { usePois, type PoisStatus } from '../lib/usePois'
 import { useTrackContext } from '../state/TrackContext'
 import type { MapLayerId, MapStyleId } from '../types/track'
 import { segmentClass } from './fieldStyles'
@@ -23,6 +24,7 @@ const OPEN_KEY = 'run-planification:layers-open'
 export function MapLayersCard() {
   const { state, dispatch } = useTrackContext()
   const layers = state.settings.mapLayers
+  const pois = usePois()
   // Open by default on a desk screen, folded on a phone where the map is small.
   const [open, setOpen] = useState(() => {
     const phone = window.matchMedia?.('(max-width: 639px)').matches ?? false
@@ -91,7 +93,10 @@ export function MapLayersCard() {
         <div id="map-layers" className="min-h-0 space-y-3 overflow-y-auto px-3 py-3">
           {groups.map((group) => (
             <fieldset key={group}>
-              <legend className="label-caps mb-1 text-[11px] text-gray-600">{group}</legend>
+              <legend className="label-caps mb-1 flex w-full items-baseline justify-between gap-2 text-[11px] text-gray-600">
+                {group}
+                {group === 'Puntos' && <PoisStatusNote status={pois.status} onRetry={pois.retry} />}
+              </legend>
               {LAYERS.filter((l) => l.group === group).map((l) => (
                 <label
                   key={l.id}
@@ -114,4 +119,22 @@ export function MapLayersCard() {
       )}
     </section>
   )
+}
+
+/** Water, summits and shelters come from OpenStreetMap's public servers, which can take a
+ * while or be full: the card says so instead of leaving the map silently empty. */
+function PoisStatusNote({ status, onRetry }: Readonly<{ status: PoisStatus; onRetry: () => void }>) {
+  if (status === 'loading') return <span className="normal-case tracking-normal">buscando…</span>
+  if (status === 'error') {
+    return (
+      <button
+        type="button"
+        onClick={onRetry}
+        className="normal-case tracking-normal text-tape underline underline-offset-2"
+      >
+        sin conexión · reintentar
+      </button>
+    )
+  }
+  return null
 }

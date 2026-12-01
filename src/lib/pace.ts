@@ -36,8 +36,8 @@ export const PACE_COMPARISON_COLORS: Record<PaceComparison, { fill: string; bord
   {
     faster: { fill: 'rgba(34,197,94,0.14)', border: '#22c55e', text: '#15803d' },
     slower: { fill: 'rgba(249,115,22,0.14)', border: '#f97316', text: '#c2410c' },
-    even: { fill: 'rgba(148,163,184,0.16)', border: '#94a3b8', text: '#475569' },
-    unknown: { fill: 'rgba(148,163,184,0.12)', border: '#cbd5e1', text: '#64748b' },
+    even: { fill: 'rgba(111,110,104,0.14)', border: '#6f6e68', text: '#454541' },
+    unknown: { fill: 'rgba(163,162,154,0.12)', border: '#a3a29a', text: '#5a5a55' },
   }
 
 /** Formats meters as a human-friendly distance label (e.g. 1234 -> "1.23 km"). */
