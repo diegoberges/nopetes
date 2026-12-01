@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useMediaQuery } from '../lib/useMediaQuery'
 import { formatElevation, formatPace, comparePace, PACE_COMPARISON_COLORS } from '../lib/pace'
 import { formatClock } from '../lib/plan'
 import { formatRowKm, milestoneText, passageText, planToText } from '../lib/planSheet'
@@ -20,6 +21,8 @@ import { planWeatherText } from './weatherLabels'
 type PrintMode = 'sheet' | 'band'
 
 /** Actions of the "Plan" tab: copy as text, print the A4 sheet, print a pace band. */
+const MORE_MENU_ID = 'plan-more-menu'
+
 export function PlanActions({
   split,
   column = false,
@@ -34,6 +37,7 @@ export function PlanActions({
   const [printMode, setPrintMode] = useState<PrintMode | null>(null)
   const [copied, setCopied] = useState<'ok' | 'error' | null>(null)
   const plan = usePlan()
+  const phone = useMediaQuery('(max-width: 639px)')
 
   // Render the print document first, then open the dialog; drop it once printing is done.
   useEffect(() => {
@@ -134,8 +138,39 @@ export function PlanActions({
     >
       {column && <h2 className="label-caps mb-2 text-[11px] text-gray-600">El plan</h2>}
       {!column && status}
+      {/* On a phone the take-away actions fold into one "Más" menu, so the sheet starts right
+          under the toolbar; the export to the watch stays in view. */}
+      {phone && !column && (
+        <>
+          <ToolButton popoverTarget={MORE_MENU_ID} aria-haspopup="menu">
+            Más
+          </ToolButton>
+          <div
+            id={MORE_MENU_ID}
+            popover="auto"
+            role="menu"
+            className="fixed inset-x-0 top-auto bottom-0 m-0 w-full border-t border-ink bg-white px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]"
+          >
+            <p className="label-caps py-2 text-[11px] text-gray-600">El plan</p>
+            {secondary.map((a) => (
+              <button
+                key={a.label}
+                type="button"
+                role="menuitem"
+                popoverTarget={MORE_MENU_ID}
+                popoverTargetAction="hide"
+                onClick={a.onClick}
+                className="label-caps flex min-h-11 w-full items-center justify-between border-b border-gray-200 text-left text-xs text-ink"
+              >
+                {a.label}
+                <span className="text-[11px] text-gray-600">{a.hint}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
       {secondary.map((a) =>
-        column ? (
+        phone && !column ? null : column ? (
           <button
             key={a.label}
             type="button"

@@ -168,7 +168,21 @@ body,
   }
 }
 
-/* The tile credits stay, small, so the map keeps its height. */
+/* The tile credits stay, small, so the map keeps its height; on a phone one line, its start
+   ("© OpenStreetMap…") always visible. */
+@media (max-width: 639px) {
+  /* Phones pinch to zoom; the buttons would only eat the map. */
+  .leaflet-control-zoom {
+    display: none;
+  }
+  .leaflet-container .leaflet-control-attribution {
+    max-width: calc(100vw - 1rem);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
 .leaflet-container .leaflet-control-attribution {
   font-size: 11px;
   line-height: 1.3;

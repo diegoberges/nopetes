@@ -39,10 +39,11 @@ const FALLBACK_ZONE_PACE_SEC_PER_KM = 360
 
 const SECTION_CLASS = 'flex shrink-0 flex-col border-t border-ink bg-board'
 /** Band height. The profile shares the screen with the map; the plan is the product, so its
- * tab takes more of it (the map shrinks). On a phone both get more: it's what you check there. */
+ * tab takes more of it (the map shrinks). On a phone, where the plan is read rather than
+ * built, the Plan tab leaves the map a strip that follows the row you touch. */
 const BAND_HEIGHT = {
   profile: 'h-[clamp(260px,46dvh,420px)] sm:h-[clamp(220px,34vh,340px)]',
-  plan: 'h-[clamp(300px,58dvh,560px)] sm:h-[clamp(260px,40vh,440px)]',
+  plan: 'h-[clamp(300px,calc(100dvh-280px),760px)] sm:h-[clamp(260px,40vh,440px)]',
 }
 
 /** Grade colours at rest on the profile: soft enough that the pace zones lead. */
@@ -235,7 +236,7 @@ export function Timeline() {
               </ToolButton>
             ))}
             <label
-              className="label-caps ml-1 flex cursor-pointer items-center gap-1.5 text-[11px] text-ink"
+              className="label-caps ml-1 flex cursor-pointer items-center gap-1.5 text-[11px] text-ink pointer-coarse:min-h-9"
               title="Reparte el tiempo de cada tramo según la pendiente: más lento subiendo, más rápido bajando. El tiempo total no cambia."
             >
               <input
@@ -398,7 +399,7 @@ function statusMessage(state: AppState, zoneStarted: boolean, touch: boolean): R
     )
   }
   return touch
-    ? 'Toca o arrastra sobre el perfil para ver cada punto · una zona se abre tocando su tira de color'
+    ? 'Toca el perfil para leer cada punto · una zona: toca su tira'
     : 'Pasa el ratón por el perfil o el mapa para ver cada punto · ? muestra los atajos de teclado'
 }
 
