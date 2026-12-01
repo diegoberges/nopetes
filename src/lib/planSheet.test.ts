@@ -192,3 +192,16 @@ describe('water sources', () => {
     expect(waterSourceText({ offset: 8 })).toBe('Fuente')
   })
 })
+
+describe('legs ignore water rows', () => {
+  it('keeps the same leg pace and climb with or without fountains', () => {
+    const base = { points: track(12000), total: 12000, zones: [], markers: [], etaAt, splitEveryMeters: 5000 }
+    const without = buildPlanRows(base)
+    const withWater = buildPlanRows({ ...base, waterSources: [{ id: 'w', distance: 2500, offset: 40 }] })
+    const at5 = (rows: typeof without) => rows.find((r) => r.distance === 5000)!
+    expect(at5(withWater).legPace).toBeCloseTo(at5(without).legPace!, 6)
+    expect(at5(withWater).gain).toBeCloseTo(at5(without).gain, 6)
+    const water = withWater.find((r) => r.distance === 2500)!
+    expect([water.legPace, water.gain, water.loss]).toEqual([null, 0, 0])
+  })
+})

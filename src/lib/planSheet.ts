@@ -130,10 +130,26 @@ export function buildPlanRows({
   }
   for (const g of grouped) g.milestones.sort((a, b) => MILESTONE_ORDER[a.kind] - MILESTONE_ORDER[b.kind])
 
+  // Legs run between plan rows only: a row that just marks nearby water is not a stop of the
+  // plan, so it neither starts nor ends a leg (it shows no leg figures), and showing or hiding
+  // fountains never changes the paces you take to the race.
   const rows: PlanRow[] = []
+  let prev: PlanRow | undefined
   for (const g of grouped) {
-    const prev = rows.at(-1)
     const eta = etaAt(g.distance)
+    const waterOnly = g.milestones.length > 0 && g.milestones.every((m) => m.kind === 'water-source')
+    if (waterOnly) {
+      rows.push({
+        distance: g.distance,
+        milestones: g.milestones,
+        eta,
+        legSeconds: null,
+        legPace: null,
+        gain: 0,
+        loss: 0,
+      })
+      continue
+    }
     const legSeconds = prev && eta !== null && prev.eta !== null ? eta - prev.eta : null
     const legMeters = prev ? g.distance - prev.distance : 0
     const climb = prev ? climbBetween(points, prev.distance, g.distance) : { gain: 0, loss: 0 }
@@ -146,6 +162,7 @@ export function buildPlanRows({
       gain: climb.gain,
       loss: climb.loss,
     })
+    prev = rows.at(-1)
   }
   return rows
 }

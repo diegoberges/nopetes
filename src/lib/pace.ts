@@ -38,7 +38,7 @@ export function comparePace(
 export const PACE_COMPARISON_COLORS: Record<PaceComparison, { fill: string; border: string; text: string }> =
   {
     faster: { fill: 'rgba(34,197,94,0.14)', border: '#22c55e', text: '#15803d' },
-    slower: { fill: 'rgba(249,115,22,0.14)', border: '#f97316', text: '#c2410c' },
+    slower: { fill: 'rgba(249,115,22,0.14)', border: '#f97316', text: '#a85400' },
     even: { fill: 'rgba(111,110,104,0.14)', border: '#6f6e68', text: '#454541' },
     unknown: { fill: 'rgba(163,162,154,0.12)', border: '#a3a29a', text: '#5a5a55' },
   }

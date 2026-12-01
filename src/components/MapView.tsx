@@ -48,6 +48,12 @@ function FitBoundsOnLoad({ trackId }: { trackId: string | null }) {
 
   useEffect(() => {
     if (!state.track || state.track.points.length === 0) return
+    // A map strip (a phone's Plan tab) starts at the start, up close; a full map frames it all.
+    if (isStrip(map)) {
+      const start = state.track.points[0]
+      map.setView([start.lat, start.lon], STRIP_ZOOM, { animate: false })
+      return
+    }
     const bounds = L.latLngBounds(state.track.points.map((p) => [p.lat, p.lon] as [number, number]))
     map.fitBounds(bounds, { padding: [24, 24] })
     // Only re-fit when the track identity changes, not on every point/state update.
@@ -214,6 +220,7 @@ function FeedMarkerPins() {
             icon={feedIcon(marker.type, selected)}
             zIndexOffset={selected ? 1000 : 0}
             alt={marker.label || FEED_MARKER_STYLE[marker.type].label}
+            title={`${marker.label || FEED_MARKER_STYLE[marker.type].label}, km ${(marker.distanceMeters / 1000).toFixed(1)}`}
             eventHandlers={{
               click: () => dispatch({ type: 'SELECT', selection: { kind: 'marker', id: marker.id } }),
             }}
@@ -252,6 +259,24 @@ function FollowHoverPoint() {
   const { state } = useTrackContext()
   const track = state.track
   const distance = state.hoverDistanceMeters
+  // When the map becomes a strip with nothing being read, it shows the start up close rather
+  // than an unreadable thumbnail of the whole route.
+  useEffect(() => {
+    if (!track) return
+    const onResize = () => {
+      if (!isStrip(map) || state.hoverDistanceMeters !== null) return
+      const start = track.points[0]
+      map.setView([start.lat, start.lon], STRIP_ZOOM, { animate: false })
+    }
+    onResize()
+    map.on('resize', onResize)
+    return () => {
+      map.off('resize', onResize)
+    }
+    // Only on resize or a new route; following a read point is the effect below.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, track])
+
   useEffect(() => {
     if (!track || distance === null) return
     const at = interpolateAtDistance(track.points, distance)

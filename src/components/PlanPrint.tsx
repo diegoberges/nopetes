@@ -143,7 +143,7 @@ export function PlanActions({
       {phone && !column && (
         <>
           <ToolButton popoverTarget={MORE_MENU_ID} aria-haspopup="menu">
-            Más
+            Copiar / Imprimir
           </ToolButton>
           <div
             id={MORE_MENU_ID}

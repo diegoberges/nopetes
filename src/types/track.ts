@@ -76,7 +76,10 @@ export type MapLayerId = keyof MapLayers
 export type TimelineTool = 'zone' | FeedMarkerType
 
 /** The zone or feed marker currently open in the inspector. */
-export type Selection = { kind: 'zone'; id: string } | { kind: 'marker'; id: string }
+/** What the inspector shows: a zone or feed of the plan, or a water source from OpenStreetMap
+ * (not part of the plan until it is added as a drink). */
+export type Selection =
+  { kind: 'zone'; id: string } | { kind: 'marker'; id: string } | { kind: 'poi'; id: string }
 
 /** Short message after an action that can be undone ("~~Zona 7:00~~ eliminada · Deshacer"). */
 export interface Notice {

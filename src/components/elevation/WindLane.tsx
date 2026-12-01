@@ -45,7 +45,7 @@ export function WindLane({
         <tspan x={scales.left - 6} dy="-0.45em">
           viento
         </tspan>
-        <tspan x={scales.left - 6} dy="1.05em" className="text-[9px]">
+        <tspan x={scales.left - 6} dy="1.05em" className="text-[10px]">
           km/h
         </tspan>
       </text>
