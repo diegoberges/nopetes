@@ -120,6 +120,11 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
                   aria-current={selected ? 'true' : undefined}
                   onMouseEnter={() => dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: row.distance })}
                   onMouseLeave={() => dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: null })}
+                  // A finger has no hover: touching a row reads that point (and the map follows it).
+                  onPointerDown={(e) => {
+                    if (e.pointerType !== 'mouse')
+                      dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: row.distance })
+                  }}
                   onClick={target ? () => dispatch({ type: 'SELECT', selection: target }) : undefined}
                   onKeyDown={
                     target

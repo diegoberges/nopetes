@@ -9,7 +9,7 @@ const ITEMS = [
 ] as const
 
 /** A small copy of the map's wind disc: filled with the wind's colour, white arrow. */
-function WindSwatch({ kind }: Readonly<{ kind: 'head' | 'tail' | 'cross-left' }>) {
+export function WindSwatch({ kind }: Readonly<{ kind: 'head' | 'tail' | 'cross-left' }>) {
   const color = RELATIVE_WIND_HEX[kind]
   return (
     <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full" style={{ background: color }}>
@@ -22,7 +22,8 @@ function WindSwatch({ kind }: Readonly<{ kind: 'head' | 'tail' | 'cross-left' }>
 }
 
 /** Legend for the wind arrows, bottom-left of the map just above the tile credits. Only shown
- * when the arrows are. */
+ * when the arrows are; on a phone the map is too small for it, and the same key sits in the
+ * layers card next to "Viento". */
 export function WindLegend() {
   const points = useWindAlongRoute()
   const { state } = useTrackContext()
@@ -33,7 +34,7 @@ export function WindLegend() {
 
   return (
     <div
-      className={`absolute bottom-8 left-3 z-[1000] transition-opacity ${hidden ? 'pointer-events-none opacity-0' : ''} border border-ink bg-white px-2.5 py-1.5 text-[11px] text-gray-600`}
+      className={`absolute bottom-8 left-3 z-[1000] max-sm:hidden transition-opacity ${hidden ? 'pointer-events-none opacity-0' : ''} border border-ink bg-white px-2.5 py-1.5 text-[11px] text-gray-600`}
     >
       <p className="label-caps mb-0.5 text-[11px] text-ink">Viento a tu paso</p>
       <ul className="flex gap-3">

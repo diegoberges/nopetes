@@ -170,6 +170,7 @@ function HoverPositionMarker() {
   const position = interpolateAtDistance(state.track.points, state.hoverDistanceMeters)
   if (!position) return null
   const direction = cardDirection(map, position)
+  const strip = isStrip(map)
 
   return (
     <CircleMarker
@@ -178,15 +179,17 @@ function HoverPositionMarker() {
       interactive={false}
       pathOptions={{ color: '#fff', fillColor: '#141414', fillOpacity: 1, weight: 3 }}
     >
-      <Tooltip
-        key={direction}
-        permanent
-        direction={direction}
-        offset={CARD_OFFSET[direction]}
-        className="point-card-tooltip"
-      >
-        <PointCard info={info} />
-      </Tooltip>
+      {!strip && (
+        <Tooltip
+          key={direction}
+          permanent
+          direction={direction}
+          offset={CARD_OFFSET[direction]}
+          className="point-card-tooltip"
+        >
+          <PointCard info={info} />
+        </Tooltip>
+      )}
     </CircleMarker>
   )
 }
@@ -232,6 +235,35 @@ function InvalidateOnResize() {
   return null
 }
 
+/** Below this height the map is a strip (a phone's Plan tab): it follows the touched row up
+ * close and shows the point without its card, which the row already reads out. */
+const STRIP_HEIGHT_PX = 220
+const STRIP_ZOOM = 14
+
+function isStrip(map: L.Map): boolean {
+  return map.getSize().y < STRIP_HEIGHT_PX
+}
+
+/** Keeps the point being read in view: when the hovered or touched point leaves the visible
+ * map (a phone's Plan tab leaves the map a strip), the map pans to it. */
+function FollowHoverPoint() {
+  const map = useMap()
+  const { state } = useTrackContext()
+  const track = state.track
+  const distance = state.hoverDistanceMeters
+  useEffect(() => {
+    if (!track || distance === null) return
+    const at = interpolateAtDistance(track.points, distance)
+    if (!at) return
+    const latlng = L.latLng(at.lat, at.lon)
+    // A strip of map shows the touched point close up; a full map only pans when it leaves.
+    if (isStrip(map)) map.setView(latlng, Math.max(map.getZoom(), STRIP_ZOOM), { animate: true })
+    else if (!map.getBounds().pad(-0.12).contains(latlng))
+      map.panTo(latlng, { animate: true, duration: 0.25 })
+  }, [map, track, distance])
+  return null
+}
+
 /** Clicking empty map closes the inspector and, on touch, clears the tapped point (a finger
  * has no "mouse leave" to do it). */
 function DeselectOnMapClick() {
@@ -270,6 +302,7 @@ export function MapView() {
       <MapContainer bounds={EMPTY_MAP_BOUNDS} className="h-full w-full" scrollWheelZoom>
         <CompactAttribution />
         <InvalidateOnResize />
+        <FollowHoverPoint />
         <TileLayer
           key={state.settings.mapStyle}
           url={style.url}
