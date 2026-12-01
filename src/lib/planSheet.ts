@@ -10,6 +10,8 @@ export type PlanMilestone =
   | { kind: 'feed'; id: string; feedType: FeedMarkerType; note?: string }
   | { kind: 'zone-start'; id: string; pace: number; note?: string }
   | { kind: 'zone-end'; id: string }
+  /** A drinking-water source near the route (OpenStreetMap), not part of the plan itself. */
+  | { kind: 'water-source'; id: string; name?: string; offset: number }
 
 export interface PlanRow {
   /** Distance from the start, meters. */
@@ -33,6 +35,8 @@ export interface PlanSheetInput {
   zones: PaceZone[]
   markers: FeedMarker[]
   etaAt: (distance: number) => number | null
+  /** Water sources near the route, listed as their own rows. */
+  waterSources?: { id: string; distance: number; name?: string; offset: number }[]
   /** Plain split interval (default: defaultSplitMeters(total)). */
   splitEveryMeters?: number
   /** A split this close to a milestone is dropped: the milestone row already marks the spot.
@@ -80,6 +84,7 @@ export function buildPlanRows({
   zones,
   markers,
   etaAt,
+  waterSources = [],
   splitEveryMeters = defaultSplitMeters(total),
   mergeWithinMeters = defaultMergeMeters(splitEveryMeters),
 }: PlanSheetInput): PlanRow[] {
@@ -99,6 +104,12 @@ export function buildPlanRows({
       milestone: { kind: 'zone-start', id: z.id, pace: z.paceSecPerKm, note: z.label || undefined },
     })
     stops.push({ distance: clamp(z.endDistanceMeters, 0, total), milestone: { kind: 'zone-end', id: z.id } })
+  }
+  for (const w of waterSources) {
+    stops.push({
+      distance: clamp(w.distance, 0, total),
+      milestone: { kind: 'water-source', id: w.id, name: w.name, offset: w.offset },
+    })
   }
   const milestoneDistances = stops.map((s) => s.distance)
   for (let d = splitEveryMeters; d < total; d += splitEveryMeters) {
@@ -144,8 +155,9 @@ const MILESTONE_ORDER: Record<PlanMilestone['kind'], number> = {
   start: 0,
   'zone-end': 1,
   feed: 2,
-  'zone-start': 3,
-  finish: 4,
+  'water-source': 3,
+  'zone-start': 4,
+  finish: 5,
 }
 
 function clamp(v: number, lo: number, hi: number): number {
@@ -169,7 +181,15 @@ export function milestoneText(m: PlanMilestone): string {
       return `Zona ${formatPace(m.pace)}${m.note ? ` · ${m.note}` : ''}`
     case 'zone-end':
       return 'Fin de zona'
+    case 'water-source':
+      return waterSourceText(m)
   }
+}
+
+/** "Fuente del Pino (a 60 m)": where to drink, and how far off the route. */
+export function waterSourceText(m: { name?: string; offset: number }): string {
+  const where = m.offset >= 20 ? ` (a ${Math.round(m.offset / 10) * 10} m)` : ''
+  return `${m.name ?? 'Fuente'}${where}`
 }
 
 /** "8.3" style km with one decimal, as on the profile axis. */

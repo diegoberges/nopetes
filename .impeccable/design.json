@@ -132,38 +132,38 @@
       "grade-steep-descent": {
         "role": "secondary",
         "displayName": "Steep Descent Stone",
-        "canonical": "#93a9c2"
+        "canonical": "#4f86c6"
       },
       "grade-descent": {
         "role": "secondary",
         "displayName": "Descent Stone",
-        "canonical": "#c3d1e0"
+        "canonical": "#a8c8ea"
       },
       "grade-flat": {
         "role": "secondary",
         "displayName": "Flat Sand",
-        "canonical": "#efebe4"
+        "canonical": "#e6e4df"
       },
       "grade-gentle": {
         "role": "secondary",
         "displayName": "Gentle Climb Sand",
-        "canonical": "#e8d6b3"
+        "canonical": "#f4d03f"
       },
       "grade-moderate": {
         "role": "secondary",
         "displayName": "Moderate Climb Ochre",
-        "canonical": "#d6ac74"
+        "canonical": "#f39c34"
       },
       "grade-hard": {
         "role": "secondary",
         "displayName": "Hard Climb Clay",
-        "canonical": "#b27a4a"
+        "canonical": "#e0442c"
       },
       "grade-steep": {
         "role": "secondary",
         "displayName": "Steep Climb Umber",
-        "canonical": "#7d4a2a",
-        "tonalRamp": ["#7d4a2a", "#b27a4a", "#d6ac74", "#e8d6b3", "#efebe4", "#c3d1e0", "#93a9c2"]
+        "canonical": "#1c1917",
+        "tonalRamp": ["#1c1917", "#e0442c", "#f39c34", "#f4d03f", "#e6e4df", "#a8c8ea", "#4f86c6"]
       }
     },
     "typographyMeta": {
@@ -303,7 +303,7 @@
       "kind": "custom",
       "refersTo": "pace-zone",
       "description": "Signature: the elevation profile with grade-coloured terrain and a pace zone band.",
-      "html": "<svg class=\"ds-profile\" viewBox=\"0 0 320 100\" width=\"320\" height=\"100\"><rect x=\"80\" y=\"0\" width=\"90\" height=\"100\" fill=\"#f97316\" fill-opacity=\"0.05\" stroke=\"#f97316\" stroke-opacity=\"0.7\"/><rect x=\"80\" y=\"0\" width=\"90\" height=\"4\" fill=\"#f97316\"/><text x=\"125\" y=\"12\" text-anchor=\"middle\" fill=\"#c2410c\" font-size=\"10\" font-weight=\"600\" font-family=\"ui-monospace, monospace\">7:00</text><path d=\"M0,100 L0,80 L60,70 L60,100 Z\" fill=\"#e8d6b3\"/><path d=\"M60,100 L60,70 L120,30 L120,100 Z\" fill=\"#b27a4a\"/><path d=\"M120,100 L120,30 L180,45 L180,100 Z\" fill=\"#d8e0e8\"/><path d=\"M180,100 L180,45 L240,60 L240,100 Z\" fill=\"#d8e0e8\"/><path d=\"M240,100 L240,60 L320,75 L320,100 Z\" fill=\"#eeebe5\"/><path d=\"M0,80 L60,70 L120,30 L180,45 L240,60 L320,75\" fill=\"none\" stroke=\"#475569\" stroke-width=\"1.5\"/><line x1=\"220\" x2=\"220\" y1=\"0\" y2=\"100\" stroke=\"#2563eb\"/><circle cx=\"220\" cy=\"55\" r=\"4\" fill=\"#2563eb\" stroke=\"#fff\" stroke-width=\"1.5\"/></svg>",
+      "html": "<svg class=\"ds-profile\" viewBox=\"0 0 320 100\" width=\"320\" height=\"100\"><rect x=\"80\" y=\"0\" width=\"90\" height=\"100\" fill=\"#f97316\" fill-opacity=\"0.05\" stroke=\"#f97316\" stroke-opacity=\"0.7\"/><rect x=\"80\" y=\"0\" width=\"90\" height=\"4\" fill=\"#f97316\"/><text x=\"125\" y=\"12\" text-anchor=\"middle\" fill=\"#c2410c\" font-size=\"10\" font-weight=\"600\" font-family=\"ui-monospace, monospace\">7:00</text><path d=\"M0,100 L0,80 L60,70 L60,100 Z\" fill=\"#f4d03f\"/><path d=\"M60,100 L60,70 L120,30 L120,100 Z\" fill=\"#e0442c\"/><path d=\"M120,100 L120,30 L180,45 L180,100 Z\" fill=\"#d8e0e8\"/><path d=\"M180,100 L180,45 L240,60 L240,100 Z\" fill=\"#d8e0e8\"/><path d=\"M240,100 L240,60 L320,75 L320,100 Z\" fill=\"#eeebe5\"/><path d=\"M0,80 L60,70 L120,30 L180,45 L240,60 L320,75\" fill=\"none\" stroke=\"#475569\" stroke-width=\"1.5\"/><line x1=\"220\" x2=\"220\" y1=\"0\" y2=\"100\" stroke=\"#2563eb\"/><circle cx=\"220\" cy=\"55\" r=\"4\" fill=\"#2563eb\" stroke=\"#fff\" stroke-width=\"1.5\"/></svg>",
       "css": ".ds-profile { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; }"
     },
     {
@@ -317,11 +317,11 @@
   ],
   "narrative": {
     "northStar": "The Race Notebook",
-    "overview": "Run Planification is the notebook a runner fills in before a race: the course drawn full-size, the elevation profile underneath, and the plan (pace zones, feed stations, passage times, wind) written straight onto it in a small, careful hand. The terrain is the page; the interface is the margin. A full-bleed map takes the top of the screen, a fixed timeline band holds the profile at the bottom, and a thin top bar carries the race's headline numbers. Nothing sits between the runner and the course except what they wrote there.\n\nThe system is neutral grey with one ink colour, Route Blue, for the things the user is acting on: the selected tool, the hovered point, the estimated finish time. All other colour is semantic and reserved for plan data. Green and orange show faster or slower than target pace, and headwind or tailwind; amber and sky mark food and water. Figures are always set in tabular monospace so times and paces read like a split sheet. The app is light only: a calm white page where colour belongs to the data, with the terrain itself (grade) coloured in earth tones on the profile.\n\nThe user wants the controls to feel **friendly and clear**: approachable and easy to read, not a pro instrument panel. Today's controls are compact (12px text, tight padding). New or reworked controls should lean toward readable sizes, explicit labels and some breathing room, while still giving way to the map and profile. Confirmed rejections: no fitness-app marketing look, and no decoration.",
+    "overview": "Run Planification is the notebook a runner fills in before a race: the course drawn full-size, the elevation profile underneath, and the plan (pace zones, feed stations, passage times, wind) written straight onto it in a small, careful hand. The terrain is the page; the interface is the margin. A full-bleed map takes the top of the screen, a fixed timeline band holds the profile at the bottom, and a thin top bar carries the race's headline numbers. Nothing sits between the runner and the course except what they wrote there.\n\nThe system is neutral grey with one ink colour, Route Blue, for the things the user is acting on: the selected tool, the hovered point, the estimated finish time. All other colour is semantic and reserved for plan data. Green and orange show faster or slower than target pace, and headwind or tailwind; amber and sky mark food and water. Figures are always set in tabular monospace so times and paces read like a split sheet. The app is light only: a calm white page where colour belongs to the data, with the terrain itself (grade) coloured in the altimeter ramp on the profile.\n\nThe user wants the controls to feel **friendly and clear**: approachable and easy to read, not a pro instrument panel. Today's controls are compact (12px text, tight padding). New or reworked controls should lean toward readable sizes, explicit labels and some breathing room, while still giving way to the map and profile. Confirmed rejections: no fitness-app marketing look, and no decoration.",
     "keyCharacteristics": [
       "The course is the canvas: full-bleed map above, elevation timeline below, UI only in the margins.",
       "White, light-only page with quiet grey chrome and a single blue accent for interaction and focus.",
-      "Colour beyond blue is data: grade (earth ramp), pace comparison, wind, feed type.",
+      "Colour beyond blue is data: grade (altimeter ramp), pace comparison, wind, feed type.",
       "Numbers in tabular monospace; words in the system sans.",
       "Flat at rest; only floating panels over the map get a shadow.",
       "Spanish-language UI, short labels, help in `title` tooltips."
@@ -334,7 +334,7 @@
       },
       {
         "name": "The Data Colour Rule",
-        "body": "Green, orange, amber, sky and the earth ramp belong to plan data (pace, wind, feeds, grade) and keep the same meaning everywhere: map, profile, inspector and hover card. Faster or tailwind is always green, slower or headwind always orange, grade always earth.",
+        "body": "Green, orange, amber, sky and the altimeter ramp belong to plan data (pace, wind, feeds, grade) and keep the same meaning everywhere: map, profile, inspector and hover card. Faster or tailwind is always green, slower or headwind always orange. Grade is the altimeter ramp, read as bands on the profile and on the route, never as a single accent.",
         "section": "colors"
       },
       {
@@ -382,7 +382,7 @@
       "Don't decorate: no illustrations, heavy shadows or cards-for-everything.",
       "Don't use Strava Orange outside Strava-branded elements.",
       "Don't add shadows to bars or bands attached to the page. Only overlays on the map float.",
-      "Don't introduce a second accent colour or reuse a data colour for a different meaning. Earth tones are for grade only.",
+      "Don't introduce a second accent colour or reuse a data colour for a different meaning. The altimeter ramp is for grade only.",
       "Don't use saturated fills for big areas: zones are a strip and an outline, never a tint over the terrain, and the terrain ramp stays pale until the climb is steep."
     ]
   }

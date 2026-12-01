@@ -21,8 +21,6 @@ export function TopBar() {
 
   const { etaAt } = usePlan()
   const totalSeconds = track ? etaAt(track.totalDistanceMeters) : null
-  const averagePace =
-    track && totalSeconds !== null ? totalSeconds / (track.totalDistanceMeters / 1000) : null
 
   return (
     <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b sm:gap-x-6 border-gray-200 bg-white px-4 py-2">
@@ -66,33 +64,20 @@ export function TopBar() {
           </div>
           <RaceStartField />
           <TotalTimeField totalSeconds={totalSeconds} />
-          <Stat
-            label="Ritmo medio"
-            value={averagePace !== null ? `${formatPace(averagePace)}/km` : '—'}
-            className="hidden lg:block"
-          />
         </dl>
       )}
 
       <div className="order-2 flex items-center gap-2 min-[1400px]:order-3">
-        {/* One route at a time. "Cambiar ruta" keeps the plan on the new route; "Quitar ruta" starts
-            over. Both can be undone, so neither asks for confirmation. */}
+        {/* One route at a time, one button: "Cambiar ruta" opens the panel, which also holds
+            "Quitar ruta" for starting over. Both can be undone, so neither asks for confirmation. */}
         {track ? (
-          <>
-            <ToolButton
-              aria-expanded={state.ui.importPanelOpen}
-              onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: !state.ui.importPanelOpen })}
-              title="Cargar otra ruta manteniendo tus zonas y avituallamientos"
-            >
-              Cambiar ruta
-            </ToolButton>
-            <ToolButton
-              onClick={() => dispatch({ type: 'CLEAR_TRACK' })}
-              title="Quitar la ruta y el plan (se puede deshacer)"
-            >
-              Quitar ruta
-            </ToolButton>
-          </>
+          <ToolButton
+            aria-expanded={state.ui.importPanelOpen}
+            onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: !state.ui.importPanelOpen })}
+            title="Cargar otra ruta manteniendo tus zonas y avituallamientos, o quitarla"
+          >
+            Cambiar ruta
+          </ToolButton>
         ) : (
           <ToolButton
             active
@@ -218,7 +203,7 @@ function RaceStartField() {
           aria-label="Hora de salida (HH:MM)"
           inputMode="numeric"
           placeholder="08:30"
-          className="w-16 [&_input]:py-1 [&_input]:font-mono [&_input]:tabular-nums"
+          className="w-[4.75rem] sm:w-16 [&_input]:py-1 [&_input]:font-mono [&_input]:tabular-nums"
           value={raceTime}
           format={(v) => v ?? ''}
           parse={(text) => (text.trim() === '' ? null : parseTimeOfDay(text))}

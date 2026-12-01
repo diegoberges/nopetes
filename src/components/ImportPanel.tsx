@@ -50,6 +50,19 @@ export function ImportPanel() {
           </TabItem>
         </Tabs>
       </div>
+      {state.track && (
+        <div className="flex items-center justify-between gap-3 border-t border-gray-100 px-4 py-2.5">
+          <p className="text-xs text-gray-600">¿Empezar de cero? Quita la ruta y su plan.</p>
+          <button
+            type="button"
+            // The panel stays open to load the next route.
+            onClick={() => dispatch({ type: 'CLEAR_TRACK' })}
+            className="shrink-0 rounded-md px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-blue-600 pointer-coarse:px-3 pointer-coarse:py-2"
+          >
+            Quitar ruta
+          </button>
+        </div>
+      )}
     </section>
   )
 }

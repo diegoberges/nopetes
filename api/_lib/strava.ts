@@ -121,23 +121,35 @@ export interface StravaRouteSummary {
 
 const ROUTE_KIND: Record<number, StravaRouteSummary['kind']> = { 1: 'ride', 2: 'run' }
 
+/** Largest page Strava allows, and a cap (1,000 routes) so a runaway loop can't hammer the API. */
+const ROUTES_PER_PAGE = 200
+const ROUTES_MAX_PAGES = 5
+
 export async function fetchAthleteRoutes(
   accessToken: string,
   athleteId: number,
 ): Promise<StravaRouteSummary[]> {
-  const routes = await stravaGet<
-    {
-      id_str: string
-      name: string
-      type: number
-      distance: number
-      elevation_gain: number
-      estimated_moving_time?: number
-      updated_at?: string
-      created_at?: string
-      private: boolean
-    }[]
-  >(accessToken, `/athletes/${athleteId}/routes?per_page=50`)
+  type RouteRow = {
+    id_str: string
+    name: string
+    type: number
+    distance: number
+    elevation_gain: number
+    estimated_moving_time?: number
+    updated_at?: string
+    created_at?: string
+    private: boolean
+  }
+  // Strava pages the list (200 at most per page): keep asking until a page comes back short.
+  const routes: RouteRow[] = []
+  for (let page = 1; page <= ROUTES_MAX_PAGES; page++) {
+    const batch = await stravaGet<RouteRow[]>(
+      accessToken,
+      `/athletes/${athleteId}/routes?per_page=${ROUTES_PER_PAGE}&page=${page}`,
+    )
+    routes.push(...batch)
+    if (batch.length < ROUTES_PER_PAGE) break
+  }
 
   return routes.map((r) => ({
     id: r.id_str,

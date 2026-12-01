@@ -38,9 +38,15 @@ body,
   white-space: normal;
 }
 
-/* Mute the base map a little so the route, wind and feed colours on top carry the attention. */
-.leaflet-tile-pane {
+/* The road map is muted a little so the route, wind and feed colours on top carry the
+   attention. The topographic maps keep their colours: the relief is what you look at there. */
+.tiles-muted {
   filter: saturate(0.6) brightness(1.04);
+}
+
+/* Hillshade multiplies over the topo map, darkening shadowed slopes only. */
+.tiles-hillshade {
+  mix-blend-mode: multiply;
 }
 
 /* Printing: only the plan document (rendered into <body> by PlanActions) goes to paper. */

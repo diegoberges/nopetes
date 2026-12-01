@@ -4,6 +4,7 @@ import { useTrackContext } from '../state/TrackContext'
 import { useWeather } from '../state/WeatherContext'
 import { buildPlanRows, type PlanRow } from './planSheet'
 import { usePlan } from './usePlan'
+import { usePois } from './usePois'
 import { bearingAt, relativeWind, weatherAtDistance, type RelativeWind, type WeatherAt } from './weather'
 
 export type RowWeather = (WeatherAt & { relative: RelativeWind | null }) | null
@@ -30,6 +31,8 @@ export function usePlanSheet(splitEveryMeters: number): PlanSheet | null {
   const plan = usePlan()
   const { track, zones, markers, settings } = state
   const raceStart = raceStartOf(settings)
+  const { pois } = usePois()
+  const waterSources = useMemo(() => pois.filter((p) => p.kind === 'water'), [pois])
 
   return useMemo(() => {
     if (!track) return null
@@ -39,6 +42,7 @@ export function usePlanSheet(splitEveryMeters: number): PlanSheet | null {
       zones,
       markers,
       etaAt: plan.etaAt,
+      waterSources,
       splitEveryMeters,
     })
     const rows = base.map((row): PlanSheetRow => {
@@ -59,5 +63,15 @@ export function usePlanSheet(splitEveryMeters: number): PlanSheet | null {
       weatherLoading: weather.status === 'loading',
       untimed: rows.some((r) => r.eta === null),
     }
-  }, [track, zones, markers, plan.etaAt, splitEveryMeters, raceStart, weather.data, weather.status])
+  }, [
+    track,
+    zones,
+    markers,
+    waterSources,
+    plan.etaAt,
+    splitEveryMeters,
+    raceStart,
+    weather.data,
+    weather.status,
+  ])
 }

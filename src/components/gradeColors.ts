@@ -1,10 +1,12 @@
-/** Grade bands for colouring the elevation profile: earth tones that deepen with the climb,
- * cool stone greys for descents, so the terrain reads at a glance without competing with the
- * pace (green/orange) and interaction (blue) colours drawn on top. */
+/** Grade bands in the altimeter convention every race profile uses: climbs go yellow, orange,
+ * red, dark red and black as they steepen; descents are blues; the flat is a light grey. The
+ * same colours draw the route on the map, so each climb can be found on the course. */
 export interface GradeBand {
   /** Lower bound in percent (inclusive); the first band starts at -Infinity. */
   min: number
   color: string
+  /** Colour for the route on the map, where a pale band would vanish into the tiles. */
+  mapColor: string
   /** Short legend label. */
   label: string
 }
@@ -14,13 +16,14 @@ export interface GradeBand {
 export const GRADE_COLOR_WINDOW_METERS = 250
 
 export const GRADE_BANDS: readonly GradeBand[] = [
-  { min: -Infinity, color: '#93a9c2', label: '< −5 %' },
-  { min: -5, color: '#c3d1e0', label: '−5 a −2 %' },
-  { min: -2, color: '#efebe4', label: 'llano' },
-  { min: 3, color: '#e8d6b3', label: '3–6 %' },
-  { min: 6, color: '#d6ac74', label: '6–10 %' },
-  { min: 10, color: '#b27a4a', label: '10–15 %' },
-  { min: 15, color: '#7d4a2a', label: '> 15 %' },
+  { min: -Infinity, color: '#4f86c6', mapColor: '#2f6db3', label: '< −8 %' },
+  { min: -8, color: '#a8c8ea', mapColor: '#6fa3dc', label: '−8 a −3 %' },
+  { min: -3, color: '#e6e4df', mapColor: '#64748b', label: 'llano' },
+  { min: 3, color: '#f4d03f', mapColor: '#e9bd16', label: '3–6 %' },
+  { min: 6, color: '#f39c34', mapColor: '#ef8a17', label: '6–9 %' },
+  { min: 9, color: '#e0442c', mapColor: '#e0442c', label: '9–12 %' },
+  { min: 12, color: '#9e1c1c', mapColor: '#9e1c1c', label: '12–15 %' },
+  { min: 15, color: '#1c1917', mapColor: '#1c1917', label: '> 15 %' },
 ]
 
 /** Index into GRADE_BANDS for a grade in percent. */

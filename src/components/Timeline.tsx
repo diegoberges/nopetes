@@ -15,6 +15,7 @@ import { AxesGrid } from './elevation/AxesGrid'
 import { ElevationPath } from './elevation/ElevationPath'
 import { HoverCrosshair } from './elevation/HoverCrosshair'
 import { MarkerPins } from './elevation/MarkerPins'
+import { PoiMarks } from './elevation/PoiMarks'
 import { buildProfileScales, distanceAtClientX } from './elevation/scales'
 import { WIND_LANE_HEIGHT, WindLane } from './elevation/WindLane'
 import { TimeTicks } from './elevation/TimeTicks'
@@ -304,6 +305,10 @@ export function Timeline() {
                 />
               )}
               <WindLane points={wind} scales={scales} total={total} />
+              <PoiMarks
+                scales={scales}
+                eleAt={(d) => track.points[findNearestIndexByDistance(track.points, d)].ele}
+              />
               <MarkerPins scales={scales} />
               <HoverCrosshair
                 points={track.points}

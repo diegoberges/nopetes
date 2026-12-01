@@ -1,17 +1,17 @@
 import { formatClock } from '../lib/plan'
-import { formatClimb, formatRowKm, passageText, type PlanMilestone } from '../lib/planSheet'
+import { formatClimb, formatRowKm, passageText, waterSourceText, type PlanMilestone } from '../lib/planSheet'
 import { usePlanSheet, type RowWeather } from '../lib/usePlanSheet'
 import { comparePace, formatPace, PACE_COMPARISON_COLORS } from '../lib/pace'
 import { useTrackContext } from '../state/TrackContext'
 import type { Selection } from '../types/track'
 import { FEED_MARKER_STYLE } from './feedMarkers'
-import { FeedIcon } from './icons'
+import { FeedIcon, WaterSourceIcon } from './icons'
 import { WindArrow } from './WeatherBits'
 import { RELATIVE_WIND_COLOR, RELATIVE_WIND_LABEL } from './weatherLabels'
 
 /** Earth ink for climb and slate for descent: the grade colours, dark enough for text. */
-export const CLIMB_INK = '#8a5a2f'
-export const DESCENT_INK = '#566579'
+export const CLIMB_INK = '#b42318'
+export const DESCENT_INK = '#2f6db3'
 
 /** The plan as a table, in the timeline band's "Plan" tab: one row per feed, zone boundary and
  * 5 km split. Hovering a row moves the crosshair on the map; clicking a zone or feed row
@@ -227,6 +227,9 @@ function MilestoneMark({
   if (m.kind === 'zone-end') {
     return <span className="h-2.5 w-2.5 rounded-sm border border-dashed border-gray-400" />
   }
+  if (m.kind === 'water-source') {
+    return <WaterSourceIcon className="h-3 w-3 text-sky-700" />
+  }
   return <span className="h-2 w-2 rounded-full bg-gray-900" />
 }
 
@@ -252,6 +255,8 @@ function MilestoneLabel({ milestone: m }: Readonly<{ milestone: PlanMilestone }>
           {m.note && <span className="text-gray-500"> · {m.note}</span>}
         </span>
       )
+    case 'water-source':
+      return <span className="text-gray-600">{waterSourceText(m)}</span>
   }
 }
 

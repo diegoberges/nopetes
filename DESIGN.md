@@ -28,13 +28,14 @@ colors:
   pencil: '#9ca3af'
   graphite: '#6b7280'
   ink: '#111827'
-  grade-steep-descent: '#93a9c2'
-  grade-descent: '#c3d1e0'
-  grade-flat: '#efebe4'
-  grade-gentle: '#e8d6b3'
-  grade-moderate: '#d6ac74'
-  grade-hard: '#b27a4a'
-  grade-steep: '#7d4a2a'
+  grade-steep-descent: '#4f86c6'
+  grade-descent: '#a8c8ea'
+  grade-flat: '#e6e4df'
+  grade-gentle: '#f4d03f'
+  grade-moderate: '#f39c34'
+  grade-hard: '#e0442c'
+  grade-very-hard: '#9e1c1c'
+  grade-steep: '#1c1917'
 typography:
   title:
     fontFamily: 'ui-sans-serif, system-ui, sans-serif'
@@ -128,7 +129,7 @@ components:
 
 Run Planification is the notebook a runner fills in before a race: the course drawn full-size, the elevation profile underneath, and the plan (pace zones, feed stations, passage times, wind) written straight onto it in a small, careful hand. The terrain is the page; the interface is the margin. A full-bleed map takes the top of the screen, a fixed timeline band holds the profile at the bottom, and a thin top bar carries the race's headline numbers. Nothing sits between the runner and the course except what they wrote there.
 
-The system is neutral grey with one ink colour, Route Blue, for the things the user is acting on: the selected tool, the hovered point, the estimated finish time. All other colour is semantic and reserved for plan data. Green and orange show faster or slower than target pace, and headwind or tailwind; amber and sky mark food and water. Figures are always set in tabular monospace so times and paces read like a split sheet. The app is light only: a calm white page where colour belongs to the data, with the terrain itself (grade) coloured in earth tones on the profile.
+The system is neutral grey with one ink colour, Route Blue, for the things the user is acting on: the selected tool, the hovered point, the estimated finish time. All other colour is semantic and reserved for plan data. Green and orange show faster or slower than target pace, and headwind or tailwind; amber and sky mark food and water. Figures are always set in tabular monospace so times and paces read like a split sheet. The app is light only: a calm white page where colour belongs to the data, with the terrain itself (grade) coloured in the altimeter ramp on the profile.
 
 The user wants the controls to feel **friendly and clear**: approachable and easy to read, not a pro instrument panel. Today's controls are compact (12px text, tight padding). New or reworked controls should lean toward readable sizes, explicit labels and some breathing room, while still giving way to the map and profile. Confirmed rejections: no fitness-app marketing look, and no decoration.
 
@@ -136,7 +137,7 @@ The user wants the controls to feel **friendly and clear**: approachable and eas
 
 - The course is the canvas: full-bleed map above, elevation timeline below, UI only in the margins.
 - White, light-only page with quiet grey chrome and a single blue accent for interaction and focus.
-- Colour beyond blue is data: grade (earth ramp), pace comparison, wind, feed type.
+- Colour beyond blue is data: grade (altimeter ramp), pace comparison, wind, feed type.
 - Numbers in tabular monospace; words in the system sans.
 - Flat at rest; only floating panels over the map get a shadow.
 - Spanish-language UI, short labels, help in `title` tooltips.
@@ -155,7 +156,7 @@ A cool, near-colourless grey sheet with one ink blue for action, plus a small da
 - **Slower Orange** (`pace-slower`, ink `pace-slower-ink`): a pace zone slower than target.
 - **Even Slate** (`pace-even`, ink `pace-even-ink`): a zone at target pace, or with no target set.
 - **Headwind Orange** (`wind-head`) / **Tailwind Green** (`wind-tail`) / **Crosswind Slate** (`wind-cross`): wind arrows on the map and the profile's wind lane, plus the "de cara / a favor / lateral" labels.
-- **Terrain ramp** (`grade-steep-descent` → `grade-steep`): fills the area under the elevation profile by grade, measured over a 250 m window. Cool stone blues for descents (below −5 % and −5 to −2 %), a near-white neutral for flat, then earth tones that deepen through 3–6 %, 6–10 %, 10–15 % and above 15 %. The legend labels every band with its grade range. It is the profile's dominant colour and the legend sits in the timeline toolbar.
+- **Altimeter ramp** (`grade-steep-descent` → `grade-steep`): the grade colours every race profile uses, measured over a 250 m window. Descents are blue (below −8 % and −8 to −3 %), the flat is light grey, and climbs go yellow (3–6 %), orange (6–9 %), red (9–12 %), dark red (12–15 %) and black (above 15 %). It fills the area under the elevation profile and draws the route on the map in the same colours (with a darker variant per band for the line, and slate for the flat), so each climb can be found on the course. The legend labels every band and sits in the timeline toolbar.
 - **Banana Amber** (`feed-food`) and **Water Sky** (`feed-drink`): food and drink feed markers. Pins are filled with the colour and carry a white icon (a banana, a drop) drawn on the app's 16px icon grid. On white, the icon uses the darker ink (`feed-food-ink`, `feed-drink-ink`). No emoji: icons are authored SVG (`icons.tsx`), filled for feeds and with a 1.75px round stroke for actions such as close.
 
 ### Tertiary
@@ -178,9 +179,9 @@ A cool, near-colourless grey sheet with one ink blue for action, plus a small da
 
 **The One Ink Rule.** Route Blue means "this is what you're acting on". It never decorates, and no second accent may compete with it.
 
-**The Data Colour Rule.** Green, orange, amber, sky and the earth ramp belong to plan data (pace, wind, feeds, grade) and keep the same meaning everywhere: map, profile, inspector and hover card. Faster or tailwind is always green, slower or headwind always orange, grade always earth.
+**The Data Colour Rule.** Green, orange, amber, sky and the altimeter ramp belong to plan data (pace, wind, feeds, grade) and keep the same meaning everywhere: map, profile, inspector and hover card. Faster or tailwind is always green, slower or headwind always orange. Grade is the altimeter ramp, read as bands on the profile and on the route, never as a single accent.
 
-**The Calm Page Rule.** The app is light only, on a white page: no dark theme. Chrome stays grey and quiet, the base map is desaturated (`saturate(0.6)`), and colour appears where there is data the runner is working on.
+**The Calm Page Rule.** The app is light only, on a white page: no dark theme. Chrome stays grey and quiet, the road map is desaturated (`saturate(0.6)`), the topographic maps keep their colours because the relief is the point, and colour appears where there is data the runner is working on.
 
 **The Profile Owns Pace Rule.** Pace zones are drawn only on the elevation profile and the plan sheet, never on the map. The map shows course, feeds and wind (arrows), so green and orange there always mean wind.
 
@@ -211,7 +212,7 @@ A cool, near-colourless grey sheet with one ink blue for action, plus a small da
 A full-viewport, three-band column (`100dvh`, no page scroll):
 
 1. **Top bar** (min 56px): the route identity on the left, the plan figures in a `dl` (distance, ascent, target pace, start, total time, average pace), and actions plus the Strava account on the right, after a hairline divider. From 1400px it is one row. Below that, the title and actions share the first row and the figures take the second. Distance and ascent drop out below `md`, and average pace below `lg`. On a phone the total time comes first, and the Strava account hides once a route is loaded (it stays in the import panel).
-2. **Map** (flexible): Leaflet, full-bleed. Overlays float in its corners: zoom top-left, the Asfalto/Trail switch top-right, the inspector top-right below the bar, and the wind legend bottom-left above the credits (top-left beside the zoom on a phone). The point card sits above the hovered point and flips below or to the side near the edges.
+2. **Map** (flexible): Leaflet, full-bleed. Overlays float in its corners: zoom top-left, the Asfalto/Trail/IGN switch top-right, the inspector top-right below the bar, and the wind legend bottom-left above the credits. The point card sits above the hovered point and flips below or to the side near the edges.
 3. **Timeline** (`clamp(220px, 34vh, 340px)`; `clamp(260px, 46dvh, 420px)` on a phone, where the plan is what you check): a toolbar row (Perfil | Plan, tools, terrain toggle, legend, "?"), a fixed status line, then the SVG elevation profile filling the rest, with a wind lane when weather is loaded.
 
 Spacing follows Tailwind's 4px grid. Gaps of 4–8px sit inside controls, 12–16px between groups, and 24px between top-bar stats (12px on a phone). Desktop is the main use. On a phone the same three bands stay: the plan sheet drops Acumulado and Meteo, the status line keeps km, grade, passage and pace, the tile credits shrink to 11px without Leaflet's prefix, and buttons grow to a 36px touch height on coarse pointers.
@@ -256,15 +257,15 @@ Discreet but clear. Compact today; new buttons should favour legibility.
 
 ### Inspector panel
 
-A floating card that appears when a zone or marker is selected: 288px wide, 95% Sheet with blur, Float shadow, 8px corners. It has a header (14px title plus a close icon), a body of labelled fields and figures (12px padding, 12px gaps) and a footer with the destructive text action.
+A floating card that appears when a zone or marker is selected: 288px wide, 95% Sheet with blur, Float shadow, 8px corners. It has a header (14px title plus a close icon), a body of labelled fields and figures (12px padding, 12px gaps) and a footer with the destructive text action. The body scrolls if the card would leave the map. On a phone it becomes a sheet docked to the bottom of the screen (up to 70% of the height, rounded top corners, an upward shadow), drawn over the band so close and delete stay within reach of the thumb.
 
 ### Map-style switch
 
-A segmented control in the map's top-right corner. A 6px-cornered Sheet container with a 2px inset holds two 4px-cornered segments ("Asfalto" / "Trail"). The active segment is filled with Ink and white text. It is neutral, not Route Blue, because it sets a view rather than starting an action. Inactive segments darken their text on hover.
+A segmented control in the map's top-right corner. A 6px-cornered Sheet container with a 2px inset holds three 4px-cornered segments: "Asfalto" (OpenStreetMap, muted), "Trail" (OpenTopoMap with Esri's world hillshade multiplied over it at 45%) and "IGN" (the Spanish national topographic map, MTN; Spain only). The active segment is filled with Ink and white text. It is neutral, not Route Blue, because it sets a view rather than starting an action. Inactive segments darken their text on hover.
 
 ### Top-bar stat
 
-A `dt`/`dd` pair: an 11px Graphite label above a tabular figure. The one emphasised figure, "Tiempo total", uses Figure Hero in Route Blue and is an editable field: typing a finish time ("1:45", "3h30", "45:30", read by what makes sense for the route's distance) sets the target pace that gives it, with zones keeping their own pace. Typing a pace updates the total the same way.
+A `dt`/`dd` pair: an 11px Graphite label above a tabular figure. The one emphasised figure, "Tiempo total", uses Figure Hero in Route Blue and is an editable field: typing a finish time ("1:45", "3h30", "45:30", read by what makes sense for the route's distance) sets the target pace that gives it, with zones keeping their own pace. Typing a pace updates the total the same way. There is one pace field (Ritmo objetivo) and no separate average: pace and total are the two editable sides of the same plan. A single "Cambiar ruta" button opens the import panel, which also holds "Quitar ruta" in its footer.
 
 ### Elevation timeline (signature)
 
@@ -276,7 +277,7 @@ The timeline band switches between the editable profile and the plan sheet. A ne
 
 ### Plan sheet (signature)
 
-The plan written out: one row per feed, zone boundary and split, plus start and finish. Splits default to every km up to a half marathon and every 5 km beyond, and a neutral "Parciales cada 1 · 2 · 5 km" segmented control overrides that, remembered per route. Meteo reads `18° · 72 % · 9 km/h de cara`. Columns are km, Hora (hero: Ink, semibold), Acumulado, Ritmo tramo, Desnivel tramo, Meteo and Hito. Climb is in earth ink (`#8a5a2f`) and descent in slate (`#566579`), the text-safe versions of the terrain ramp. Hito marks reuse the data colours: feed icons in their ink, zone squares in their pace colour, a dashed square for the end of a zone. The header is sticky over a scrolling body, rows are separated by hairlines, and hovering a row moves the crosshair on the map. Rows with a zone or feed are focusable and open the inspector. Actions (Copiar texto, Imprimir hoja, Imprimir pace band, Exportar a Garmin) sit at the right of the toolbar. All are plain tool buttons; Exportar a Garmin is disabled, with a tooltip explaining why, until there is a target pace.
+The plan written out: one row per feed, zone boundary and split, plus start and finish. Splits default to every km up to a half marathon and every 5 km beyond, and a neutral "Parciales cada 1 · 2 · 5 km" segmented control overrides that, remembered per route. Meteo reads `18° · 72 % · 9 km/h de cara`. Columns are km, Hora (hero: Ink, semibold), Acumulado, Ritmo tramo, Desnivel tramo, Meteo and Hito. Climb is in red ink (`#b42318`) and descent in blue ink (`#2f6db3`), the text-safe versions of the altimeter ramp. Hito marks reuse the data colours: feed icons in their ink, zone squares in their pace colour, a dashed square for the end of a zone. The header is sticky over a scrolling body, rows are separated by hairlines, and hovering a row moves the crosshair on the map. Rows with a zone or feed are focusable and open the inspector. Actions (Copiar texto, Imprimir hoja, Imprimir pace band, Exportar a Garmin) sit at the right of the toolbar. All are plain tool buttons; Exportar a Garmin is disabled, with a tooltip explaining why, until there is a target pace.
 
 ### Print documents
 
@@ -302,6 +303,10 @@ Before any route is loaded, the band shows three numbered steps in a row: load t
 
 A round "?" button at the right of the timeline toolbar (and the "?" key) opens a light-dismiss popover anchored bottom-right. It holds a list of `kbd` keys and what they do. There is no tour: hints live where the action is.
 
+### Points of interest (OpenStreetMap)
+
+Drinking water, springs and taps (within 150 m of the route), summits (250 m) and passes (150 m) come from OpenStreetMap through Overpass, with a mirror as fallback, and are cached for the session. They are drawn as outlines so they never read as part of the plan: a hollow drop on a small white disc for water, a filled stone triangle for a summit, and a dip stroke for a pass. On the profile, water sits on the baseline and summits and passes sit just above the line. Hovering shows the name, altitude and km. A water source opens a card ("km 14.2 · a 70 m de la ruta", a reminder to check it runs) with one Route Blue action, "Añadir como avituallamiento de agua", and once added it gives way to the planned drink. Water sources also appear as their own rows in the plan sheet ("Manantial de la Fuenfría (a 80 m)").
+
 ### Point card (map hover)
 
 A plain white card with an 8px radius, 1px hairline border and Map card shadow. It shows km and altitude in the header, a two-column grid of Tiempo (elapsed), Hora (clock time, with a race start) and Ritmo aquí (the terrain-adjusted pace at that point) in tabular mono, and a weather row with a wind arrow and a relative-wind label in its data colour.
@@ -324,5 +329,5 @@ A plain white card with an 8px radius, 1px hairline border and Map card shadow. 
 - **Don't** decorate: no illustrations, heavy shadows or cards-for-everything.
 - **Don't** use Strava Orange outside Strava-branded elements.
 - **Don't** add shadows to bars or bands attached to the page. Only overlays on the map float.
-- **Don't** introduce a second accent colour or reuse a data colour for a different meaning. Earth tones are for grade only.
-- **Don't** use saturated fills for big areas: zones are a strip and an outline, never a tint over the terrain, and the terrain ramp stays pale until the climb is steep.
+- **Don't** introduce a second accent colour or reuse a data colour for a different meaning. The altimeter ramp is for grade only.
+- **Don't** use saturated fills for big areas: zones are a strip and an outline, never a tint over the terrain, and the altimeter ramp fills only the profile area and the route line.
