@@ -251,7 +251,7 @@ export function MapView() {
           attribution={style.attribution}
           maxZoom={style.maxZoom}
           maxNativeZoom={style.maxNativeZoom}
-          // Leaflet breaks on an explicit `subdomains: undefined`; IGN has none.
+          // Leaflet breaks on an explicit `subdomains: undefined`.
           {...(style.subdomains ? { subdomains: style.subdomains } : {})}
           className={style.className}
         />
