@@ -13,8 +13,17 @@ export interface TileSource {
 
 export interface MapStyleConfig extends TileSource {
   label: string
-  /** Drawn over the base tiles, e.g. hillshade to bring out the relief. */
-  overlay?: TileSource
+}
+
+/** Esri's world hillshade, multiplied over any base map to bring out the relief (the "Relieve"
+ * layer). Stronger over the road map, which has no relief of its own. */
+export const RELIEF_OVERLAY: TileSource = {
+  url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',
+  attribution: 'Relieve: Esri, USGS, NGA, NASA',
+  maxZoom: 19,
+  maxNativeZoom: 16,
+  className: 'tiles-hillshade',
+  opacity: 0.45,
 }
 
 /** Free, no-API-key raster tile sources, for low-volume personal use, not a production CDN.
@@ -27,7 +36,6 @@ export const MAP_STYLES: Record<MapStyleId, MapStyleConfig> = {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
     maxZoom: 19,
     subdomains: 'abc',
-    className: 'tiles-muted',
   },
   trail: {
     label: 'Trail',
@@ -37,15 +45,6 @@ export const MAP_STYLES: Record<MapStyleId, MapStyleConfig> = {
     maxZoom: 17,
     maxNativeZoom: 17,
     subdomains: 'abc',
-    // Esri's world hillshade, multiplied over the topo map, deepens the relief everywhere.
-    overlay: {
-      url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',
-      attribution: 'Relieve: Esri, USGS, NGA, NASA',
-      maxZoom: 17,
-      maxNativeZoom: 16,
-      className: 'tiles-hillshade',
-      opacity: 0.45,
-    },
   },
 }
 

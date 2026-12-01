@@ -11,6 +11,7 @@ import { usePlan } from '../lib/usePlan'
 import { useTrackContext } from '../state/TrackContext'
 import { useWeather, type WeatherContextValue } from '../state/WeatherContext'
 import { CommitInput } from './CommitInput'
+import { fieldClass } from './fieldStyles'
 import { StravaAccount } from './StravaAccount'
 import { ToolButton } from './ui'
 
@@ -21,111 +22,117 @@ export function TopBar() {
 
   const { etaAt } = usePlan()
   const totalSeconds = track ? etaAt(track.totalDistanceMeters) : null
+  const togglePanel = () => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: !state.ui.importPanelOpen })
 
   return (
-    <header className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b sm:gap-x-6 border-gray-200 bg-white px-4 py-2">
-      {/* Below 1400px: title and actions on the first row, the plan figures on the second.
-          On a phone the finish time comes first, it's the one number you came for. */}
-      <div className="order-1 min-w-0 flex-1 sm:basis-40">
+    // The race's figure strip: the route's name, then each figure in its own ruled cell, the
+    // finish time on the hi-vis cell. On a phone the name sits on its own row above the cells.
+    <header className="flex shrink-0 flex-wrap items-stretch border-b border-ink bg-board">
+      <div
+        className={`flex min-h-16 min-w-0 flex-1 items-center gap-4 px-4 sm:px-6 ${track ? 'max-sm:basis-full' : ''}`}
+      >
+        <h1
+          className="label-caps min-w-0 truncate text-base leading-tight tracking-[0.04em] text-ink sm:text-xl"
+          title={track?.name}
+        >
+          {track ? track.name : 'Run Planification'}
+        </h1>
+        {/* Says what it does: the route is changed or removed from its panel. */}
         {track ? (
-          // The route's name is the way to change it: the panel opens right under it.
-          <h1 className="min-w-0">
-            <button
-              type="button"
-              aria-expanded={state.ui.importPanelOpen}
-              aria-haspopup="dialog"
-              onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: !state.ui.importPanelOpen })}
-              title="Cambiar o quitar la ruta"
-              className={`-mx-2 flex max-w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-sm font-semibold text-gray-900 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-blue-600 ${
-                state.ui.importPanelOpen ? 'bg-gray-100' : ''
-              }`}
-            >
-              <span className="truncate">{track.name}</span>
-              <svg
-                viewBox="0 0 16 16"
-                aria-hidden="true"
-                className={`h-3.5 w-3.5 shrink-0 text-gray-500 transition-transform ${
-                  state.ui.importPanelOpen ? 'rotate-180' : ''
-                }`}
-              >
-                <path
-                  d="M4 6l4 4 4-4"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.75}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </button>
-          </h1>
+          <button
+            type="button"
+            aria-expanded={state.ui.importPanelOpen}
+            aria-haspopup="dialog"
+            onClick={togglePanel}
+            className={`label-caps shrink-0 border-b-[1.5px] border-ink pb-0.5 text-[11px] text-ink hover:border-tape focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink ${
+              state.ui.importPanelOpen ? 'border-tape' : ''
+            }`}
+          >
+            Cambiar ruta
+          </button>
         ) : (
-          <h1 className="truncate text-sm font-semibold text-gray-900">Run Planification</h1>
+          !state.ui.importPanelOpen && (
+            // On a phone the first steps below carry the same button.
+            <ToolButton primary className="ml-auto max-sm:hidden" aria-expanded={false} onClick={togglePanel}>
+              Importar ruta
+            </ToolButton>
+          )
         )}
       </div>
 
       {track && (
-        <dl className="order-3 flex w-full flex-wrap items-end gap-x-4 gap-y-2 sm:gap-x-6 min-[1400px]:order-2 min-[1400px]:w-auto">
-          <Stat
-            label="Distancia"
-            value={formatDistance(track.totalDistanceMeters)}
-            className="hidden md:block"
-          />
-          <Stat
-            label="Desnivel +"
-            value={formatElevation(track.totalElevationGainMeters)}
-            className="hidden md:block"
-          />
-          <div>
-            <dt className="text-[11px] text-gray-500">
-              <label htmlFor="global-pace">Ritmo objetivo</label>
-            </dt>
-            <dd>
-              <CommitInput
-                id="global-pace"
-                sizing="sm"
-                className="w-20 [&_input]:py-1 [&_input]:font-mono [&_input]:tabular-nums"
-                placeholder="5:30"
-                value={globalPace}
-                format={(v) => (v === null ? '' : formatPace(v))}
-                parse={(text) => (text.trim() === '' ? null : parsePaceInput(text))}
-                invalidMessage="Usa min:seg por km, como 5:30"
-                onCommit={(sec) => dispatch({ type: 'SET_GLOBAL_PACE', paceSecPerKm: sec })}
-              />
-            </dd>
-          </div>
+        <dl className="flex flex-wrap items-stretch max-sm:w-full max-sm:border-t max-sm:border-gray-200">
+          <Cell label="Distancia" className="hidden lg:flex">
+            <Figure value={formatDistance(track.totalDistanceMeters)} />
+          </Cell>
+          <Cell label="Desnivel +" className="hidden lg:flex">
+            <Figure value={formatElevation(track.totalElevationGainMeters)} />
+          </Cell>
+          <Cell label="Ritmo objetivo" htmlFor="global-pace">
+            <CommitInput
+              id="global-pace"
+              className="w-[4.5rem]"
+              placeholder="5:30"
+              value={globalPace}
+              format={(v) => (v === null ? '' : formatPace(v))}
+              parse={(text) => (text.trim() === '' ? null : parsePaceInput(text))}
+              invalidMessage="Usa min:seg por km, como 5:30"
+              onCommit={(sec) => dispatch({ type: 'SET_GLOBAL_PACE', paceSecPerKm: sec })}
+            />
+          </Cell>
           <RaceStartField />
           <TotalTimeField totalSeconds={totalSeconds} />
         </dl>
       )}
 
-      <div className="order-2 flex items-center gap-2 min-[1400px]:order-3">
-        {/* Before a route, the one call to action (hidden while its panel is open, so nothing
-            asks twice). With a route, it's changed from its name. */}
-        {!track && !state.ui.importPanelOpen && (
-          <ToolButton
-            active
-            // On a phone the first steps below carry the same button, right under the steps.
-            className="max-sm:hidden"
-            aria-expanded={state.ui.importPanelOpen}
-            onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: !state.ui.importPanelOpen })}
-          >
-            Importar ruta
-          </ToolButton>
-        )}
-        {/* With a route, Strava steps back (hidden on a phone); with the import panel open and no
-            route yet, it hides so the panel is the only place asking. */}
-        <div
-          className={
-            track
-              ? 'hidden sm:block'
-              : `ml-2 border-l border-gray-200 pl-3 ${state.ui.importPanelOpen ? 'hidden' : ''}`
-          }
-        >
-          <StravaAccount />
-        </div>
+      {/* With a route, Strava steps back (hidden on a phone); with the import panel open and no
+          route yet, it hides so the panel is the only place asking. */}
+      <div
+        className={`flex items-center px-4 sm:border-l sm:border-gray-200 sm:px-6 ${
+          track ? 'max-sm:hidden' : state.ui.importPanelOpen ? 'hidden' : ''
+        }`}
+      >
+        <StravaAccount />
       </div>
     </header>
+  )
+}
+
+/** One ruled cell of the figure strip: a small-caps label over its figure. */
+function Cell({
+  label,
+  htmlFor,
+  extra,
+  className = '',
+  children,
+}: {
+  label: string
+  htmlFor?: string
+  /** Shown after the label (e.g. the weather source next to "Salida"). */
+  extra?: React.ReactNode
+  className?: string
+  children: React.ReactNode
+}) {
+  return (
+    <div
+      className={`flex flex-col justify-center gap-0.5 border-l border-gray-200 px-4 py-2 sm:px-5 ${className}`}
+    >
+      <dt className="label-caps flex items-baseline gap-1.5 text-[11px] text-gray-600">
+        {htmlFor ? <label htmlFor={htmlFor}>{label}</label> : label}
+        {extra}
+      </dt>
+      <dd>{children}</dd>
+    </div>
+  )
+}
+
+function Figure({ value }: { value: string }) {
+  const [num, unit] = value.split(' ')
+  return (
+    <p className="font-mono text-lg leading-tight font-semibold text-ink">
+      {num}
+      {unit && <span className="ml-0.5 text-xs font-medium text-gray-600 uppercase">{unit}</span>}
+    </p>
   )
 }
 
@@ -153,16 +160,17 @@ function TotalTimeField({ totalSeconds }: { totalSeconds: number | null }) {
   }
 
   return (
-    <div className="max-sm:order-first">
-      <dt className="text-[11px] text-gray-500">
+    // The one hi-vis cell: the number you came for. First on a phone.
+    <div className="flex flex-col justify-center bg-hivis px-4 py-1 max-sm:order-first sm:px-5">
+      <dt className="label-caps text-[11px] text-ink">
         <label htmlFor="total-time">Tiempo total</label>
       </dt>
       <dd>
         <CommitInput
           id="total-time"
-          sizing="sm"
+          variant="hero"
           title="Escribe el tiempo que quieres hacer y se calcula el ritmo objetivo"
-          className="w-28 [&_input]:py-0.5 [&_input]:font-mono [&_input]:text-lg [&_input]:leading-tight [&_input]:font-semibold [&_input]:text-blue-700 [&_input]:tabular-nums"
+          className="w-[7.5rem]"
           placeholder="h:mm:ss"
           value={totalSeconds}
           format={(v) => (v === null ? '' : formatClock(v))}
@@ -171,25 +179,6 @@ function TotalTimeField({ totalSeconds }: { totalSeconds: number | null }) {
           onCommit={(pace) => dispatch({ type: 'SET_GLOBAL_PACE', paceSecPerKm: pace })}
         />
       </dd>
-    </div>
-  )
-}
-
-function Stat({
-  label,
-  value,
-  title,
-  className = '',
-}: {
-  label: string
-  value: string
-  title?: string
-  className?: string
-}) {
-  return (
-    <div className={className} title={title}>
-      <dt className="text-[11px] text-gray-500">{label}</dt>
-      <dd className="font-mono text-sm text-gray-900 tabular-nums">{value}</dd>
     </div>
   )
 }
@@ -204,48 +193,53 @@ function RaceStartField() {
   const status = weatherStatusLabel(weather, Boolean(raceDate && !raceTime))
 
   return (
-    <div>
-      <dt className="flex items-baseline gap-1.5 text-[11px] text-gray-500">
-        <label htmlFor="race-date">Salida</label>
-        {status && (
-          <span className={status.className} title={status.title}>
-            · {status.text}
-          </span>
-        )}
-        {weather.status === 'error' && (
-          <button
-            type="button"
-            onClick={weather.retry}
-            title={weather.error ?? undefined}
-            className="font-medium text-gray-700 underline underline-offset-2 hover:text-gray-900"
-          >
-            reintentar
-          </button>
-        )}
-      </dt>
-      <dd className="flex gap-1.5">
+    <Cell
+      label="Salida"
+      htmlFor="race-date"
+      extra={
+        <>
+          {status && (
+            <span className={`normal-case ${status.className}`} title={status.title}>
+              · {status.text}
+            </span>
+          )}
+          {weather.status === 'error' && (
+            <button
+              type="button"
+              onClick={weather.retry}
+              title={weather.error ?? undefined}
+              className="normal-case underline underline-offset-2 hover:text-ink"
+            >
+              reintentar
+            </button>
+          )}
+        </>
+      }
+    >
+      <div className="flex items-end gap-3">
         <input
           id="race-date"
           type="date"
           aria-label="Fecha de la carrera"
           value={raceDate ?? ''}
           onChange={(e) => dispatch({ type: 'SET_RACE_DATE', raceDate: e.target.value || null })}
-          className="w-34 rounded-lg border border-gray-300 bg-gray-50 px-2 py-1 text-xs text-gray-900 tabular-nums focus:border-blue-500 focus:ring-blue-500"
+          // The calendar glyph is hidden (index.css): a click on the field opens the picker.
+          onClick={(e) => e.currentTarget.showPicker?.()}
+          className={`${fieldClass('figure')} w-[8.5rem]`}
         />
         <CommitInput
-          sizing="sm"
           aria-label="Hora de salida (HH:MM)"
           inputMode="numeric"
           placeholder="08:30"
-          className="w-[4.75rem] sm:w-16 [&_input]:py-1 [&_input]:font-mono [&_input]:tabular-nums"
+          className="w-[3.5rem]"
           value={raceTime}
           format={(v) => v ?? ''}
           parse={(text) => (text.trim() === '' ? null : parseTimeOfDay(text))}
           invalidMessage="Usa HH:MM, como 08:30"
           onCommit={(time) => dispatch({ type: 'SET_RACE_TIME', raceTime: time })}
         />
-      </dd>
-    </div>
+      </div>
+    </Cell>
   )
 }
 
@@ -259,7 +253,7 @@ interface StatusLabel {
 function weatherStatusLabel(weather: WeatherContextValue, missingTime: boolean): StatusLabel | null {
   if (weather.status === 'loading') return { text: 'cargando tiempo…', className: 'text-gray-500' }
   if (weather.status === 'error') {
-    return { text: 'sin tiempo', title: weather.error ?? undefined, className: 'text-red-700' }
+    return { text: 'sin tiempo', title: weather.error ?? undefined, className: 'text-tape' }
   }
   if (weather.status === 'ready' && weather.data) {
     const { source, years = [] } = weather.data
@@ -267,7 +261,7 @@ function weatherStatusLabel(weather: WeatherContextValue, missingTime: boolean):
       return {
         text: 'previsión',
         title: 'Previsión de Open-Meteo',
-        className: 'text-green-600',
+        className: 'text-green-700',
       }
     }
     if (source === 'archive') {
@@ -280,7 +274,7 @@ function weatherStatusLabel(weather: WeatherContextValue, missingTime: boolean):
     return {
       text: `media ${Math.min(...years)}–${Math.max(...years)}`,
       title: 'Aún no hay previsión para esa fecha: estimación con la media del mismo día en años anteriores',
-      className: 'text-amber-600',
+      className: 'text-amber-700',
     }
   }
   if (missingTime) return { text: 'falta la hora', className: 'text-amber-700' }

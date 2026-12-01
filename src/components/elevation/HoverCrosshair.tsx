@@ -18,8 +18,8 @@ export function HoverCrosshair({
 
   return (
     <g className="pointer-events-none">
-      <line x1={x} x2={x} y1={scales.top} y2={scales.bottom} stroke="#2563eb" strokeWidth={1} />
-      <circle cx={x} cy={scales.y(point.ele)} r={4} fill="#2563eb" stroke="white" strokeWidth={1.5} />
+      <line x1={x} x2={x} y1={scales.top} y2={scales.bottom} stroke="#141414" strokeWidth={1} />
+      <circle cx={x} cy={scales.y(point.ele)} r={4} fill="#141414" stroke="white" strokeWidth={1.5} />
     </g>
   )
 }

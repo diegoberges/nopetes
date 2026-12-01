@@ -67,11 +67,9 @@ export function GpxDropZone() {
   return (
     <>
       {dragging && (
-        <div className="pointer-events-none fixed inset-3 z-[2000] flex items-center justify-center rounded-xl border-2 border-dashed border-blue-500 bg-white/85">
+        <div className="pointer-events-none fixed inset-3 z-[2000] flex items-center justify-center border-2 border-dashed border-ink bg-white/90">
           <div className="text-center">
-            <p className="text-base font-semibold text-gray-900">
-              Suelta el archivo .gpx para cargar la ruta
-            </p>
+            <p className="label-caps text-base text-ink">Suelta el archivo .gpx para cargar la ruta</p>
             {hasTrack && (
               <p className="mt-1 text-sm text-gray-600">
                 Tus zonas y avituallamientos se mantienen. Puedes deshacerlo.
@@ -83,7 +81,7 @@ export function GpxDropZone() {
       {error && (
         <p
           role="alert"
-          className="fixed top-16 left-1/2 z-[2000] -translate-x-1/2 rounded-lg border border-red-200 bg-white px-3 py-2 text-xs text-red-700 shadow-lg"
+          className="fixed top-16 left-1/2 z-[2000] -translate-x-1/2 border border-tape bg-white px-3 py-2 text-xs text-tape"
         >
           {error}
         </p>

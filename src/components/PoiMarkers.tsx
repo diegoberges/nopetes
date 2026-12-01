@@ -5,18 +5,20 @@ import { formatElevation } from '../lib/pace'
 import { poiLabel, type Poi, type PoiKind } from '../lib/pois'
 import { usePois } from '../lib/usePois'
 import { useTrackContext } from '../state/TrackContext'
-import { poiSvg } from './poiMarks'
+import { poiLayerOn, poiSvg } from './poiMarks'
 
-const SIZE: Record<PoiKind, number> = { water: 16, peak: 13, pass: 14 }
+/** Fixed size scale, the same on map and profile: planned feeds (22-30px, FeedMarkerPins) >
+ * summits, passes and shelters (14px) > fountains (11px on a 16px disc). */
+const SIZE: Record<PoiKind, number> = { water: 11, peak: 14, pass: 14, shelter: 14 }
 
 function poiIcon(kind: PoiKind): L.DivIcon {
   const size = SIZE[kind]
   // Water sits on a small white disc so the hollow drop reads on any map.
   const html =
     kind === 'water'
-      ? `<div class="flex h-5 w-5 items-center justify-center rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,.35)]">${poiSvg(kind, size)}</div>`
-      : poiSvg(kind, size)
-  const box = kind === 'water' ? 20 : size
+      ? `<div class="flex h-4 w-4 items-center justify-center rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,.35)]">${poiSvg(kind, size)}</div>`
+      : `<div style="filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff)">${poiSvg(kind, size)}</div>`
+  const box = kind === 'water' ? 16 : size
   return L.divIcon({ html, className: '', iconSize: [box, box], iconAnchor: [box / 2, box / 2] })
 }
 
@@ -24,10 +26,21 @@ function poiIcon(kind: PoiKind): L.DivIcon {
  * a water source opens a card that can add it to the plan as a drink. */
 export function PoiMarkers() {
   const { pois } = usePois()
-  const icons = useMemo(() => ({ water: poiIcon('water'), peak: poiIcon('peak'), pass: poiIcon('pass') }), [])
+  const { state } = useTrackContext()
+  const layers = state.settings.mapLayers
+  const icons = useMemo(
+    () => ({
+      water: poiIcon('water'),
+      peak: poiIcon('peak'),
+      pass: poiIcon('pass'),
+      shelter: poiIcon('shelter'),
+    }),
+    [],
+  )
+  const shown = pois.filter((p) => poiLayerOn(p.kind, layers))
   return (
     <>
-      {pois.map((poi) => (
+      {shown.map((poi) => (
         <Marker key={poi.id} position={[poi.lat, poi.lon]} icon={icons[poi.kind]} keyboard={false}>
           {poi.kind === 'water' ? (
             // Pans the map so the card clears the style switch (top-right) and the zoom (top-left).
@@ -42,7 +55,7 @@ export function PoiMarkers() {
           ) : (
             <Tooltip direction="top" offset={[0, -8]}>
               <span className="text-xs">
-                <span className="font-semibold text-gray-900">{poiLabel(poi)}</span>
+                <span className="font-semibold text-ink">{poiLabel(poi)}</span>
                 {poi.ele !== undefined && (
                   <span className="text-gray-600"> · {formatElevation(poi.ele)}</span>
                 )}
@@ -82,7 +95,7 @@ function WaterCard({ poi }: Readonly<{ poi: Poi }>) {
             },
           })
         }
-        className="w-full rounded-md bg-blue-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+        className="label-caps w-full border border-ink bg-ink px-2.5 py-2 text-[11px] text-white hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
       >
         Añadir como avituallamiento de agua
       </button>

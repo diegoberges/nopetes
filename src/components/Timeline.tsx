@@ -29,6 +29,7 @@ import { PlanSheetTable } from './PlanSheet'
 import { GRADE_BANDS, GRADE_COLOR_WINDOW_METERS } from './gradeColors'
 import { FeedIcon } from './icons'
 import { ShortcutsHelp } from './ShortcutsHelp'
+import { segmentClass } from './fieldStyles'
 import { ToolButton } from './ui'
 import { WindArrow } from './WeatherBits'
 import { RELATIVE_WIND_COLOR, RELATIVE_WIND_LABEL } from './weatherLabels'
@@ -36,16 +37,16 @@ import { RELATIVE_WIND_COLOR, RELATIVE_WIND_LABEL } from './weatherLabels'
 /** 6:00/km, used for new zones until the user sets a target pace. */
 const FALLBACK_ZONE_PACE_SEC_PER_KM = 360
 
-const SECTION_CLASS = 'flex shrink-0 flex-col border-t border-gray-200 bg-white'
+const SECTION_CLASS = 'flex shrink-0 flex-col border-t border-ink bg-board'
 /** Band height. The profile shares the screen with the map; the plan is the product, so its
  * tab takes more of it (the map shrinks). On a phone both get more: it's what you check there. */
 const BAND_HEIGHT = {
   profile: 'h-[clamp(260px,46dvh,420px)] sm:h-[clamp(220px,34vh,340px)]',
-  plan: 'h-[clamp(300px,58dvh,560px)] sm:h-[clamp(280px,52vh,560px)]',
+  plan: 'h-[clamp(300px,58dvh,560px)] sm:h-[clamp(260px,40vh,440px)]',
 }
 
 /** Grade colours at rest on the profile: soft enough that the pace zones lead. */
-const GRADE_REST_OPACITY = 0.55
+const GRADE_REST_OPACITY = 0.4
 
 /** Keyboard cursor step along the profile, and how close a feed must be to open it. */
 const KEYBOARD_STEP_METERS = 100
@@ -75,6 +76,7 @@ export function Timeline() {
   const [draft, setDraft] = useState<{ anchor: number; current: number } | null>(null)
   const [view, setView] = useState<BandView>(readBandView)
   const [split, setSplit] = useSplitInterval(track)
+  const wide = useMediaQuery('(min-width: 1024px)')
 
   const wind = useWindAlongRoute()
   const plan = usePlan()
@@ -212,18 +214,17 @@ export function Timeline() {
 
   return (
     <section className={`${SECTION_CLASS} ${BAND_HEIGHT[view]}`}>
-      <div className="flex min-h-11 flex-wrap items-center gap-2 px-3 py-1.5">
+      <div className="flex min-h-12 flex-wrap items-center gap-2 border-b border-gray-200 px-3 py-1.5 sm:px-5">
         <BandTabs view={view} onChange={showView} />
         {view === 'plan' ? (
           <>
             <SplitSelector value={split} onChange={setSplit} />
-            <PlanActions split={split} />
+            {!wide && <PlanActions split={split} />}
           </>
         ) : (
           <>
             <ToolButton toggle active={tool === 'zone'} onClick={() => toggleTool('zone')}>
-              <span className="inline-block h-2.5 w-2.5 rounded-sm border border-current opacity-60" /> Zona
-              de ritmo
+              <span className="inline-block h-2.5 w-2.5 border-[1.5px] border-current" /> Zona de ritmo
             </ToolButton>
             {(['food', 'drink'] as const).map((type) => (
               <ToolButton key={type} toggle active={tool === type} onClick={() => toggleTool(type)}>
@@ -234,20 +235,20 @@ export function Timeline() {
               </ToolButton>
             ))}
             <label
-              className="ml-1 flex cursor-pointer items-center gap-1.5 text-xs text-gray-600"
+              className="label-caps ml-1 flex cursor-pointer items-center gap-1.5 text-[11px] text-ink"
               title="Reparte el tiempo de cada tramo según la pendiente: más lento subiendo, más rápido bajando. El tiempo total no cambia."
             >
               <input
                 type="checkbox"
-                className="h-3.5 w-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                className="h-3.5 w-3.5 rounded-none border-ink accent-ink focus:ring-ink"
                 checked={state.settings.terrainAdjust}
                 onChange={(e) => dispatch({ type: 'SET_TERRAIN_ADJUST', enabled: e.target.checked })}
               />
               Ajustar ritmo al desnivel
             </label>
             <GradeLegend />
-            {/* Keyboard shortcuts mean nothing to a finger. */}
-            <div className="ml-auto pointer-coarse:hidden">
+            {/* Help: how the plan is computed, plus the keyboard shortcuts (hidden on touch). */}
+            <div className="ml-auto">
               <ShortcutsHelp />
             </div>
           </>
@@ -259,9 +260,12 @@ export function Timeline() {
           id="band-panel-plan"
           role="tabpanel"
           aria-labelledby="band-tab-plan"
-          className="flex min-h-0 flex-1 flex-col"
+          className="flex min-h-0 flex-1"
         >
-          <PlanSheetTable split={split} />
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <PlanSheetTable split={split} />
+          </div>
+          {wide && <PlanActions split={split} column />}
         </div>
       )}
       {/* The profile stays mounted (hidden) on the Plan tab so its size observer keeps working.
@@ -289,7 +293,7 @@ export function Timeline() {
               aria-valuenow={Math.round(state.hoverDistanceMeters ?? 0)}
               aria-valuetext={`km ${((state.hoverDistanceMeters ?? 0) / 1000).toFixed(1)}`}
               aria-keyshortcuts="ArrowLeft ArrowRight Enter"
-              className={`absolute inset-0 touch-none select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600 ${tool ? 'cursor-crosshair' : ''}`}
+              className={`absolute inset-0 touch-none select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink ${tool ? 'cursor-crosshair' : ''}`}
               onKeyDown={handleKeyDown}
               onBlur={() => {
                 setDraft(null)
@@ -327,7 +331,7 @@ export function Timeline() {
                   y={scales.top}
                   width={Math.max(scales.x(draftRange.end) - scales.x(draftRange.start), 1)}
                   height={scales.bottom - scales.top}
-                  className="pointer-events-none fill-blue-500/20 stroke-blue-600"
+                  className="pointer-events-none fill-ink/10 stroke-ink"
                   strokeDasharray="4 3"
                 />
               )}
@@ -363,7 +367,7 @@ function ProfileStatus({ grades, zoneStarted }: Readonly<{ grades: number[]; zon
   return (
     <div className="flex h-6 shrink-0 items-center gap-4 overflow-hidden px-3 text-xs whitespace-nowrap">
       {(tool || !info) && (
-        <p className={`min-w-0 truncate ${tool ? 'text-blue-700' : 'text-gray-500'}`}>{message}</p>
+        <p className={`min-w-0 truncate ${tool ? 'font-semibold text-ink' : 'text-gray-600'}`}>{message}</p>
       )}
       {info && <PointReadout info={info} grades={grades} />}
     </div>
@@ -394,7 +398,7 @@ function statusMessage(state: AppState, zoneStarted: boolean, touch: boolean): R
     )
   }
   return touch
-    ? 'Toca o arrastra sobre el perfil para ver cada punto'
+    ? 'Toca o arrastra sobre el perfil para ver cada punto · una zona se abre tocando su tira de color'
     : 'Pasa el ratón por el perfil o el mapa para ver cada punto · ? muestra los atajos de teclado'
 }
 
@@ -470,9 +474,9 @@ function FirstSteps() {
         <ol className="grid gap-x-8 gap-y-3 sm:grid-cols-3">
           {FIRST_STEPS.map((step, i) => (
             <li key={step.title} className="flex gap-3">
-              <span className="font-mono text-sm font-semibold text-blue-700 tabular-nums">{i + 1}</span>
+              <span className="font-mono text-2xl leading-none font-bold text-ink">{i + 1}</span>
               <div>
-                <h2 className="text-sm font-semibold text-gray-900">{step.title}</h2>
+                <h2 className="label-caps text-sm text-ink">{step.title}</h2>
                 <p className="mt-0.5 text-xs leading-relaxed text-gray-600">{step.text}</p>
               </div>
             </li>
@@ -480,7 +484,7 @@ function FirstSteps() {
         </ol>
         {!state.ui.importPanelOpen && (
           <div className="mt-4 pl-6">
-            <ToolButton active onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: true })}>
+            <ToolButton primary onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: true })}>
               Importar ruta
             </ToolButton>
           </div>
@@ -519,12 +523,7 @@ function BandTabs({ view, onChange }: Readonly<{ view: BandView; onChange: (v: B
     document.getElementById(`band-tab-${next}`)?.focus()
   }
   return (
-    <div
-      role="tablist"
-      aria-label="Vista de la banda inferior"
-      onKeyDown={onKeyDown}
-      className="mr-2 flex rounded-md border border-gray-200 bg-white p-0.5"
-    >
+    <div role="tablist" aria-label="Vista de la banda inferior" onKeyDown={onKeyDown} className="mr-3 flex">
       {BAND_VIEWS.map((v) => {
         const active = v.id === view
         return (
@@ -537,9 +536,7 @@ function BandTabs({ view, onChange }: Readonly<{ view: BandView; onChange: (v: B
             aria-controls={`band-panel-${v.id}`}
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(v.id)}
-            className={`rounded px-3 py-1 text-xs font-medium pointer-coarse:py-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 ${
-              active ? 'bg-gray-900 text-white' : 'text-gray-600 hover:text-gray-900'
-            }`}
+            className={`${segmentClass(active)} text-sm`}
           >
             {v.label}
           </button>
@@ -555,10 +552,10 @@ function SplitSelector({
   onChange,
 }: Readonly<{ value: SplitMeters; onChange: (v: SplitMeters) => void }>) {
   return (
-    <fieldset className="flex items-center gap-2 text-xs text-gray-600">
+    <fieldset className="label-caps flex items-center gap-1 text-[11px] text-gray-600">
       <legend className="sr-only">Intervalo de parciales</legend>
       <span aria-hidden="true">Parciales cada</span>
-      <div className="flex rounded-md border border-gray-200 bg-white p-0.5">
+      <div className="flex">
         {SPLIT_OPTIONS.map((m) => {
           const active = m === value
           return (
@@ -568,9 +565,7 @@ function SplitSelector({
               aria-pressed={active}
               aria-label={`Parciales cada ${m / 1000} km`}
               onClick={() => onChange(m)}
-              className={`rounded px-2 py-0.5 font-mono font-medium tabular-nums pointer-coarse:px-3 pointer-coarse:py-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 ${
-                active ? 'bg-gray-900 text-white' : 'text-gray-600 hover:text-gray-900'
-              }`}
+              className={`${segmentClass(active)} px-2 text-xs`}
             >
               {m / 1000}
             </button>

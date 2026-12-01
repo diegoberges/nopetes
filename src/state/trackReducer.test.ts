@@ -75,8 +75,10 @@ describe('trackReducer', () => {
     expect(raceStartOf(s.settings)).toBeNull()
     s = trackReducer(s, { type: 'SET_RACE_TIME', raceTime: '08:30' })
     s = trackReducer(s, { type: 'SET_TERRAIN_ADJUST', enabled: false })
+    s = trackReducer(s, { type: 'SET_MAP_LAYER', layer: 'fountains', on: false })
     expect(s.settings).toEqual({
       mapStyle: 'trail',
+      mapLayers: { relief: true, fountains: false, peaks: true, shelters: true, wind: true, weather: true },
       globalPaceSecPerKm: 330,
       terrainAdjust: false,
       raceDate: '2026-12-06',
@@ -161,7 +163,7 @@ describe('trackReducer', () => {
       let s = trackReducer(withTrack, { type: 'ADD_ZONE', zone: zone('a', 0, 1000) })
       s = trackReducer(s, { type: 'UPDATE_ZONE', id: 'a', patch: { paceSecPerKm: 250 } })
       s = trackReducer(s, { type: 'REMOVE_ZONE', id: 'a' })
-      expect(s.ui.notice?.text).toBe('Zona eliminada')
+      expect(s.ui.notice).toMatchObject({ struck: 'Zona 4:10', text: 'eliminada' })
       s = trackReducer(s, { type: 'UNDO' })
       expect(s.zones[0].paceSecPerKm).toBe(250)
       s = trackReducer(s, { type: 'UNDO' })

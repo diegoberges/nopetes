@@ -1,5 +1,5 @@
-import { TextInput, type TextInputProps } from 'flowbite-react'
-import { useId, useRef, useState } from 'react'
+import { useId, useRef, useState, type InputHTMLAttributes } from 'react'
+import { fieldClass, type FieldVariant } from './fieldStyles'
 
 /** Text input bound to a store value that the user can edit freely: while focused it shows
  * the raw draft, and only on blur/Enter is the draft parsed and committed. When not focused
@@ -7,13 +7,17 @@ import { useId, useRef, useState } from 'react'
  * are reflected immediately.
  *
  * An invalid draft is not thrown away silently: it stays in the field, marked as invalid with
- * `invalidMessage` under it, until the user fixes it or presses Escape to restore the value. */
+ * `invalidMessage` under it, until the user fixes it or presses Escape to restore the value.
+ *
+ * Drawn in the world's field style: a figure on a dotted rule, no box (see fieldStyles). */
 export function CommitInput<T>({
   value,
   format,
   parse,
   onCommit,
   invalidMessage = 'Valor no válido',
+  variant = 'figure',
+  className = '',
   ...inputProps
 }: {
   value: T
@@ -24,7 +28,13 @@ export function CommitInput<T>({
   /** Shown under the field when the typed text can't be parsed, e.g. "Usa m:ss, como 5:30".
    * A function gets the typed text, for messages that depend on it. */
   invalidMessage?: string | ((text: string) => string)
-} & Omit<TextInputProps, 'value' | 'onChange' | 'onBlur' | 'onFocus' | 'onKeyDown' | 'color'>) {
+  variant?: FieldVariant
+  /** Classes for the wrapper (width, placement). */
+  className?: string
+} & Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  'value' | 'onChange' | 'onBlur' | 'onFocus' | 'onKeyDown' | 'className'
+>) {
   const [draft, setDraft] = useState<string | null>(null)
   const [invalid, setInvalid] = useState(false)
   const cancelledRef = useRef(false)
@@ -50,24 +60,28 @@ export function CommitInput<T>({
   }
 
   return (
-    <span className="relative block">
-      <TextInput
+    <span className={`relative block ${className}`}>
+      <input
+        type="text"
+        autoComplete="off"
+        spellCheck={false}
         {...inputProps}
-        color={invalid ? 'failure' : undefined}
+        className={fieldClass(variant, invalid)}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? messageId : undefined}
         value={draft ?? format(value)}
-        onFocus={() => {
+        onFocus={(e) => {
           if (!invalid) setDraft(format(value))
+          e.currentTarget.select()
         }}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
+          if (e.key === 'Enter') e.currentTarget.blur()
           if (e.key === 'Escape') {
             e.stopPropagation()
             cancelledRef.current = true
-            ;(e.target as HTMLInputElement).blur()
+            e.currentTarget.blur()
           }
         }}
       />
@@ -75,7 +89,7 @@ export function CommitInput<T>({
         <span
           id={messageId}
           role="alert"
-          className="absolute top-full left-0 z-[1200] mt-1 rounded border border-red-200 bg-white px-1.5 py-0.5 text-[11px] whitespace-nowrap text-red-700 shadow-sm"
+          className="absolute top-full left-0 z-[1200] mt-1.5 border border-tape bg-white px-1.5 py-1 text-[11px] leading-snug whitespace-nowrap text-tape"
         >
           {typeof invalidMessage === 'function' ? invalidMessage(draft ?? '') : invalidMessage}
           {kept && <span className="block text-gray-600">Mientras tanto se usa {kept}</span>}

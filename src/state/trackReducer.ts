@@ -7,10 +7,23 @@ import type {
   Selection,
   TimelineTool,
   Track,
+  MapLayerId,
+  MapLayers,
 } from '../types/track'
+import { formatPace } from '../lib/pace'
 
 /** How many steps undo can go back. */
 export const HISTORY_LIMIT = 50
+
+/** Everything on by default: the map shows all it knows; the runner switches off what clutters. */
+export const DEFAULT_MAP_LAYERS: MapLayers = {
+  relief: true,
+  fountains: true,
+  peaks: true,
+  shelters: true,
+  wind: true,
+  weather: true,
+}
 
 export const initialAppState: AppState = {
   track: null,
@@ -22,6 +35,7 @@ export const initialAppState: AppState = {
     raceDate: null,
     raceTime: null,
     mapStyle: 'road',
+    mapLayers: DEFAULT_MAP_LAYERS,
   },
   hoverDistanceMeters: null,
   ui: { importPanelOpen: false, tool: null, selection: null, notice: null },
@@ -32,6 +46,7 @@ export type Action =
   | { type: 'LOAD_TRACK'; track: Track }
   | { type: 'CLEAR_TRACK' }
   | { type: 'SET_MAP_STYLE'; mapStyleId: MapStyleId }
+  | { type: 'SET_MAP_LAYER'; layer: MapLayerId; on: boolean }
   | { type: 'SET_GLOBAL_PACE'; paceSecPerKm: number | null }
   | { type: 'SET_TERRAIN_ADJUST'; enabled: boolean }
   | { type: 'SET_RACE_DATE'; raceDate: string | null }
@@ -73,9 +88,9 @@ function withCheckpoint(state: AppState): AppState {
 }
 
 let noticeSeq = 0
-function notice(text: string): AppState['ui']['notice'] {
+function notice(text: string, struck?: string): AppState['ui']['notice'] {
   noticeSeq += 1
-  return { id: noticeSeq, text }
+  return struck ? { id: noticeSeq, text, struck } : { id: noticeSeq, text }
 }
 
 function patchChanges<T extends object>(item: T, patch: Partial<T>): boolean {
@@ -171,6 +186,15 @@ export function trackReducer(state: AppState, action: Action): AppState {
     case 'SET_MAP_STYLE':
       return { ...state, settings: { ...state.settings, mapStyle: action.mapStyleId } }
 
+    case 'SET_MAP_LAYER':
+      return {
+        ...state,
+        settings: {
+          ...state.settings,
+          mapLayers: { ...DEFAULT_MAP_LAYERS, ...state.settings.mapLayers, [action.layer]: action.on },
+        },
+      }
+
     case 'SET_GLOBAL_PACE':
       return { ...state, settings: { ...state.settings, globalPaceSecPerKm: action.paceSecPerKm } }
 
@@ -199,12 +223,17 @@ export function trackReducer(state: AppState, action: Action): AppState {
       }
     }
 
-    case 'REMOVE_ZONE':
+    case 'REMOVE_ZONE': {
+      const removed = state.zones.find((z) => z.id === action.id)
       return {
         ...withCheckpoint(state),
         zones: state.zones.filter((z) => z.id !== action.id),
-        ui: { ...clearSelectionIf(state, 'zone', action.id), notice: notice('Zona eliminada') },
+        ui: {
+          ...clearSelectionIf(state, 'zone', action.id),
+          notice: notice('eliminada', removed ? `Zona ${formatPace(removed.paceSecPerKm)}` : 'Zona'),
+        },
       }
+    }
 
     case 'ADD_MARKER':
       return {
@@ -222,12 +251,21 @@ export function trackReducer(state: AppState, action: Action): AppState {
       }
     }
 
-    case 'REMOVE_MARKER':
+    case 'REMOVE_MARKER': {
+      const removed = state.markers.find((m) => m.id === action.id)
+      const name = removed ? (removed.type === 'food' ? 'Comida' : 'Agua') : 'Avituallamiento'
       return {
         ...withCheckpoint(state),
         markers: state.markers.filter((m) => m.id !== action.id),
-        ui: { ...clearSelectionIf(state, 'marker', action.id), notice: notice('Avituallamiento eliminado') },
+        ui: {
+          ...clearSelectionIf(state, 'marker', action.id),
+          notice: notice(
+            'eliminado',
+            removed ? `${name} · km ${(removed.distanceMeters / 1000).toFixed(1)}` : name,
+          ),
+        },
       }
+    }
 
     case 'SET_HOVER_DISTANCE':
       return { ...state, hoverDistanceMeters: action.distanceMeters }

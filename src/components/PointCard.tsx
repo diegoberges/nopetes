@@ -16,7 +16,7 @@ export function PointCard({ info }: Readonly<{ info: PointInfo }>) {
   return (
     <div className="min-w-44 space-y-1.5 font-sans text-xs text-gray-700">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="text-sm font-semibold text-gray-900">km {(info.distance / 1000).toFixed(1)}</span>
+        <span className="label-caps text-sm text-ink">km {(info.distance / 1000).toFixed(1)}</span>
         <span className="text-gray-500">{formatElevation(info.elevation)}</span>
       </div>
       <div className="grid grid-cols-2 gap-x-3 font-mono tabular-nums">

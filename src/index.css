@@ -7,6 +7,95 @@
  * flowbite's built-in dark styles stay off even when the OS is in dark mode. */
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* The aid-station world: a laminated-board white, ink, ONE 11-step neutral ramp (Tailwind's gray
+ * scale is replaced by it, so no stray grey exists), barrier-tape red for selection and active
+ * state only, hi-vis vest yellow for the finish time and the one primary action only. Figures
+ * and labels are set in a race-signage condensed grotesk (Archivo Narrow, tabular figures);
+ * running text in Archivo. */
+@theme {
+  --font-sans: 'Archivo', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Archivo Narrow', 'Archivo', ui-sans-serif, sans-serif;
+  --font-display: 'Archivo Narrow', 'Archivo', ui-sans-serif, sans-serif;
+
+  --color-white: #fbfaf7;
+  --color-board: #fbfaf7;
+  --color-ink: #141414;
+  --color-tape: #d22630;
+  --color-hivis: #e4f53a;
+
+  --color-gray-50: #f6f5f1;
+  --color-gray-100: #eeede8;
+  --color-gray-200: #e2e1db;
+  --color-gray-300: #cdccc5;
+  --color-gray-400: #a3a29a;
+  --color-gray-500: #6f6e68;
+  --color-gray-600: #5a5a55;
+  --color-gray-700: #454541;
+  --color-gray-800: #323230;
+  --color-gray-900: #232321;
+  --color-gray-950: #141414;
+
+  --radius-sm: 1px;
+  --radius: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 4px;
+}
+
+/* Barrier tape: the world's selection mark. A 4px red-and-white diagonal band. */
+@utility tape {
+  background-image: repeating-linear-gradient(-45deg, var(--color-tape) 0 6px, #fff 6px 12px);
+}
+/* The selected plan row, wrapped top and bottom in barrier tape. */
+.row-taped > td {
+  background:
+    repeating-linear-gradient(-45deg, var(--color-tape) 0 6px, #fff 6px 12px) top / 100% 3px no-repeat,
+    repeating-linear-gradient(-45deg, var(--color-tape) 0 6px, #fff 6px 12px) bottom / 100% 3px no-repeat,
+    #fff;
+}
+
+/* A selected zone, start to end: tape above the first row, below the last, tint between. */
+.row-tape-top > td {
+  background:
+    repeating-linear-gradient(-45deg, var(--color-tape) 0 6px, #fff 6px 12px) top / 100% 3px no-repeat,
+    #fff;
+}
+.row-tape-bottom > td {
+  background:
+    repeating-linear-gradient(-45deg, var(--color-tape) 0 6px, #fff 6px 12px) bottom / 100% 3px no-repeat,
+    #fff;
+}
+.row-tinted > td {
+  background: #fff;
+}
+
+/* Browser surfaces in the world's terms: ink on hi-vis selection, ink caret, thin ink
+   scrollbars. */
+::selection {
+  background: var(--color-hivis);
+  color: var(--color-ink);
+}
+input,
+textarea {
+  caret-color: var(--color-ink);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-gray-400) transparent;
+}
+/* The date field opens its native picker on click; the browser's calendar glyph is hidden. */
+input[type='date']::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+/* Small caps labels in the signage face. */
+@utility label-caps {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
 :root {
   color-scheme: light;
 }
@@ -20,7 +109,8 @@ body,
 @layer base {
   body {
     margin: 0;
-    @apply bg-white text-gray-900 antialiased;
+    @apply bg-board text-ink antialiased;
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -32,9 +122,9 @@ body,
 /* Hover card on the route: plain white card instead of Leaflet's default tooltip chrome. */
 /* The water-source card uses the same Map card look as the hover card. */
 .poi-popup .leaflet-popup-content-wrapper {
-  border: 1px solid rgb(229 231 235);
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+  border: 1px solid var(--color-ink);
+  border-radius: 0;
+  box-shadow: none;
 }
 .poi-popup .leaflet-popup-content {
   margin: 10px 12px;
@@ -42,16 +132,16 @@ body,
 
 .leaflet-tooltip.point-card-tooltip {
   padding: 8px 10px;
-  border: 1px solid rgb(229 231 235);
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+  border: 1px solid var(--color-ink);
+  border-radius: 0;
+  box-shadow: none;
   white-space: normal;
 }
 
-/* The road map is muted a little so the route, wind and feed colours on top carry the
-   attention. The topographic maps keep their colours: the relief is what you look at there. */
-.tiles-muted {
-  filter: saturate(0.6) brightness(1.04);
+/* Maps at full colour: the course is what you look at. A touch of extra contrast so the
+   relief and the route's grade colours both read. */
+.leaflet-tile-pane {
+  filter: saturate(1.08) contrast(1.03);
 }
 
 /* Hillshade multiplies over the topo map, darkening shadowed slopes only. */
@@ -78,11 +168,37 @@ body,
   }
 }
 
-/* On a phone the tile credits stay, in one small line where they fit, so the map keeps its
-   height. */
-@media (max-width: 639px) {
-  .leaflet-control-attribution {
-    font-size: 11px;
-    line-height: 1.3;
-  }
+/* The tile credits stay, small, so the map keeps its height. */
+.leaflet-container .leaflet-control-attribution {
+  font-size: 11px;
+  line-height: 1.3;
+  background: rgb(251 250 247 / 0.9);
+  color: var(--color-gray-700);
+}
+.leaflet-container .leaflet-control-attribution a {
+  color: var(--color-ink);
+}
+
+/* Leaflet's own chrome in the world's terms: square ink-framed zoom and credits. */
+.leaflet-bar,
+.leaflet-touch .leaflet-bar {
+  border: 1px solid var(--color-ink);
+  border-radius: 0;
+  box-shadow: none;
+}
+.leaflet-bar a,
+.leaflet-bar a:first-child,
+.leaflet-bar a:last-child {
+  border-radius: 0;
+  color: var(--color-ink);
+  background: #fff;
+}
+.leaflet-tooltip {
+  border-radius: 0;
+  border-color: var(--color-ink);
+  box-shadow: none;
+}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  border-radius: 0;
 }

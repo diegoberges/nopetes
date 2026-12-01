@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStrava } from '../state/StravaContext'
-import { useTrackContext } from '../state/TrackContext'
 
 const STRAVA_ORANGE = '#FC4C02'
 
@@ -18,30 +17,17 @@ function StravaLogo({
   )
 }
 
-/** Strava's own orange is a brand call to action: full strength only where importing is the
- * next step. With a route already loaded it steps back to a plain button with the orange logo,
- * so it doesn't outshout the plan. */
-export function StravaConnectButton({ quiet = false }: Readonly<{ quiet?: boolean }>) {
+/** Connect button in the world's square, ink-framed style; Strava's orange lives only in its
+ * logo, so the brand is recognisable without a second accent colour on the page. */
+export function StravaConnectButton() {
   const { connect } = useStrava()
-  if (quiet) {
-    return (
-      <button
-        type="button"
-        onClick={connect}
-        className="inline-flex items-center gap-1.5 rounded-md border border-gray-200 bg-white px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
-      >
-        <StravaLogo className="h-3.5 w-3.5" style={{ color: STRAVA_ORANGE }} /> Conectar con Strava
-      </button>
-    )
-  }
   return (
     <button
       type="button"
       onClick={connect}
-      className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold text-white hover:brightness-110"
-      style={{ background: STRAVA_ORANGE }}
+      className="label-caps inline-flex items-center gap-1.5 border border-ink bg-white px-2.5 py-1.5 text-[11px] text-ink hover:bg-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink pointer-coarse:py-2"
     >
-      <StravaLogo /> Conectar con Strava
+      <StravaLogo className="h-3.5 w-3.5" style={{ color: STRAVA_ORANGE }} /> Conectar con Strava
     </button>
   )
 }
@@ -50,7 +36,6 @@ export function StravaConnectButton({ quiet = false }: Readonly<{ quiet?: boolea
  * account menu once connected. */
 export function StravaAccount() {
   const { status, athlete, disconnect } = useStrava()
-  const { state } = useTrackContext()
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
 
@@ -70,9 +55,9 @@ export function StravaAccount() {
     }
   }, [open])
 
-  if (status === 'disconnected') return <StravaConnectButton quiet={state.track !== null} />
+  if (status === 'disconnected') return <StravaConnectButton />
   if (status === 'loading') {
-    return <div className="h-8 w-8 animate-pulse rounded-full bg-gray-200" aria-label="Cargando" />
+    return <div className="h-8 w-8 animate-pulse bg-gray-200" aria-label="Cargando" />
   }
 
   const name = athlete ? `${athlete.firstName} ${athlete.lastName}`.trim() : 'Strava'
@@ -85,24 +70,24 @@ export function StravaAccount() {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 rounded-full py-0.5 pr-2.5 pl-0.5 hover:bg-gray-100"
+        className="flex items-center gap-2 py-0.5 pr-1 pl-0.5 hover:text-tape focus-visible:outline-2 focus-visible:outline-ink"
       >
         <span className="relative">
           {athlete?.avatarUrl ? (
-            <img src={athlete.avatarUrl} alt="" className="h-8 w-8 rounded-full object-cover" />
+            <img src={athlete.avatarUrl} alt="" className="h-8 w-8 border border-ink object-cover" />
           ) : (
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-200 text-xs font-semibold text-gray-700">
+            <span className="label-caps flex h-8 w-8 items-center justify-center border border-ink bg-white text-xs text-ink">
               {initials}
             </span>
           )}
           <span
-            className="absolute -right-0.5 -bottom-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full text-white ring-2 ring-white"
+            className="absolute -right-1 -bottom-1 flex h-3.5 w-3.5 items-center justify-center text-white ring-2 ring-white"
             style={{ background: STRAVA_ORANGE }}
           >
             <StravaLogo className="h-2 w-2" />
           </span>
         </span>
-        <span className="hidden max-w-32 truncate text-sm font-medium text-gray-800 sm:block">
+        <span className="label-caps hidden max-w-32 truncate text-[11px] text-ink sm:block">
           {athlete?.firstName || name}
         </span>
       </button>
@@ -110,10 +95,10 @@ export function StravaAccount() {
       {open && (
         <div
           role="menu"
-          className="absolute top-full right-0 z-[1200] mt-2 w-56 rounded-lg border border-gray-200 bg-white py-1 shadow-lg"
+          className="absolute top-full right-0 z-[1200] mt-2 w-56 border border-ink bg-white py-1"
         >
-          <div className="border-b border-gray-100 px-3 py-2">
-            <p className="truncate text-sm font-semibold text-gray-900">{name}</p>
+          <div className="border-b border-gray-200 px-3 py-2">
+            <p className="label-caps truncate text-sm text-ink">{name}</p>
             <p className="text-xs text-gray-500">Conectado con Strava</p>
           </div>
           {athlete && (
@@ -122,7 +107,7 @@ export function StravaAccount() {
               href={`https://www.strava.com/athletes/${athlete.id}`}
               target="_blank"
               rel="noreferrer"
-              className="block px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+              className="block px-3 py-2 text-sm text-ink hover:bg-gray-100"
             >
               Ver perfil en Strava
             </a>
@@ -134,7 +119,7 @@ export function StravaAccount() {
               setOpen(false)
               void disconnect()
             }}
-            className="block w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-gray-50"
+            className="block w-full px-3 py-2 text-left text-sm text-tape hover:bg-gray-100"
           >
             Desconectar
           </button>

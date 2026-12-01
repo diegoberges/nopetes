@@ -16,37 +16,45 @@ export function ShortcutsHelp() {
       <button
         type="button"
         popoverTarget={SHORTCUTS_POPOVER_ID}
-        aria-label="Atajos de teclado"
-        title="Atajos de teclado (?)"
-        className="flex h-6 w-6 items-center pointer-coarse:h-9 pointer-coarse:w-9 justify-center rounded-full border border-gray-300 text-xs font-semibold text-gray-600 hover:border-gray-400 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
+        aria-label="Ayuda y atajos de teclado"
+        title="Ayuda y atajos de teclado (?)"
+        className="flex h-6 w-6 items-center pointer-coarse:h-9 pointer-coarse:w-9 justify-center border border-ink font-mono text-xs font-bold text-ink hover:bg-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink"
       >
         ?
       </button>
       <div
         id={SHORTCUTS_POPOVER_ID}
         popover="auto"
-        aria-label="Atajos de teclado"
-        className="fixed inset-auto right-4 bottom-4 m-0 w-80 rounded-lg border border-gray-200 bg-white p-4 text-xs text-gray-700 shadow-lg"
+        aria-label="Ayuda y atajos de teclado"
+        className="fixed inset-auto right-4 bottom-4 m-0 w-80 max-w-[calc(100vw-2rem)] border border-ink bg-white p-4 text-xs text-gray-700"
       >
-        <h2 className="mb-3 text-sm font-semibold text-gray-900">Atajos de teclado</h2>
-        <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-2">
-          {SHORTCUTS.map((s) => (
-            <div key={s.text} className="contents">
-              <dt className="flex gap-1">
-                {s.keys.map((k) => (
-                  <kbd
-                    key={k}
-                    className="min-w-5 rounded border border-gray-300 bg-gray-50 px-1 py-0.5 text-center font-sans text-[11px] text-gray-800"
-                  >
-                    {k}
-                  </kbd>
-                ))}
-              </dt>
-              <dd>{s.text}</dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-3 text-gray-500">Los atajos no actúan mientras escribes en un campo.</p>
+        <h2 className="label-caps mb-2 text-sm text-ink">Cómo se calcula</h2>
+        <p className="mb-4 leading-relaxed">
+          Con <strong className="label-caps text-[11px] text-ink">Ajustar ritmo al desnivel</strong> cada
+          tramo conserva su tiempo, pero se reparte según la pendiente: vas más lento subiendo y más rápido
+          bajando. Una zona de ritmo es su ritmo medio.
+        </p>
+        <div className="pointer-coarse:hidden">
+          <h2 className="label-caps mb-3 text-sm text-ink">Atajos de teclado</h2>
+          <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-2">
+            {SHORTCUTS.map((s) => (
+              <div key={s.text} className="contents">
+                <dt className="flex gap-1">
+                  {s.keys.map((k) => (
+                    <kbd
+                      key={k}
+                      className="min-w-5 border border-ink bg-white px-1 py-0.5 text-center font-mono text-[11px] font-semibold text-ink"
+                    >
+                      {k}
+                    </kbd>
+                  ))}
+                </dt>
+                <dd>{s.text}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-3 text-gray-500">Los atajos no actúan mientras escribes en un campo.</p>
+        </div>
       </div>
     </>
   )
