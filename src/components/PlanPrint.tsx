@@ -306,7 +306,7 @@ function PrintProfile({ track }: Readonly<{ track: Track }>) {
         />
       ))}
       {kmTicks.map((t) => (
-        <text key={t} x={scales.x(t)} y={PROFILE_H - 6} textAnchor="middle" fontSize={9} fill="#6b7280">
+        <text key={t} x={scales.x(t)} y={PROFILE_H - 6} textAnchor="middle" fontSize={9} fill="#6f6e68">
           {(t / 1000).toFixed(0)} km
         </text>
       ))}

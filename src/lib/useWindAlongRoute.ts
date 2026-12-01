@@ -15,6 +15,8 @@ export interface WindPoint {
   temperature: number
   humidity: number
   relative: RelativeWind | null
+  /** Direction the runner is heading here, degrees from north (null on a turn too sharp to tell). */
+  courseBearing: number | null
   /** Seconds from the start when the runner passes here. */
   eta: number
 }
@@ -49,6 +51,7 @@ export function useWindAlongRoute(): WindPoint[] {
         temperature: at.temperature,
         humidity: at.humidity,
         relative: bearing === null ? null : relativeWind(at.windFrom, bearing),
+        courseBearing: bearing,
         eta,
       })
     }

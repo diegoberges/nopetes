@@ -123,12 +123,12 @@
       "pace-even": {
         "role": "secondary",
         "displayName": "Even Slate",
-        "canonical": "#94a3b8"
+        "canonical": "#6f6e68"
       },
       "pace-even-ink": {
         "role": "secondary",
         "displayName": "Even Slate Ink",
-        "canonical": "#475569"
+        "canonical": "#454541"
       },
       "wind-head": {
         "role": "secondary",

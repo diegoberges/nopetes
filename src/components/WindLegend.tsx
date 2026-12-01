@@ -8,6 +8,19 @@ const ITEMS = [
   { key: 'cross-left', label: 'lateral' },
 ] as const
 
+/** A small copy of the map's wind disc: filled with the wind's colour, white arrow. */
+function WindSwatch({ kind }: Readonly<{ kind: 'head' | 'tail' | 'cross-left' }>) {
+  const color = RELATIVE_WIND_HEX[kind]
+  return (
+    <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full" style={{ background: color }}>
+      <svg viewBox="0 0 24 24" className="h-2.5 w-2.5" aria-hidden="true">
+        <path d="M12 2 L19 16 L12 12.5 L5 16 Z" fill="#fff" />
+        <path d="M12 12.5 V22" stroke="#fff" strokeWidth={3} strokeLinecap="round" />
+      </svg>
+    </span>
+  )
+}
+
 /** Legend for the wind arrows, bottom-left of the map just above the tile credits. Only shown
  * when the arrows are. */
 export function WindLegend() {
@@ -26,7 +39,7 @@ export function WindLegend() {
       <ul className="flex gap-3">
         {ITEMS.map(({ key, label }) => (
           <li key={key} className="flex items-center gap-1">
-            <span className="h-2.5 w-2.5 rounded-full" style={{ background: RELATIVE_WIND_HEX[key] }} />
+            <WindSwatch kind={key} />
             {label}
           </li>
         ))}

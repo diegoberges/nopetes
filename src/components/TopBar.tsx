@@ -261,7 +261,7 @@ function weatherStatusLabel(weather: WeatherContextValue, missingTime: boolean):
       return {
         text: 'previsión',
         title: 'Previsión de Open-Meteo',
-        className: 'text-green-700',
+        className: 'text-ink',
       }
     }
     if (source === 'archive') {
@@ -274,9 +274,9 @@ function weatherStatusLabel(weather: WeatherContextValue, missingTime: boolean):
     return {
       text: `media ${Math.min(...years)}–${Math.max(...years)}`,
       title: 'Aún no hay previsión para esa fecha: estimación con la media del mismo día en años anteriores',
-      className: 'text-amber-700',
+      className: 'text-gray-600 italic',
     }
   }
-  if (missingTime) return { text: 'falta la hora', className: 'text-amber-700' }
+  if (missingTime) return { text: 'falta la hora', className: 'text-tape' }
   return null
 }

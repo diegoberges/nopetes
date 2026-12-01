@@ -22,8 +22,8 @@ colors:
   pace-faster-ink: '#15803d'
   pace-slower: '#f97316'
   pace-slower-ink: '#c2410c'
-  pace-even: '#94a3b8'
-  pace-even-ink: '#475569'
+  pace-even: '#6f6e68'
+  pace-even-ink: '#454541'
   wind-head: '#ea580c'
   wind-tail: '#16a34a'
   wind-cross: '#64748b'
@@ -200,7 +200,7 @@ Black ink on an off-white board, two pieces of race kit (tape red, hi-vis yellow
 
 - **Altimeter ramp** (`grade-steep-descent` → `grade-steep`): the grade colours every race profile uses, measured over a 250 m window. Descents are blue (below −8 % and −8 to −3 %), the flat is light grey, and climbs go yellow (3–6 %), orange (6–9 %), red (9–12 %), dark red (12–15 %) and black (above 15 %). It fills the area under the elevation profile (softened to 40% at rest, full strength under the cursor and in print) and draws the route on the map, so each climb can be found on the course. On the map the pale bands use darker line variants (`descent-ink` for steep descent, `grade-descent-line`, `wind-cross` slate for the flat, `grade-gentle-line`, `grade-moderate-line`); the steeper bands keep their own colour.
 - **Faster Green** (`pace-faster`, ink `pace-faster-ink`), **Slower Orange** (`pace-slower`, ink `pace-slower-ink`), **Even Slate** (`pace-even`, ink `pace-even-ink`): a pace zone faster than, slower than or at target pace (or with no target).
-- **Headwind Orange** (`wind-head`) / **Tailwind Green** (`wind-tail`) / **Crosswind Slate** (`wind-cross`): wind arrows on the map, the profile's wind lane, the wind legend, and the "de cara / a favor / lateral" labels.
+- **Headwind Orange** (`wind-head`) / **Tailwind Green** (`wind-tail`) / **Crosswind Slate** (`wind-cross`): wind arrows on the map (as filled discs), the profile's wind lane, the wind legend, and the "de cara / a favor / lateral" labels.
 - **Banana Amber** (`feed-food`, ink `feed-food-ink`) and **Water Sky** (`feed-drink`, ink `feed-drink-ink`): food and drink feeds. Pins are filled with the colour and carry a white authored icon; on the board the icon and text use the ink variant. `feed-drink-ink` is also the ink of OpenStreetMap water sources.
 - **Climb Ink** (`climb-ink`) and **Descent Ink** (`descent-ink`): the text-safe versions of the altimeter ramp, for ascent and descent figures in the plan sheet.
 - **Shelter Umber** (`shelter-ink`): the hut mark for OpenStreetMap shelters. Summits and passes are drawn in Ink.
@@ -274,7 +274,7 @@ Flat. The chrome has no shadows at all: bars, the band, panels, cards, popovers,
 Shadows exist only on marks placed on the map, to lift them off busy tiles:
 
 - **Pin** (`box-shadow: 0 1px 3px rgba(0,0,0,.35)`): feed pins. Selected: `0 0 0 3px #fff, 0 0 0 5px #d22630`, a white gap and a tape-red ring.
-- **Disc** (`box-shadow: 0 1px 2px rgba(0,0,0,.35)`): the white discs under wind arrows and water sources.
+- **Disc** (`box-shadow: 0 1px 2px rgba(0,0,0,.35)`): the coloured wind discs and the white discs under water sources.
 - **Halo** (`filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff)`): summit, pass and shelter marks.
 
 **The Ink Frame Rule.** Anything that floats over the map is framed in 1px ink, not lifted by a shadow. Shadows belong to map marks only.
@@ -343,13 +343,13 @@ Nothing disappears; it is cancelled. A square ink-framed board strip near the bo
 
 ### Points of interest (OpenStreetMap)
 
-Drinking water, springs and taps (within 150 m of the route), summits (250 m), passes (150 m) and shelters come from OpenStreetMap through Overpass, with a mirror as fallback, cached for the session, and each kind is switched from the Capas card. They are outlined marks on the app's 16px icon grid, so they read as "on the map", not "in the plan": a hollow drop in `feed-drink-ink` on a small white disc for water, a filled ink triangle for a summit, an ink dip stroke for a pass, a hut in `shelter-ink`. The size hierarchy is fixed and the same on map and profile: planned feeds (24px pins, 30px selected) > summits, passes and shelters (14px) > water (11px). Hovering shows the name, altitude and km. A water source opens a card ("km 14.2 · a 70 m de la ruta", with a reminder to check it runs) with one action, "Añadir como avituallamiento de agua"; once added it gives way to the planned drink.
+While OpenStreetMap is being queried the layers card notes "buscando…" beside Puntos, and "sin conexión · reintentar" if it fails. Drinking water, springs and taps (within 150 m of the route), summits (250 m), passes (150 m) and shelters come from OpenStreetMap through Overpass, with a mirror as fallback, cached for the session, and each kind is switched from the Capas card. They are outlined marks on the app's 16px icon grid, so they read as "on the map", not "in the plan": a hollow drop in `feed-drink-ink` on a small white disc for water, a filled ink triangle for a summit, an ink dip stroke for a pass, a hut in `shelter-ink`. The size hierarchy is fixed and the same on map and profile: planned feeds (24px pins, 30px selected) > summits, passes and shelters (14px) > water (11px). Hovering shows the name, altitude and km. A water source opens a card ("km 14.2 · a 70 m de la ruta", with a reminder to check it runs) with one action, "Añadir como avituallamiento de agua"; once added it gives way to the planned drink.
 
 ### Map marks
 
 - **Route:** a 10px ink casing at 70%, a 7px white casing, then a 4px line in the grade line colours with butt caps, so every grade reads on any tiles.
 - **Feed pins:** circles filled with the feed colour, a 2px white border and a white icon; selected pins grow and take the tape-red ring.
-- **Wind arrows:** one per km on an 18px white disc, coloured by relative wind and sized by strength (10–15px). With "Temperatura y humedad" on, each carries a square ink-framed tag in 11px Narrow figures ("3° · 81 %"), and the arrows space further apart so tags never overlap.
+- **Wind arrows:** one per km (at least 72px apart on screen), on an 18px disc standing 16px beside the route on its right-hand side, so the line keeps its grade colours unbroken. Sized by strength (10–15px). Every disc is filled with its wind colour (orange de cara, green a favor, slate lateral) under a white arrow and a thin white ring, so how the wind hits reads at a glance from the colour and where it blows from the arrow; as a disc beside the line it never reads as part of the route's grade colours. The legend draws the same discs, and the profile's wind lane uses the same language: each segment filled with its wind colour under a white arrow, with its speed in white figures beside it where the segment has room (the unit, "km/h", sits once under the lane's "viento" label), so a breeze and a gale look different. With "Temperatura y humedad" on, a square ink-framed tag in 11px Narrow figures ("3° · 81 %") sits beside the marks at planned feeds and every 5 km, not at every arrow; the Meteo column has the rest.
 - **Hover point:** an ink dot with a 3px white ring, with the point card beside it.
 
 ### Point card (map hover)

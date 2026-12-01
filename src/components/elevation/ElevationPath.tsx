@@ -72,7 +72,7 @@ export function ElevationPath({
         const hovered = hoverDistance !== null && hoverDistance >= run.from && hoverDistance <= run.to
         return <path key={run.start} d={run.path} fill={run.color} fillOpacity={hovered ? 1 : restOpacity} />
       })}
-      <path d={linePath} fill="none" stroke="#475569" strokeWidth={1.5} strokeLinejoin="round" />
+      <path d={linePath} fill="none" stroke="#323230" strokeWidth={1.5} strokeLinejoin="round" />
     </g>
   )
 }
