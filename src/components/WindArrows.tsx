@@ -6,21 +6,26 @@ import { useWindAlongRoute, type WindPoint } from '../lib/useWindAlongRoute'
 import { RELATIVE_WIND_HEX, RELATIVE_WIND_LABEL, windText } from './weatherLabels'
 
 /** Minimum on-screen distance between two arrows, so they never pile up when zoomed out. */
-const MIN_SPACING_PX = 34
+const MIN_SPACING_PX = 72
 
+/** The arrow sits on a small white disc so it reads as a mark on top of the route, not as part
+ * of the route's grade colours (which also use orange and yellow). */
 function arrowIcon(p: WindPoint): L.DivIcon {
   const color = RELATIVE_WIND_HEX[p.relative ?? 'unknown']
-  // Bigger arrow for stronger wind (16-28 px between calm and ~40 km/h).
-  const size = Math.round(16 + Math.min(p.windSpeed, 40) * 0.3)
+  // Bigger arrow for stronger wind (10-15 px between calm and ~40 km/h) on an 18 px disc.
+  const arrow = Math.round(10 + Math.min(p.windSpeed, 40) * 0.12)
+  const disc = 18
   const rotation = (p.windFrom + 180) % 360 // point where the wind blows TO
   return L.divIcon({
     className: '',
-    iconSize: [size, size],
-    iconAnchor: [size / 2, size / 2],
-    html: `<svg viewBox="0 0 24 24" width="${size}" height="${size}" style="transform:rotate(${rotation}deg);filter:drop-shadow(0 1px 1px rgb(0 0 0 / .35))">
-      <path d="M12 2 L19 16 L12 12.5 L5 16 Z" fill="${color}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>
-      <path d="M12 12.5 V22" stroke="${color}" stroke-width="2.5" stroke-linecap="round"/>
-    </svg>`,
+    iconSize: [disc, disc],
+    iconAnchor: [disc / 2, disc / 2],
+    html: `<div style="width:${disc}px;height:${disc}px" class="flex items-center justify-center rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,.35)]">
+      <svg viewBox="0 0 24 24" width="${arrow}" height="${arrow}" style="transform:rotate(${rotation}deg)">
+        <path d="M12 2 L19 16 L12 12.5 L5 16 Z" fill="${color}" stroke-linejoin="round"/>
+        <path d="M12 12.5 V22" stroke="${color}" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>`,
   })
 }
 
