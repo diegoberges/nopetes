@@ -135,7 +135,8 @@ export function trackReducer(state: AppState, action: Action): AppState {
         zones: [],
         markers: [],
         hoverDistanceMeters: null,
-        ui: { ...state.ui, ...resetPlanUi, importPanelOpen: false, notice: notice('Ruta y plan quitados') },
+        // The import panel stays as it was: clearing from it leaves it open for the next route.
+        ui: { ...state.ui, ...resetPlanUi, notice: notice('Ruta y plan quitados') },
       }
 
     case 'CHECKPOINT':

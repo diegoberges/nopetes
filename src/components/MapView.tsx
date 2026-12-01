@@ -11,13 +11,16 @@ import {
   useMapEvents,
 } from 'react-leaflet'
 import { findNearestIndexByLatLng, interpolateAtDistance } from '../lib/geo'
-import { MAP_STYLES } from '../lib/mapStyles'
+import { mapStyleOf } from '../lib/mapStyles'
+import { segmentGrades } from '../lib/terrain'
+import { GRADE_BANDS, GRADE_COLOR_WINDOW_METERS, gradeRuns } from './gradeColors'
 import { useTrackContext } from '../state/TrackContext'
 import type { FeedMarker } from '../types/track'
 import { FEED_MARKER_STYLE, feedIconSvg } from './feedMarkers'
 import { ImportPanel } from './ImportPanel'
 import { UndoToast } from './UndoToast'
 import { PointCard } from './PointCard'
+import { PoiMarkers } from './PoiMarkers'
 import { WindArrows } from './WindArrows'
 import { WindLegend } from './WindLegend'
 import { usePointInfo } from '../lib/usePointInfo'
@@ -83,33 +86,58 @@ function useRouteHoverHandlers(): L.LeafletEventHandlerFnMap {
   )
 }
 
+/** The route drawn in the profile's grade colours, so each climb and descent can be found on
+ * the course. Blocks are merged the same way as on the profile (at least 200 m). */
 function RoutePolyline() {
   const { state } = useTrackContext()
   const hoverHandlers = useRouteHoverHandlers()
+  const track = state.track
 
-  const positions = useMemo<[number, number][]>(
-    () => state.track?.points.map((p) => [p.lat, p.lon]) ?? [],
-    [state.track],
-  )
+  const { positions, runs } = useMemo(() => {
+    if (!track) return { positions: [] as [number, number][], runs: [] }
+    const positions = track.points.map((p): [number, number] => [p.lat, p.lon])
+    const grades = segmentGrades(track.points, GRADE_COLOR_WINDOW_METERS)
+    const runs = gradeRuns(
+      track.points.map((p) => p.distance),
+      grades,
+      MAP_GRADE_RUN_METERS,
+    ).map((r) => ({
+      key: r.start,
+      color: GRADE_BANDS[r.band].mapColor,
+      positions: positions.slice(r.start, r.end + 1),
+    }))
+    return { positions, runs }
+  }, [track])
 
   if (positions.length === 0) return null
 
   return (
     <>
-      {/* White casing so the route reads well on any tile style. */}
+      {/* Dark hairline and white casing so every grade colour reads on any tile style. */}
       <Polyline
         positions={positions}
         interactive={false}
-        pathOptions={{ color: '#fff', weight: 7, opacity: 0.9 }}
+        pathOptions={{ color: '#1e293b', weight: 9, opacity: 0.35 }}
       />
       <Polyline
         positions={positions}
-        eventHandlers={hoverHandlers}
-        pathOptions={{ color: '#475569', weight: 4 }}
+        interactive={false}
+        pathOptions={{ color: '#fff', weight: 7, opacity: 0.95 }}
       />
+      {runs.map((run) => (
+        <Polyline
+          key={run.key}
+          positions={run.positions}
+          eventHandlers={hoverHandlers}
+          pathOptions={{ color: run.color, weight: 4, lineCap: 'butt' }}
+        />
+      ))}
     </>
   )
 }
+
+/** Shortest grade block drawn on the map route. */
+const MAP_GRADE_RUN_METERS = 200
 
 type CardDirection = 'top' | 'bottom' | 'left' | 'right'
 /** Room the point card needs (px) before it flips to another side of the point. */
@@ -211,7 +239,7 @@ function CompactAttribution() {
 
 export function MapView() {
   const { state } = useTrackContext()
-  const style = MAP_STYLES[state.settings.mapStyle]
+  const style = mapStyleOf(state.settings.mapStyle)
 
   return (
     <div className="relative isolate z-0 min-h-0 flex-1">
@@ -223,12 +251,26 @@ export function MapView() {
           attribution={style.attribution}
           maxZoom={style.maxZoom}
           maxNativeZoom={style.maxNativeZoom}
-          subdomains={style.subdomains}
+          // Leaflet breaks on an explicit `subdomains: undefined`; IGN has none.
+          {...(style.subdomains ? { subdomains: style.subdomains } : {})}
+          className={style.className}
         />
+        {style.overlay && (
+          <TileLayer
+            key={`${state.settings.mapStyle}-overlay`}
+            url={style.overlay.url}
+            attribution={style.overlay.attribution}
+            maxZoom={style.overlay.maxZoom}
+            maxNativeZoom={style.overlay.maxNativeZoom}
+            className={style.overlay.className}
+            opacity={style.overlay.opacity}
+          />
+        )}
         <FitBoundsOnLoad trackId={state.track?.id ?? null} />
         <DeselectOnMapClick />
         <RoutePolyline />
         <WindArrows />
+        <PoiMarkers />
         <HoverPositionMarker />
         <FeedMarkerPins />
       </MapContainer>

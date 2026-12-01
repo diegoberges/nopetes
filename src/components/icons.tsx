@@ -1,5 +1,6 @@
 import type { FeedMarkerType } from '../types/track'
 import { FEED_ICON_PATH } from './feedMarkers'
+import { POI_PATH } from './poiMarks'
 
 /** The app's few icons, drawn on one 16×16 grid: filled shapes for the feeds (they sit inside
  * coloured pins; paths in feedMarkers.ts), a 1.75px round stroke for actions. */
@@ -30,5 +31,14 @@ export function CloseButton({ label, onClick }: { label: string; onClick: () => 
     >
       <CloseIcon />
     </button>
+  )
+}
+
+/** A water source near the route (hollow drop, so it doesn't read as a planned drink). */
+export function WaterSourceIcon({ className = 'h-3 w-3' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" className={className} aria-hidden="true" focusable="false">
+      <path d={POI_PATH.water} fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinejoin="round" />
+    </svg>
   )
 }

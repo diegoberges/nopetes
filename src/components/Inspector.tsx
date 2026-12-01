@@ -1,3 +1,5 @@
+import { createPortal } from 'react-dom'
+import { useMediaQuery } from '../lib/useMediaQuery'
 import { TextInput } from 'flowbite-react'
 import type { ReactNode } from 'react'
 import {
@@ -50,6 +52,8 @@ export function Inspector() {
   return marker ? <MarkerInspector key={sel.id} marker={marker} /> : null
 }
 
+/** The inspector: a floating panel over the map's top-right corner on desktop, a sheet docked
+ * to the bottom of the screen on a phone (over the band, with close and delete within reach). */
 function Panel({
   title,
   label,
@@ -63,24 +67,32 @@ function Panel({
   children: ReactNode
 }) {
   const { dispatch } = useTrackContext()
-  return (
+  // On a phone the sheet leaves the map (whose stacking context keeps Leaflet's layers in) so
+  // it can sit over the band below.
+  const docked = useMediaQuery('(max-width: 639px)')
+  const panel = (
     <aside
       data-inspector
       aria-label={typeof title === 'string' ? title : (label ?? 'Editar')}
-      className="absolute top-14 right-3 z-[1000] w-72 rounded-lg border border-gray-200 bg-white/95 shadow-lg backdrop-blur"
+      className="fixed inset-x-0 bottom-0 z-[1200] flex max-h-[70dvh] flex-col rounded-t-xl border-t border-gray-200 bg-white shadow-[0_-8px_24px_rgba(15,23,42,0.12)] sm:absolute sm:inset-x-auto sm:top-14 sm:right-3 sm:bottom-auto sm:z-[1000] sm:max-h-[calc(100%-4.5rem)] sm:w-72 sm:rounded-lg sm:border sm:bg-white/95 sm:shadow-lg sm:backdrop-blur"
     >
-      <div className="flex items-center justify-between border-b border-gray-100 px-3 py-2">
+      <div className="flex shrink-0 items-center justify-between border-b border-gray-100 px-3 py-2">
         <h2 className="text-sm font-semibold text-gray-900">{title}</h2>
         <CloseButton label="Cerrar" onClick={() => dispatch({ type: 'SELECT', selection: null })} />
       </div>
-      <div className="space-y-3 p-3">{children}</div>
-      <div className="flex justify-end border-t border-gray-100 px-3 py-2">
-        <button type="button" className="text-xs font-medium text-red-600 hover:underline" onClick={onDelete}>
+      <div className="min-h-0 space-y-3 overflow-y-auto p-3">{children}</div>
+      <div className="flex shrink-0 justify-end border-t border-gray-100 px-3 py-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <button
+          type="button"
+          className="rounded-md px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-blue-600 pointer-coarse:px-3 pointer-coarse:py-2"
+          onClick={onDelete}
+        >
           Eliminar
         </button>
       </div>
     </aside>
   )
+  return docked ? createPortal(panel, document.body) : panel
 }
 
 function Field({ label, children }: { label: string; children: ReactNode }) {

@@ -1,0 +1,22 @@
+import type { PoiKind } from '../lib/pois'
+
+/** POI marks on the same 16px grid as the feed icons, but drawn as outlines so they read as
+ * "on the map", not "in the plan": a hollow drop for water, a triangle for a summit, a dip
+ * between two slopes for a pass. */
+export const POI_PATH: Record<PoiKind, string> = {
+  water: 'M8 2.2C6.8 3.8 4 7.3 4 9.9a4 4 0 0 0 8 0C12 7.3 9.2 3.8 8 2.2Z',
+  peak: 'M8 3.2 13.6 12.8H2.4Z',
+  pass: 'M1.8 5.2c2 0 2.8 1.6 3.6 3.4.7 1.5 1.3 2.6 2.6 2.6s1.9-1.1 2.6-2.6c.8-1.8 1.6-3.4 3.6-3.4',
+}
+
+export const POI_INK: Record<PoiKind, string> = { water: '#0369a1', peak: '#44403c', pass: '#44403c' }
+
+/** The mark as an SVG string for Leaflet's HTML markers. */
+export function poiSvg(kind: PoiKind, size: number): string {
+  const ink = POI_INK[kind]
+  const paint =
+    kind === 'pass'
+      ? `fill="none" stroke="${ink}" stroke-width="1.75" stroke-linecap="round"`
+      : `fill="${kind === 'peak' ? ink : '#fff'}" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"`
+  return `<svg viewBox="0 0 16 16" width="${size}" height="${size}" aria-hidden="true"><path d="${POI_PATH[kind]}" ${paint}/></svg>`
+}

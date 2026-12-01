@@ -1,10 +1,8 @@
 import { useTrackContext } from '../state/TrackContext'
+import { MAP_STYLES } from '../lib/mapStyles'
 import type { MapStyleId } from '../types/track'
 
-const STYLES: { id: MapStyleId; label: string }[] = [
-  { id: 'road', label: 'Asfalto' },
-  { id: 'trail', label: 'Trail' },
-]
+const STYLES = Object.entries(MAP_STYLES).map(([id, style]) => ({ id: id as MapStyleId, label: style.label }))
 
 export function MapStyleSwitch() {
   const { state, dispatch } = useTrackContext()

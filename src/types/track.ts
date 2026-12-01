@@ -43,7 +43,7 @@ export interface PaceZone {
   label?: string
 }
 
-export type MapStyleId = 'road' | 'trail'
+export type MapStyleId = 'road' | 'trail' | 'ign'
 
 export interface AppSettings {
   globalPaceSecPerKm: number | null
