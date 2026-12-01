@@ -188,8 +188,13 @@ export function milestoneText(m: PlanMilestone): string {
 
 /** "Fuente del Pino (a 60 m)": where to drink, and how far off the route. */
 export function waterSourceText(m: { name?: string; offset: number }): string {
-  const where = m.offset >= 20 ? ` (a ${Math.round(m.offset / 10) * 10} m)` : ''
-  return `${m.name ?? 'Fuente'}${where}`
+  const { name, where } = waterSourceParts(m)
+  return where ? `${name} ${where}` : name
+}
+
+/** The name and the "(a 60 m)" part separately, so the distance never wraps on its own. */
+export function waterSourceParts(m: { name?: string; offset: number }): { name: string; where: string } {
+  return { name: m.name ?? 'Fuente', where: m.offset >= 20 ? `(a ${Math.round(m.offset / 10) * 10} m)` : '' }
 }
 
 /** "8.3" style km with one decimal, as on the profile axis. */
