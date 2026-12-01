@@ -1,7 +1,7 @@
 ---
 version: 1
-slug: "src-app-tsx"
-primary_target: "src/App.tsx"
+slug: 'src-app-tsx'
+primary_target: 'src/App.tsx'
 related_targets: []
 ---
 
@@ -24,4 +24,5 @@ FORM: Mesa de avituallamiento (aid-station placard and barrier tape), position 7
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
 ## Unresolved
+
 - Contour lines are baked into OpenTopoMap; a separate contour toggle needs its own tile source.
