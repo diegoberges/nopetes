@@ -13,7 +13,12 @@ export function loadInitialState(): AppState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     // First visit: open the import panel straight away, loading a route is the only first step.
-    if (!raw) return { ...initialAppState, ui: { ...initialAppState.ui, importPanelOpen: true } }
+    // Not on a phone, where the panel is a sheet that would cover the first steps; there the
+    // band's own "Importar ruta" button opens it.
+    if (!raw) {
+      const phone = window.matchMedia?.('(max-width: 639px)').matches ?? false
+      return { ...initialAppState, ui: { ...initialAppState.ui, importPanelOpen: !phone } }
+    }
     const parsed = JSON.parse(raw) as Partial<PersistedAppState> | null
     if (!parsed || typeof parsed !== 'object') return initialAppState
     const track = parsed.track ?? null

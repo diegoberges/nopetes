@@ -464,7 +464,7 @@ function FirstSteps() {
   const { state, dispatch } = useTrackContext()
   return (
     <section
-      className={`${SECTION_CLASS} ${BAND_HEIGHT.profile} items-center justify-center overflow-y-auto px-4 py-4`}
+      className={`${SECTION_CLASS} ${BAND_HEIGHT.profile} items-center overflow-y-auto px-4 pt-6 pb-4 sm:pt-8`}
     >
       <div className="w-full max-w-3xl">
         <ol className="grid gap-x-8 gap-y-3 sm:grid-cols-3">
