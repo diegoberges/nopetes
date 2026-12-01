@@ -5,7 +5,7 @@ export function AxesGrid({ scales }: { scales: ProfileScales }) {
   const yTicks = scales.y.ticks(Math.max(2, Math.floor((scales.bottom - scales.top) / 40)))
 
   return (
-    <g className="pointer-events-none fill-gray-400 text-[10px] text-gray-400">
+    <g className="pointer-events-none fill-gray-500 text-[10px] text-gray-400">
       {yTicks.map((tick) => (
         <g key={`y-${tick}`}>
           <line

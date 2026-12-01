@@ -14,7 +14,7 @@ import { findNearestIndexByLatLng, interpolateAtDistance } from '../lib/geo'
 import { MAP_STYLES } from '../lib/mapStyles'
 import { useTrackContext } from '../state/TrackContext'
 import type { FeedMarker } from '../types/track'
-import { FEED_MARKER_STYLE } from './feedMarkers'
+import { FEED_MARKER_STYLE, feedIconSvg } from './feedMarkers'
 import { ImportPanel } from './ImportPanel'
 import { UndoToast } from './UndoToast'
 import { PointCard } from './PointCard'
@@ -25,13 +25,13 @@ import { Inspector } from './Inspector'
 import { MapStyleSwitch } from './MapStyleSwitch'
 
 function feedIcon(type: FeedMarker['type'], selected: boolean): L.DivIcon {
-  const { glyph, color } = FEED_MARKER_STYLE[type]
+  const { color } = FEED_MARKER_STYLE[type]
   const size = selected ? 30 : 24
   const ring = selected
     ? 'box-shadow:0 0 0 3px #fff,0 0 0 5px #2563eb;'
     : 'box-shadow:0 1px 3px rgba(0,0,0,.35);'
   return L.divIcon({
-    html: `<div style="width:${size}px;height:${size}px;background:${color};${ring}" class="flex items-center justify-center rounded-full border-2 border-white text-xs">${glyph}</div>`,
+    html: `<div style="width:${size}px;height:${size}px;background:${color};${ring}" class="flex items-center justify-center rounded-full border-2 border-white">${feedIconSvg(type, selected ? 16 : 13, '#fff')}</div>`,
     className: '',
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],

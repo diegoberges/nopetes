@@ -25,6 +25,7 @@ import { useSplitInterval } from '../lib/useSplitInterval'
 import { PlanActions } from './PlanPrint'
 import { PlanSheetTable } from './PlanSheet'
 import { GRADE_BANDS, GRADE_COLOR_WINDOW_METERS } from './gradeColors'
+import { FeedIcon } from './icons'
 import { ShortcutsHelp } from './ShortcutsHelp'
 import { ToolButton } from './ui'
 import { WindArrow } from './WeatherBits'
@@ -209,7 +210,10 @@ export function Timeline() {
             </ToolButton>
             {(['food', 'drink'] as const).map((type) => (
               <ToolButton key={type} toggle active={tool === type} onClick={() => toggleTool(type)}>
-                {FEED_MARKER_STYLE[type].glyph} {FEED_MARKER_STYLE[type].label}
+                <span style={{ color: tool === type ? undefined : FEED_MARKER_STYLE[type].ink }}>
+                  <FeedIcon type={type} />
+                </span>
+                {FEED_MARKER_STYLE[type].label}
               </ToolButton>
             ))}
             <label
@@ -492,7 +496,7 @@ function BandTabs({ view, onChange }: Readonly<{ view: BandView; onChange: (v: B
             aria-controls={`band-panel-${v.id}`}
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(v.id)}
-            className={`rounded px-3 py-1 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 ${
+            className={`rounded px-3 py-1 text-xs font-medium pointer-coarse:py-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 ${
               active ? 'bg-gray-900 text-white' : 'text-gray-600 hover:text-gray-900'
             }`}
           >
@@ -523,7 +527,7 @@ function SplitSelector({
               aria-pressed={active}
               aria-label={`Parciales cada ${m / 1000} km`}
               onClick={() => onChange(m)}
-              className={`rounded px-2 py-0.5 font-mono font-medium tabular-nums focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 ${
+              className={`rounded px-2 py-0.5 font-mono font-medium tabular-nums pointer-coarse:px-3 pointer-coarse:py-2 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 ${
                 active ? 'bg-gray-900 text-white' : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -562,7 +566,7 @@ function GradeLegend() {
 function Readout({ label, value, className = '' }: { label: string; value: string; className?: string }) {
   return (
     <div className={`flex items-baseline gap-1 ${className}`}>
-      <dt className="text-gray-400">{label}</dt>
+      <dt className="text-gray-500">{label}</dt>
       <dd>{value}</dd>
     </div>
   )

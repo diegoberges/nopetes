@@ -1,6 +1,6 @@
 import { useTrackContext } from '../../state/TrackContext'
 import type { FeedMarker } from '../../types/track'
-import { FEED_MARKER_STYLE } from '../feedMarkers'
+import { FEED_ICON_PATH, FEED_MARKER_STYLE } from '../feedMarkers'
 import { startHorizontalDrag } from './drag'
 import type { ProfileScales } from './scales'
 
@@ -27,6 +27,7 @@ export function MarkerPins({ scales }: { scales: ProfileScales }) {
         const x = scales.x(marker.distanceMeters)
         const style = FEED_MARKER_STYLE[marker.type]
         const selected = marker.id === selectedId
+        const iconSize = selected ? 13 : 11
         return (
           <g key={marker.id} className="cursor-grab" onPointerDown={(e) => startDrag(marker, e)}>
             <title>{marker.label || style.label}</title>
@@ -47,9 +48,12 @@ export function MarkerPins({ scales }: { scales: ProfileScales }) {
               stroke="white"
               strokeWidth={selected ? 2.5 : 1.5}
             />
-            <text x={x} y={pinY} textAnchor="middle" dominantBaseline="central" fontSize={10}>
-              {style.glyph}
-            </text>
+            <path
+              d={FEED_ICON_PATH[marker.type]}
+              fill="white"
+              transform={`translate(${x - iconSize / 2} ${pinY - iconSize / 2}) scale(${iconSize / 16})`}
+              className="pointer-events-none"
+            />
           </g>
         )
       })}

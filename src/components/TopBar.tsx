@@ -238,7 +238,7 @@ interface StatusLabel {
 
 /** Short note next to "Salida" telling where the weather numbers come from (or why not). */
 function weatherStatusLabel(weather: WeatherContextValue, missingTime: boolean): StatusLabel | null {
-  if (weather.status === 'loading') return { text: 'cargando tiempo…', className: 'text-gray-400' }
+  if (weather.status === 'loading') return { text: 'cargando tiempo…', className: 'text-gray-500' }
   if (weather.status === 'error') {
     return { text: 'sin tiempo', title: weather.error ?? undefined, className: 'text-red-700' }
   }
@@ -264,6 +264,6 @@ function weatherStatusLabel(weather: WeatherContextValue, missingTime: boolean):
       className: 'text-amber-600',
     }
   }
-  if (missingTime) return { text: 'falta la hora', className: 'text-gray-400' }
+  if (missingTime) return { text: 'falta la hora', className: 'text-amber-700' }
   return null
 }

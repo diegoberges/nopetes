@@ -18,7 +18,7 @@ export function ShortcutsHelp() {
         popoverTarget={SHORTCUTS_POPOVER_ID}
         aria-label="Atajos de teclado"
         title="Atajos de teclado (?)"
-        className="flex h-6 w-6 items-center justify-center rounded-full border border-gray-300 text-xs font-semibold text-gray-600 hover:border-gray-400 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
+        className="flex h-6 w-6 items-center pointer-coarse:h-9 pointer-coarse:w-9 justify-center rounded-full border border-gray-300 text-xs font-semibold text-gray-600 hover:border-gray-400 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600"
       >
         ?
       </button>

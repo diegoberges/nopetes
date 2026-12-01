@@ -15,6 +15,7 @@ import { useTrackContext } from '../state/TrackContext'
 import type { FeedMarker, PaceZone } from '../types/track'
 import { CommitInput } from './CommitInput'
 import { FEED_MARKER_STYLE } from './feedMarkers'
+import { CloseButton, FeedIcon } from './icons'
 import { ToolButton } from './ui'
 
 const COMPARISON_TEXT = {
@@ -51,10 +52,13 @@ export function Inspector() {
 
 function Panel({
   title,
+  label,
   onDelete,
   children,
 }: {
   title: ReactNode
+  /** Accessible name when `title` isn't plain text. */
+  label?: string
   onDelete: () => void
   children: ReactNode
 }) {
@@ -62,19 +66,12 @@ function Panel({
   return (
     <aside
       data-inspector
-      aria-label={typeof title === 'string' ? title : 'Editar'}
+      aria-label={typeof title === 'string' ? title : (label ?? 'Editar')}
       className="absolute top-14 right-3 z-[1000] w-72 rounded-lg border border-gray-200 bg-white/95 shadow-lg backdrop-blur"
     >
       <div className="flex items-center justify-between border-b border-gray-100 px-3 py-2">
         <h2 className="text-sm font-semibold text-gray-900">{title}</h2>
-        <button
-          type="button"
-          aria-label="Cerrar"
-          className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
-          onClick={() => dispatch({ type: 'SELECT', selection: null })}
-        >
-          ✕
-        </button>
+        <CloseButton label="Cerrar" onClick={() => dispatch({ type: 'SELECT', selection: null })} />
       </div>
       <div className="space-y-3 p-3">{children}</div>
       <div className="flex justify-end border-t border-gray-100 px-3 py-2">
@@ -217,13 +214,22 @@ function MarkerInspector({ marker }: { marker: FeedMarker }) {
 
   return (
     <Panel
-      title={`${style.glyph} ${style.label}`}
+      title={
+        <span className="flex items-center gap-2" style={{ color: style.ink }}>
+          <FeedIcon type={marker.type} />
+          <span className="text-gray-900">{style.label}</span>
+        </span>
+      }
+      label={style.label}
       onDelete={() => dispatch({ type: 'REMOVE_MARKER', id: marker.id })}
     >
       <div className="flex gap-2">
         {(['food', 'drink'] as const).map((type) => (
           <ToolButton key={type} toggle active={marker.type === type} onClick={() => update({ type })}>
-            {FEED_MARKER_STYLE[type].glyph} {FEED_MARKER_STYLE[type].label}
+            <span style={{ color: marker.type === type ? undefined : FEED_MARKER_STYLE[type].ink }}>
+              <FeedIcon type={type} />
+            </span>
+            {FEED_MARKER_STYLE[type].label}
           </ToolButton>
         ))}
       </div>
