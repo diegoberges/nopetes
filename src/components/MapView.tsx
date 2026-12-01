@@ -185,6 +185,7 @@ function HoverPositionMarker() {
           permanent
           direction={direction}
           offset={CARD_OFFSET[direction]}
+          opacity={1}
           className="point-card-tooltip"
         >
           <PointCard info={info} />

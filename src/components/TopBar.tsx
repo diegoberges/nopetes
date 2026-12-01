@@ -44,8 +44,11 @@ export function TopBar() {
             aria-expanded={state.ui.importPanelOpen}
             aria-haspopup="dialog"
             onClick={togglePanel}
-            className={`label-caps shrink-0 border-b-[1.5px] border-ink pb-0.5 text-[11px] text-ink hover:border-tape pointer-coarse:py-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink ${
-              state.ui.importPanelOpen ? 'border-tape' : ''
+            // While its panel is open the underline becomes barrier tape: the active mark.
+            className={`label-caps relative shrink-0 pb-0.5 text-[11px] text-ink pointer-coarse:py-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink ${
+              state.ui.importPanelOpen
+                ? 'after:tape after:absolute after:inset-x-0 after:-bottom-1 after:h-1'
+                : 'border-b-[1.5px] border-ink hover:border-tape'
             }`}
           >
             Cambiar ruta
