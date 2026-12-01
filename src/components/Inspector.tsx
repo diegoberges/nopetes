@@ -10,7 +10,7 @@ import {
   parsePaceInput,
 } from '../lib/pace'
 import { formatClock } from '../lib/plan'
-import { formatRowKm, passageText } from '../lib/planSheet'
+import { passageText } from '../lib/planSheet'
 import { usePlan } from '../lib/usePlan'
 import { MIN_ZONE_LENGTH_METERS } from '../lib/zones'
 import { useTrackContext } from '../state/TrackContext'
@@ -134,12 +134,12 @@ function ZoneInspector({
             Zona <span className="font-mono tabular-nums">{formatPace(zone.paceSecPerKm)}</span>
             <span className="font-normal text-gray-500">
               {' '}
-              · km {formatRowKm(zone.startDistanceMeters)}–{formatRowKm(zone.endDistanceMeters)}
+              · km {formatKm(zone.startDistanceMeters / 1000)}–{formatKm(zone.endDistanceMeters / 1000)}
             </span>
           </span>
         </span>
       }
-      label={`Zona ${formatPace(zone.paceSecPerKm)}, km ${formatRowKm(zone.startDistanceMeters)} a ${formatRowKm(zone.endDistanceMeters)}`}
+      label={`Zona ${formatPace(zone.paceSecPerKm)}, km ${formatKm(zone.startDistanceMeters / 1000)} a ${formatKm(zone.endDistanceMeters / 1000)}`}
       onDelete={() => dispatch({ type: 'REMOVE_ZONE', id: zone.id })}
     >
       <div className="grid grid-cols-2 gap-2">
@@ -187,7 +187,7 @@ function ZoneInspector({
           value={zone.paceSecPerKm}
           format={formatPace}
           parse={parsePaceInput}
-          invalidMessage="Usa min:seg por km, como 5:30"
+          invalidMessage="Escribe min:seg por km, como 5:30 o 5,30"
           onCommit={(sec) => update({ paceSecPerKm: sec })}
         />
       </Field>
@@ -264,11 +264,11 @@ function MarkerInspector({ marker }: { marker: FeedMarker }) {
           <FeedIcon type={marker.type} />
           <span className="text-gray-900">
             {style.label}
-            <span className="font-normal text-gray-500"> · km {formatRowKm(marker.distanceMeters)}</span>
+            <span className="font-normal text-gray-500"> · km {formatKm(marker.distanceMeters / 1000)}</span>
           </span>
         </span>
       }
-      label={`${style.label}, km ${formatRowKm(marker.distanceMeters)}`}
+      label={`${style.label}, km ${formatKm(marker.distanceMeters / 1000)}`}
       onDelete={() => dispatch({ type: 'REMOVE_MARKER', id: marker.id })}
     >
       {/* Comida | Agua is a choice between two values: the segmented switch, like Perfil | Plan. */}

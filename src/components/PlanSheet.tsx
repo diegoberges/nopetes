@@ -87,8 +87,11 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
               {/* What the row is comes right after when you get there; the figures follow. */}
               <Th className="pl-4 sm:w-72 sm:pl-6">Hito</Th>
               {raceStart && <Th className="hidden w-20 text-right sm:table-cell">Acumulado</Th>}
-              <Th className="hidden w-20 text-right sm:table-cell" title="Ritmo medio desde la fila anterior">
-                Ritmo tramo
+              <Th
+                className="hidden w-20 text-right sm:table-cell"
+                title="Ritmo medio desde la fila anterior hasta esta"
+              >
+                Ritmo hasta aquí
               </Th>
               <Th
                 className="w-24 pr-4 text-right sm:w-28"
