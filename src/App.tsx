@@ -32,7 +32,7 @@ function useKeyboardShortcuts() {
         if (importPanelOpen) dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: false })
         else if (tool) dispatch({ type: 'SET_TOOL', tool: null })
         else if (selection) dispatch({ type: 'SELECT', selection: null })
-      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selection) {
+      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selection && selection.kind !== 'poi') {
         e.preventDefault()
         dispatch(
           selection.kind === 'zone'
@@ -50,9 +50,24 @@ function PlannerLayout() {
   useKeyboardShortcuts()
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
+      {/* First Tab stop: jump past the figures, map and layers straight to the plan. */}
+      <a
+        href="#band-tab-plan"
+        onClick={(e) => {
+          e.preventDefault()
+          const row = document.querySelector<HTMLElement>('tbody tr[tabindex]')
+          ;(row ?? document.getElementById('band-tab-plan'))?.focus()
+        }}
+        className="label-caps sr-only z-[3000] bg-hivis px-3 py-2 text-xs text-ink focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        Ir al plan
+      </a>
       <TopBar />
-      <MapView />
-      <Timeline />
+      {/* The course and the plan: the page's main region for assistive tech. */}
+      <main className="contents">
+        <MapView />
+        <Timeline />
+      </main>
       <GpxDropZone />
     </div>
   )

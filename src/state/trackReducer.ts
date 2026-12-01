@@ -170,7 +170,9 @@ export function trackReducer(state: AppState, action: Action): AppState {
         sel &&
         (sel.kind === 'zone'
           ? previous.zones.some((z) => z.id === sel.id)
-          : previous.markers.some((m) => m.id === sel.id))
+          : sel.kind === 'marker'
+            ? previous.markers.some((m) => m.id === sel.id)
+            : true)
       return {
         ...state,
         ...previous,

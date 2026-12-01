@@ -138,16 +138,6 @@ body,
 }
 
 /* Hover card on the route: plain white card instead of Leaflet's default tooltip chrome. */
-/* The water-source card uses the same Map card look as the hover card. */
-.poi-popup .leaflet-popup-content-wrapper {
-  border: 1px solid var(--color-ink);
-  border-radius: 0;
-  box-shadow: none;
-}
-.poi-popup .leaflet-popup-content {
-  margin: 10px 12px;
-}
-
 .leaflet-tooltip.point-card-tooltip {
   padding: 8px 10px;
   background: var(--color-board);

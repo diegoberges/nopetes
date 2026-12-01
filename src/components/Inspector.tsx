@@ -11,7 +11,9 @@ import {
 } from '../lib/pace'
 import { formatClock } from '../lib/plan'
 import { passageText } from '../lib/planSheet'
+import { poiLabel } from '../lib/pois'
 import { usePlan } from '../lib/usePlan'
+import { usePois } from '../lib/usePois'
 import { MIN_ZONE_LENGTH_METERS } from '../lib/zones'
 import { useTrackContext } from '../state/TrackContext'
 import { raceStartOf } from '../state/trackReducer'
@@ -19,7 +21,7 @@ import type { FeedMarker, PaceZone } from '../types/track'
 import { CommitInput } from './CommitInput'
 import { fieldClass, segmentClass } from './fieldStyles'
 import { FEED_MARKER_STYLE } from './feedMarkers'
-import { CloseButton, FeedIcon } from './icons'
+import { CloseButton, FeedIcon, WaterSourceIcon } from './icons'
 
 const COMPARISON_TEXT = {
   faster: 'Más rápido que el objetivo',
@@ -48,6 +50,8 @@ export function Inspector() {
     )
   }
 
+  if (sel.kind === 'poi') return <WaterSourceInspector key={sel.id} id={sel.id} />
+
   const marker = state.markers.find((m) => m.id === sel.id)
   return marker ? <MarkerInspector key={sel.id} marker={marker} /> : null
 }
@@ -63,7 +67,8 @@ function Panel({
   title: ReactNode
   /** Accessible name when `title` isn't plain text. */
   label?: string
-  onDelete: () => void
+  /** Plan items can be removed; a water source isn't in the plan, so it has no delete. */
+  onDelete?: () => void
   children: ReactNode
 }) {
   const { dispatch } = useTrackContext()
@@ -81,15 +86,17 @@ function Panel({
         <CloseButton label="Cerrar" onClick={() => dispatch({ type: 'SELECT', selection: null })} />
       </div>
       <div className="min-h-0 space-y-4 overflow-y-auto px-4 py-3">{children}</div>
-      <div className="flex shrink-0 justify-end border-t border-gray-200 px-4 py-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-        <button
-          type="button"
-          className="label-caps px-2 py-1 text-[11px] text-tape hover:underline focus-visible:outline-2 focus-visible:outline-ink pointer-coarse:px-3 pointer-coarse:py-2"
-          onClick={onDelete}
-        >
-          Eliminar
-        </button>
-      </div>
+      {onDelete && (
+        <div className="flex shrink-0 justify-end border-t border-gray-200 px-4 py-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+          <button
+            type="button"
+            className="label-caps px-2 py-1 text-[11px] text-tape hover:underline focus-visible:outline-2 focus-visible:outline-ink pointer-coarse:px-3 pointer-coarse:py-2"
+            onClick={onDelete}
+          >
+            Eliminar
+          </button>
+        </div>
+      )}
     </aside>
   )
   return docked ? createPortal(panel, document.body) : panel
@@ -320,6 +327,63 @@ function MarkerInspector({ marker }: { marker: FeedMarker }) {
           onBlur={(e) => update({ label: e.target.value.trim() || undefined })}
         />
       </Field>
+    </Panel>
+  )
+}
+
+/** A water source from OpenStreetMap, in the inspector's anatomy (a floating card on desktop,
+ * a sheet on a phone): what it is, when you'd pass it, and one action to plan a drink there.
+ * Adding it closes the card and selects the new drink. */
+function WaterSourceInspector({ id }: Readonly<{ id: string }>) {
+  const { state, dispatch } = useTrackContext()
+  const { pois } = usePois()
+  const { etaAt } = usePlan()
+  const poi = pois.find((p) => p.id === id)
+  if (!poi) return null
+  const eta = etaAt(poi.distance)
+  const raceStart = raceStartOf(state.settings)
+  return (
+    <Panel
+      title={
+        <span className="flex items-center gap-2" style={{ color: FEED_MARKER_STYLE.drink.ink }}>
+          <WaterSourceIcon className="h-3.5 w-3.5" />
+          <span className="text-ink">{poiLabel(poi)}</span>
+        </span>
+      }
+      label={`${poiLabel(poi)}, fuente cercana`}
+    >
+      <dl className="grid grid-cols-2 gap-3">
+        <div>
+          <dt className="label-caps text-[11px] text-gray-600">Km</dt>
+          <dd className="font-mono text-base font-semibold text-ink">{formatKm(poi.distance / 1000)}</dd>
+        </div>
+        <div>
+          <dt className="label-caps text-[11px] text-gray-600">
+            {raceStart ? 'Hora de paso' : 'Paso estimado'}
+          </dt>
+          <dd className="font-mono text-base font-semibold text-ink">{passageText(eta, raceStart)}</dd>
+        </div>
+      </dl>
+      <p className="text-xs text-gray-600">
+        A {poi.offset} m de la ruta. Según OpenStreetMap: comprueba que corre antes de contar con ella.
+      </p>
+      <button
+        type="button"
+        onClick={() =>
+          dispatch({
+            type: 'ADD_MARKER',
+            marker: {
+              id: crypto.randomUUID(),
+              type: 'drink',
+              distanceMeters: poi.distance,
+              label: poi.name ?? 'Fuente',
+            },
+          })
+        }
+        className="label-caps w-full border border-ink bg-white px-2.5 py-2 text-[11px] text-ink hover:bg-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink pointer-coarse:min-h-11"
+      >
+        Añadir como avituallamiento de agua
+      </button>
     </Panel>
   )
 }

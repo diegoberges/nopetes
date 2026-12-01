@@ -7,11 +7,13 @@ export const RELATIVE_WIND_LABEL: Record<RelativeWind, string> = {
   'cross-right': 'lateral dcha.',
 }
 
+/** "de cara / a favor / lateral" in words stay in ink: the colour lives in the wind discs and
+ * arrows, so wind orange never reads as the red of a climb, a slower zone or "Eliminar". */
 export const RELATIVE_WIND_COLOR: Record<RelativeWind, string> = {
-  head: 'text-orange-600',
-  tail: 'text-green-600',
-  'cross-left': 'text-gray-600',
-  'cross-right': 'text-gray-600',
+  head: 'text-ink',
+  tail: 'text-ink',
+  'cross-left': 'text-gray-700',
+  'cross-right': 'text-gray-700',
 }
 
 /** "18° · 72 % · 9 km/h de cara": weather at a point of the plan, as one short line. */

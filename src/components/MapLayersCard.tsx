@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { MAP_STYLES } from '../lib/mapStyles'
@@ -30,24 +30,36 @@ export function MapLayersCard() {
   const layers = state.settings.mapLayers
   const pois = usePois()
   const phone = useMediaQuery('(max-width: 639px)')
-  // Open by default on a desk screen, folded on a phone where the map is small.
+  // Open by default on a desk screen (and remembered there). On a phone it always starts
+  // folded: there it is a sheet over the plan, opened on purpose and closed when done.
   const [open, setOpen] = useState(() => {
-    const phone = window.matchMedia?.('(max-width: 639px)').matches ?? false
+    if (window.matchMedia?.('(max-width: 639px)').matches) return false
     try {
-      const saved = localStorage.getItem(OPEN_KEY)
-      return saved === null ? !phone : saved === '1'
+      return localStorage.getItem(OPEN_KEY) !== '0'
     } catch {
-      return !phone
+      return true
     }
   })
-  function toggleOpen() {
-    setOpen(!open)
+  function setOpenRemembered(next: boolean) {
+    setOpen(next)
+    if (phone) return
     try {
-      localStorage.setItem(OPEN_KEY, open ? '0' : '1')
+      localStorage.setItem(OPEN_KEY, next ? '1' : '0')
     } catch {
       // Blocked storage: it just won't be remembered.
     }
   }
+  const toggleOpen = () => setOpenRemembered(!open)
+
+  // The phone sheet closes with Escape.
+  useEffect(() => {
+    if (!(open && phone)) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, phone])
 
   const groups = [...new Set(LAYERS.map((l) => l.group))]
   // Before a route there is nothing to layer, and the import panel owns the corner.
@@ -142,14 +154,24 @@ export function MapLayersCard() {
       {open &&
         phone &&
         createPortal(
-          <div className="fixed inset-x-0 bottom-0 z-[1200] flex max-h-[70dvh] flex-col border-t border-ink bg-white pb-[env(safe-area-inset-bottom)]">
-            <div className="flex shrink-0 items-center justify-between border-b border-ink px-4 py-2">
-              <h2 className="label-caps text-sm text-ink">Capas del mapa</h2>
-              <CloseButton label="Cerrar capas" onClick={toggleOpen} />
+          <>
+            {/* A tap outside the sheet closes it (and never lands on the plan below). */}
+            <button
+              type="button"
+              aria-label="Cerrar capas"
+              tabIndex={-1}
+              onClick={() => setOpen(false)}
+              className="fixed inset-0 z-[1190] bg-ink/10"
+            />
+            <div className="fixed inset-x-0 bottom-0 z-[1200] flex max-h-[70dvh] flex-col border-t border-ink bg-white pb-[env(safe-area-inset-bottom)]">
+              <div className="flex shrink-0 items-center justify-between border-b border-ink px-4 py-2">
+                <h2 className="label-caps text-sm text-ink">Capas del mapa</h2>
+                <CloseButton label="Cerrar capas" onClick={toggleOpen} />
+              </div>
+              <div className="shrink-0 border-b border-gray-200 px-2 py-1">{baseSwitch}</div>
+              {layerList}
             </div>
-            <div className="shrink-0 border-b border-gray-200 px-2 py-1">{baseSwitch}</div>
-            {layerList}
-          </div>,
+          </>,
           document.body,
         )}
     </section>

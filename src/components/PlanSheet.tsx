@@ -9,7 +9,7 @@ import type { Selection } from '../types/track'
 import { FEED_MARKER_STYLE } from './feedMarkers'
 import { FeedIcon, WaterSourceIcon } from './icons'
 import { WindArrow } from './WeatherBits'
-import { RELATIVE_WIND_COLOR, RELATIVE_WIND_LABEL } from './weatherLabels'
+import { RELATIVE_WIND_COLOR, RELATIVE_WIND_HEX, RELATIVE_WIND_LABEL } from './weatherLabels'
 
 /** Earth ink for climb and slate for descent: the grade colours, dark enough for text. */
 export const CLIMB_INK = '#b42318'
@@ -89,9 +89,9 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
               {raceStart && <Th className="hidden w-20 text-right sm:table-cell">Acumulado</Th>}
               <Th
                 className="hidden w-20 text-right sm:table-cell"
-                title="Ritmo medio desde la fila anterior hasta esta"
+                title="Ritmo medio entre la fila anterior del plan y esta (las fuentes no cuentan)"
               >
-                Ritmo hasta aquí
+                Ritmo del tramo
               </Th>
               <Th
                 className="w-24 pr-4 text-right sm:w-28"
@@ -132,7 +132,10 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
                   onKeyDown={
                     target
                       ? (e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
+                          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                            e.preventDefault()
+                            moveRowFocus(e.currentTarget, e.key === 'ArrowDown' ? 1 : -1)
+                          } else if (e.key === 'Enter' || e.key === ' ') {
                             e.preventDefault()
                             dispatch({ type: 'SELECT', selection: target })
                             focusInspector()
@@ -155,6 +158,13 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
                   </Td>
                   <Td wrap className="min-w-28 pl-4 font-sans sm:pl-6">
                     <Milestones milestones={row.milestones} globalPace={globalPace} />
+                    {/* On a phone the Meteo column is gone: its line sits quietly under the hito. */}
+                    {showWeather && row.weather && (
+                      <p className="mt-0.5 font-mono text-[11px] text-gray-600 sm:hidden">
+                        {Math.round(row.weather.temperature)}° · {Math.round(row.weather.windSpeed)} km/h
+                        {row.weather.relative && ` ${RELATIVE_WIND_LABEL[row.weather.relative]}`}
+                      </p>
+                    )}
                   </Td>
                   {raceStart && (
                     <Td className="hidden text-right text-gray-600 sm:table-cell">
@@ -356,7 +366,10 @@ function WeatherCell({ weather, loading }: Readonly<{ weather: RowWeather; loadi
       <span>{Math.round(weather.temperature)}°</span>
       <span title="Humedad relativa">{Math.round(weather.humidity)} %</span>
       <span className="inline-flex items-center gap-1">
-        <WindArrow from={weather.windFrom} className="h-3 w-3 text-gray-500" />
+        {/* The wind's colour rides on its arrow, as on the map; the words stay in ink. */}
+        <span style={{ color: RELATIVE_WIND_HEX[weather.relative ?? 'unknown'] }}>
+          <WindArrow from={weather.windFrom} className="h-3 w-3" />
+        </span>
         {Math.round(weather.windSpeed)} km/h
       </span>
       {weather.relative && (
@@ -445,6 +458,12 @@ function MilestoneLabel({ milestone: m }: Readonly<{ milestone: PlanMilestone }>
   }
 }
 
+/** Arrow keys walk the openable rows of the sheet, like a list. */
+function moveRowFocus(row: HTMLTableRowElement, step: 1 | -1) {
+  const rows = [...(row.closest('tbody')?.querySelectorAll<HTMLTableRowElement>('tr[tabindex]') ?? [])]
+  rows[rows.indexOf(row) + step]?.focus()
+}
+
 /** After opening an item from the keyboard, move focus into its inspector panel. */
 function focusInspector() {
   requestAnimationFrame(() => {
@@ -461,6 +480,7 @@ function selectableOf(milestones: PlanMilestone[]): Selection | null {
   for (const m of milestones) {
     if (m.kind === 'feed') return { kind: 'marker', id: m.id }
     if (m.kind === 'zone-start' || m.kind === 'zone-end') return { kind: 'zone', id: m.id }
+    if (m.kind === 'water-source') return { kind: 'poi', id: m.id }
   }
   return null
 }
