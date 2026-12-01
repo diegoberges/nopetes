@@ -11,9 +11,11 @@ import {
   parsePaceInput,
 } from '../lib/pace'
 import { formatClock } from '../lib/plan'
+import { formatRowKm, passageText } from '../lib/planSheet'
 import { usePlan } from '../lib/usePlan'
 import { MIN_ZONE_LENGTH_METERS } from '../lib/zones'
 import { useTrackContext } from '../state/TrackContext'
+import { raceStartOf } from '../state/trackReducer'
 import type { FeedMarker, PaceZone } from '../types/track'
 import { CommitInput } from './CommitInput'
 import { FEED_MARKER_STYLE } from './feedMarkers'
@@ -41,7 +43,6 @@ export function Inspector() {
       <ZoneInspector
         key={sel.id}
         zone={zones[index]}
-        number={index + 1}
         lowerBound={zones[index - 1]?.endDistanceMeters ?? 0}
         upperBound={zones[index + 1]?.startDistanceMeters ?? state.track.totalDistanceMeters}
       />
@@ -108,12 +109,10 @@ const inputClass = '[&_input]:py-1 [&_input]:font-mono [&_input]:tabular-nums'
 
 function ZoneInspector({
   zone,
-  number,
   lowerBound,
   upperBound,
 }: {
   zone: PaceZone
-  number: number
   lowerBound: number
   upperBound: number
 }) {
@@ -126,14 +125,24 @@ function ZoneInspector({
   const arrival = etaAt(zone.startDistanceMeters)
   const exit = etaAt(zone.endDistanceMeters)
   const update = (patch: Partial<PaceZone>) => dispatch({ type: 'UPDATE_ZONE', id: zone.id, patch })
+  const raceStart = raceStartOf(state.settings)
 
   return (
     <Panel
+      // Named like its row in the plan sheet, so the two read as the same thing.
       title={
         <span className="flex items-center gap-2">
-          <span className="h-3 w-3 rounded-sm" style={{ background: color.border }} /> Zona {number}
+          <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: color.border }} />
+          <span>
+            Zona <span className="font-mono tabular-nums">{formatPace(zone.paceSecPerKm)}</span>
+            <span className="font-normal text-gray-500">
+              {' '}
+              · km {formatRowKm(zone.startDistanceMeters)}–{formatRowKm(zone.endDistanceMeters)}
+            </span>
+          </span>
         </span>
       }
+      label={`Zona ${formatPace(zone.paceSecPerKm)}, km ${formatRowKm(zone.startDistanceMeters)} a ${formatRowKm(zone.endDistanceMeters)}`}
       onDelete={() => dispatch({ type: 'REMOVE_ZONE', id: zone.id })}
     >
       <div className="grid grid-cols-2 gap-2">
@@ -191,14 +200,6 @@ function ZoneInspector({
       <p className="text-xs" style={{ color: color.text }}>
         {COMPARISON_TEXT[comparison]}
       </p>
-      {range && (
-        <p className="text-xs leading-relaxed text-gray-600">
-          Con el ajuste por desnivel irás entre{' '}
-          <span className="font-mono text-gray-900 tabular-nums">{formatPace(range.min)}</span> y{' '}
-          <span className="font-mono text-gray-900 tabular-nums">{formatPace(range.max)}</span> /km según la
-          pendiente. La zona dura lo mismo que a {formatPace(zone.paceSecPerKm)} constante.
-        </p>
-      )}
       <dl className="grid grid-cols-2 gap-2 text-xs">
         <div>
           <dt className="text-gray-500">Duración</dt>
@@ -207,10 +208,20 @@ function ZoneInspector({
         <div>
           <dt className="text-gray-500">Entras → sales</dt>
           <dd className="font-mono tabular-nums text-gray-900">
-            {arrival !== null && exit !== null ? `${formatClock(arrival)} → ${formatClock(exit)}` : '—'}
+            {arrival !== null && exit !== null
+              ? `${passageText(arrival, raceStart)} → ${passageText(exit, raceStart)}`
+              : '—'}
           </dd>
         </div>
       </dl>
+      {range && (
+        <p className="text-xs leading-relaxed text-gray-600">
+          Con el ajuste por desnivel irás entre{' '}
+          <span className="font-mono text-gray-900 tabular-nums">{formatPace(range.min)}</span> y{' '}
+          <span className="font-mono text-gray-900 tabular-nums">{formatPace(range.max)}</span> /km según la
+          pendiente. La zona dura lo mismo que a {formatPace(zone.paceSecPerKm)} constante.
+        </p>
+      )}
       <Field label="Nota">
         <TextInput
           key={zone.label ?? ''}
@@ -247,6 +258,7 @@ function MarkerInspector({ marker }: { marker: FeedMarker }) {
   const total = state.track?.totalDistanceMeters ?? 0
   const { etaAt } = usePlan()
   const eta = etaAt(marker.distanceMeters)
+  const raceStart = raceStartOf(state.settings)
   const update = (patch: Partial<FeedMarker>) => dispatch({ type: 'UPDATE_MARKER', id: marker.id, patch })
   const style = FEED_MARKER_STYLE[marker.type]
 
@@ -255,10 +267,13 @@ function MarkerInspector({ marker }: { marker: FeedMarker }) {
       title={
         <span className="flex items-center gap-2" style={{ color: style.ink }}>
           <FeedIcon type={marker.type} />
-          <span className="text-gray-900">{style.label}</span>
+          <span className="text-gray-900">
+            {style.label}
+            <span className="font-normal text-gray-500"> · km {formatRowKm(marker.distanceMeters)}</span>
+          </span>
         </span>
       }
-      label={style.label}
+      label={`${style.label}, km ${formatRowKm(marker.distanceMeters)}`}
       onDelete={() => dispatch({ type: 'REMOVE_MARKER', id: marker.id })}
     >
       <div className="flex gap-2">
@@ -285,10 +300,10 @@ function MarkerInspector({ marker }: { marker: FeedMarker }) {
           />
         </Field>
         <div>
-          <span className="mb-1 block text-[11px] text-gray-500">Paso estimado</span>
-          <p className="py-1 font-mono text-sm tabular-nums text-gray-900">
-            {eta !== null ? formatClock(eta) : '—'}
-          </p>
+          <span className="mb-1 block text-[11px] text-gray-500">
+            {raceStart ? 'Hora de paso' : 'Paso estimado'}
+          </span>
+          <p className="py-1 font-mono text-sm tabular-nums text-gray-900">{passageText(eta, raceStart)}</p>
         </div>
       </div>
       <Field label="Nota">
