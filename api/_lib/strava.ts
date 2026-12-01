@@ -65,6 +65,7 @@ export async function getValidSession(
   const refreshed = await refreshToken(session.refreshToken)
   const next: StravaSession = {
     athleteId: session.athleteId,
+    scope: session.scope,
     accessToken: refreshed.access_token,
     refreshToken: refreshed.refresh_token,
     expiresAt: refreshed.expires_at,

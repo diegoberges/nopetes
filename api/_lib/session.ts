@@ -8,6 +8,9 @@ export interface StravaSession {
   refreshToken: string
   /** Unix seconds, as returned by Strava's token endpoint. */
   expiresAt: number
+  /** Scopes the athlete actually granted (Strava lets them untick some), e.g. "read,read_all".
+   * Missing on sessions created before it was recorded. */
+  scope?: string
 }
 
 const SESSION_COOKIE_NAME = 'app_session'

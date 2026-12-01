@@ -27,9 +27,41 @@ export function TopBar() {
       {/* Below 1400px: title and actions on the first row, the plan figures on the second.
           On a phone the finish time comes first, it's the one number you came for. */}
       <div className="order-1 min-w-0 flex-1 sm:basis-40">
-        <h1 className="truncate text-sm font-semibold text-gray-900" title={track?.name}>
-          {track ? track.name : 'Run Planification'}
-        </h1>
+        {track ? (
+          // The route's name is the way to change it: the panel opens right under it.
+          <h1 className="min-w-0">
+            <button
+              type="button"
+              aria-expanded={state.ui.importPanelOpen}
+              aria-haspopup="dialog"
+              onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: !state.ui.importPanelOpen })}
+              title="Cambiar o quitar la ruta"
+              className={`-mx-2 flex max-w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-sm font-semibold text-gray-900 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-blue-600 ${
+                state.ui.importPanelOpen ? 'bg-gray-100' : ''
+              }`}
+            >
+              <span className="truncate">{track.name}</span>
+              <svg
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+                className={`h-3.5 w-3.5 shrink-0 text-gray-500 transition-transform ${
+                  state.ui.importPanelOpen ? 'rotate-180' : ''
+                }`}
+              >
+                <path
+                  d="M4 6l4 4 4-4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={1.75}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            </button>
+          </h1>
+        ) : (
+          <h1 className="truncate text-sm font-semibold text-gray-900">Run Planification</h1>
+        )}
       </div>
 
       {track && (
@@ -68,17 +100,8 @@ export function TopBar() {
       )}
 
       <div className="order-2 flex items-center gap-2 min-[1400px]:order-3">
-        {/* One route at a time, one button: "Cambiar ruta" opens the panel, which also holds
-            "Quitar ruta" for starting over. Both can be undone, so neither asks for confirmation. */}
-        {track ? (
-          <ToolButton
-            aria-expanded={state.ui.importPanelOpen}
-            onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: !state.ui.importPanelOpen })}
-            title="Cargar otra ruta manteniendo tus zonas y avituallamientos, o quitarla"
-          >
-            Cambiar ruta
-          </ToolButton>
-        ) : (
+        {/* Before a route, the one call to action. With a route, it's changed from its name. */}
+        {!track && (
           <ToolButton
             active
             aria-expanded={state.ui.importPanelOpen}
@@ -87,7 +110,15 @@ export function TopBar() {
             Importar ruta
           </ToolButton>
         )}
-        <div className={`ml-2 border-l border-gray-200 pl-3 ${track ? 'hidden sm:block' : ''}`}>
+        {/* With a route, Strava steps back (hidden on a phone); with the import panel open and no
+            route yet, it hides so the panel is the only place asking. */}
+        <div
+          className={
+            track
+              ? 'hidden sm:block'
+              : `ml-2 border-l border-gray-200 pl-3 ${state.ui.importPanelOpen ? 'hidden' : ''}`
+          }
+        >
           <StravaAccount />
         </div>
       </div>

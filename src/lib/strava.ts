@@ -6,6 +6,8 @@ export interface StravaAthlete {
   firstName: string
   lastName: string
   avatarUrl: string | null
+  /** Whether private routes can be listed (read_all granted); null when unknown. */
+  privateRoutes?: boolean | null
 }
 
 export interface StravaRouteSummary {

@@ -3,7 +3,7 @@ import { clearOAuthStateCookie, readOAuthStateCookie, writeSession } from '../_l
 import { exchangeCodeForToken } from '../_lib/strava.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  const { code, state, error } = req.query
+  const { code, state, error, scope } = req.query
 
   if (error) {
     res.redirect(302, '/?stravaError=' + encodeURIComponent(String(error)))
@@ -25,6 +25,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       accessToken: token.access_token,
       refreshToken: token.refresh_token,
       expiresAt: token.expires_at,
+      scope: typeof scope === 'string' ? scope : undefined,
     })
     res.redirect(302, '/?stravaConnected=1')
   } catch (err) {
