@@ -156,7 +156,7 @@ function GpxUploadTab() {
           }}
         />
       </label>
-      <p className="text-[11px] text-gray-500">
+      <p className="text-xs text-pretty text-gray-500">
         Lo exportas desde tu reloj, Garmin Connect, Strava o la web de la carrera.
       </p>
       {error && (

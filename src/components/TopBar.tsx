@@ -100,10 +100,13 @@ export function TopBar() {
       )}
 
       <div className="order-2 flex items-center gap-2 min-[1400px]:order-3">
-        {/* Before a route, the one call to action. With a route, it's changed from its name. */}
-        {!track && (
+        {/* Before a route, the one call to action (hidden while its panel is open, so nothing
+            asks twice). With a route, it's changed from its name. */}
+        {!track && !state.ui.importPanelOpen && (
           <ToolButton
             active
+            // On a phone the first steps below carry the same button, right under the steps.
+            className="max-sm:hidden"
             aria-expanded={state.ui.importPanelOpen}
             onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: !state.ui.importPanelOpen })}
           >

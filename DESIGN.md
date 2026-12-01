@@ -297,7 +297,7 @@ A value that can't be parsed stays in the field instead of being discarded. The 
 
 ### First steps (no route)
 
-Before any route is loaded, the band shows three numbered steps in a row: load the route, set a pace or time, then mark zones and feeds and take the plan away. Each has an Ink title and a Graphite line, with the number in mono Route Blue because the order is the information. On a first visit the import panel opens by itself. A `.gpx` can be dropped anywhere on the page; a dashed Route Blue frame says what will happen, and over an existing route it works like changing the route from its name.
+Before any route is loaded, the band shows three numbered steps in a row: load the route, set a pace or time, then mark zones and feeds and take the plan away. Each has an Ink title and a Graphite line, with the number in mono Route Blue because the order is the information. The steps sit near the top of the band, not floating in its middle. On a first visit on desktop the import panel opens by itself and the top bar's "Importar ruta" hides while it is open; on a phone the panel stays closed (as a sheet it would cover the steps) and the steps' own "Importar ruta" button is the only one. A `.gpx` can be dropped anywhere on the page; a dashed Route Blue frame says what will happen, and over an existing route it works like changing the route from its name.
 
 ### Import panel
 
