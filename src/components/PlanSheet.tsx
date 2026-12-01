@@ -5,12 +5,13 @@ import { comparePace, formatPace, PACE_COMPARISON_COLORS } from '../lib/pace'
 import { useTrackContext } from '../state/TrackContext'
 import type { Selection } from '../types/track'
 import { FEED_MARKER_STYLE } from './feedMarkers'
+import { FeedIcon } from './icons'
 import { WindArrow } from './WeatherBits'
 import { RELATIVE_WIND_COLOR, RELATIVE_WIND_LABEL } from './weatherLabels'
 
 /** Earth ink for climb and slate for descent: the grade colours, dark enough for text. */
 export const CLIMB_INK = '#8a5a2f'
-export const DESCENT_INK = '#64748b'
+export const DESCENT_INK = '#566579'
 
 /** The plan as a table, in the timeline band's "Plan" tab: one row per feed, zone boundary and
  * 5 km split. Hovering a row moves the crosshair on the map; clicking a zone or feed row
@@ -208,7 +209,9 @@ function MilestoneMark({
 }: Readonly<{ milestone: PlanMilestone; globalPace: number | null }>) {
   if (m.kind === 'feed') {
     return (
-      <span className="h-2 w-2 rounded-full" style={{ background: FEED_MARKER_STYLE[m.feedType].color }} />
+      <span style={{ color: FEED_MARKER_STYLE[m.feedType].ink }}>
+        <FeedIcon type={m.feedType} className="h-3 w-3" />
+      </span>
     )
   }
   if (m.kind === 'zone-start') {
@@ -230,7 +233,7 @@ function MilestoneLabel({ milestone: m }: Readonly<{ milestone: PlanMilestone }>
     case 'finish':
       return <span className="font-semibold text-gray-900">Meta</span>
     case 'zone-end':
-      return <span className="text-gray-500">Fin de zona</span>
+      return <span className="text-gray-600">Fin de zona</span>
     case 'feed':
       return (
         <span className="text-gray-900">

@@ -23,7 +23,7 @@ export function PointCard({ info }: Readonly<{ info: PointInfo }>) {
         <span className="font-sans text-gray-500">Paso</span>
         <span className="text-right">
           {info.eta !== null ? formatClock(info.eta) : '—'}
-          {info.clock && <span className="text-gray-400"> ({info.clock})</span>}
+          {info.clock && <span className="text-gray-500"> ({info.clock})</span>}
         </span>
         <span className="font-sans text-gray-500">Ritmo</span>
         <span className="text-right">{info.pace !== null ? `${formatPace(info.pace)}/km` : '—'}</span>
@@ -31,8 +31,14 @@ export function PointCard({ info }: Readonly<{ info: PointInfo }>) {
       {w ? (
         <div className="space-y-1 border-t border-gray-100 pt-1.5">
           <div className="flex items-center justify-between gap-3">
-            <span>🌡 {Math.round(w.temperature)}°C</span>
-            <span>💧 {Math.round(w.humidity)}%</span>
+            <span>
+              <span className="text-gray-500">temp</span>{' '}
+              <span className="font-mono tabular-nums">{Math.round(w.temperature)}°C</span>
+            </span>
+            <span>
+              <span className="text-gray-500">hum</span>{' '}
+              <span className="font-mono tabular-nums">{Math.round(w.humidity)}%</span>
+            </span>
           </div>
           <div className="flex items-center gap-1.5">
             <WindArrow from={w.windFrom} />
@@ -45,7 +51,7 @@ export function PointCard({ info }: Readonly<{ info: PointInfo }>) {
           </div>
         </div>
       ) : (
-        <p className="border-t border-gray-100 pt-1.5 text-[11px] text-gray-400">
+        <p className="border-t border-gray-100 pt-1.5 text-[11px] text-gray-500">
           {missingWeatherReason(Boolean(raceStartOf(state.settings)), info.eta !== null, weather.status)}
         </p>
       )}

@@ -16,6 +16,8 @@ colors:
   wind-cross: '#64748b'
   feed-food: '#f59e0b'
   feed-drink: '#0ea5e9'
+  feed-food-ink: '#b45309'
+  feed-drink-ink: '#0369a1'
   route-slate: '#475569'
   warning-red: '#dc2626'
   strava-orange: '#fc4c02'
@@ -154,7 +156,7 @@ A cool, near-colourless grey sheet with one ink blue for action, plus a small da
 - **Even Slate** (`pace-even`, ink `pace-even-ink`): a zone at target pace, or with no target set.
 - **Headwind Orange** (`wind-head`) / **Tailwind Green** (`wind-tail`) / **Crosswind Slate** (`wind-cross`): wind arrows on the map and the profile's wind lane, plus the "de cara / a favor / lateral" labels.
 - **Terrain ramp** (`grade-steep-descent` → `grade-steep`): fills the area under the elevation profile by grade, measured over a 250 m window. Cool stone blues for descents (below −5 % and −5 to −2 %), a near-white neutral for flat, then earth tones that deepen through 3–6 %, 6–10 %, 10–15 % and above 15 %. The legend labels every band with its grade range. It is the profile's dominant colour and the legend sits in the timeline toolbar.
-- **Banana Amber** (`feed-food`) and **Water Sky** (`feed-drink`): food and drink feed markers, always shown with their glyph (🍌, 💧).
+- **Banana Amber** (`feed-food`) and **Water Sky** (`feed-drink`): food and drink feed markers. Pins are filled with the colour and carry a white icon (a banana, a drop) drawn on the app's 16px icon grid. On white, the icon uses the darker ink (`feed-food-ink`, `feed-drink-ink`). No emoji: icons are authored SVG (`icons.tsx`), filled for feeds and with a 1.75px round stroke for actions such as close.
 
 ### Tertiary
 
@@ -212,7 +214,7 @@ A full-viewport, three-band column (`100dvh`, no page scroll):
 2. **Map** (flexible): Leaflet, full-bleed. Overlays float in its corners: zoom top-left, the Asfalto/Trail switch top-right, the inspector top-right below the bar, and the wind legend bottom-left above the credits (top-left beside the zoom on a phone). The point card sits above the hovered point and flips below or to the side near the edges.
 3. **Timeline** (`clamp(220px, 34vh, 340px)`; `clamp(260px, 46dvh, 420px)` on a phone, where the plan is what you check): a toolbar row (Perfil | Plan, tools, terrain toggle, legend, "?"), a fixed status line, then the SVG elevation profile filling the rest, with a wind lane when weather is loaded.
 
-Spacing follows Tailwind's 4px grid. Gaps of 4–8px sit inside controls, 12–16px between groups, and 24px between top-bar stats (12px on a phone). Desktop is the main use. On a phone the same three bands stay: the plan sheet drops Acumulado and Meteo, the status line keeps km, grade, passage and pace, the tile credits shrink to 9px without Leaflet's prefix, and buttons grow to a 36px touch height on coarse pointers.
+Spacing follows Tailwind's 4px grid. Gaps of 4–8px sit inside controls, 12–16px between groups, and 24px between top-bar stats (12px on a phone). Desktop is the main use. On a phone the same three bands stay: the plan sheet drops Acumulado and Meteo, the status line keeps km, grade, passage and pace, the tile credits shrink to 11px without Leaflet's prefix, and buttons grow to a 36px touch height on coarse pointers.
 
 **The Course-First Rule.** The map and profile get all space not needed for a control. UI goes in bars and floating corners, never in sidebars that shrink the course.
 
@@ -240,7 +242,7 @@ Gently rounded, never pill-shaped except for avatars and markers. Inputs and pan
 Discreet but clear. Compact today; new buttons should favour legibility.
 
 - **Shape:** gently rounded (6px), 1px border.
-- **Tool button (default):** Sheet background, Hairline border, grey-700 text, 12px medium, padding 4px 10px, optional leading glyph or swatch. Hover changes the fill to Paper.
+- **Tool button (default):** Sheet background, Hairline border, grey-700 text, 12px medium, padding 4px 10px, optional leading icon or swatch. Hover changes the fill to Paper. On coarse pointers it grows to a 36px touch height, as do the segmented controls.
 - **Tool button (active):** Route Blue fill and border with white text. This marks the armed tool or the primary call.
 - **Disabled:** 40% opacity with a not-allowed cursor.
 - **Text action:** red 12px medium text with an underline on hover. Used for "Eliminar".
@@ -274,7 +276,7 @@ The timeline band switches between the editable profile and the plan sheet. A ne
 
 ### Plan sheet (signature)
 
-The plan written out: one row per feed, zone boundary and split, plus start and finish. Splits default to every km up to a half marathon and every 5 km beyond, and a neutral "Parciales cada 1 · 2 · 5 km" segmented control overrides that, remembered per route. Meteo reads `18° · 72 % · 9 km/h de cara`. Columns are km, Hora (hero: Ink, semibold), Acumulado, Ritmo tramo, Desnivel tramo, Meteo and Hito. Climb is in earth ink (`#8a5a2f`) and descent in slate (`#64748b`), the text-safe versions of the terrain ramp. Hito marks reuse the data colours: feed dots, zone squares in their pace colour, a dashed square for the end of a zone. The header is sticky over a scrolling body, rows are separated by hairlines, and hovering a row moves the crosshair on the map. Rows with a zone or feed are focusable and open the inspector. Actions (Copiar texto, Imprimir hoja, Imprimir pace band, Exportar a Garmin) sit at the right of the toolbar. All are plain tool buttons; Exportar a Garmin is disabled, with a tooltip explaining why, until there is a target pace.
+The plan written out: one row per feed, zone boundary and split, plus start and finish. Splits default to every km up to a half marathon and every 5 km beyond, and a neutral "Parciales cada 1 · 2 · 5 km" segmented control overrides that, remembered per route. Meteo reads `18° · 72 % · 9 km/h de cara`. Columns are km, Hora (hero: Ink, semibold), Acumulado, Ritmo tramo, Desnivel tramo, Meteo and Hito. Climb is in earth ink (`#8a5a2f`) and descent in slate (`#566579`), the text-safe versions of the terrain ramp. Hito marks reuse the data colours: feed icons in their ink, zone squares in their pace colour, a dashed square for the end of a zone. The header is sticky over a scrolling body, rows are separated by hairlines, and hovering a row moves the crosshair on the map. Rows with a zone or feed are focusable and open the inspector. Actions (Copiar texto, Imprimir hoja, Imprimir pace band, Exportar a Garmin) sit at the right of the toolbar. All are plain tool buttons; Exportar a Garmin is disabled, with a tooltip explaining why, until there is a target pace.
 
 ### Print documents
 

@@ -66,7 +66,7 @@ body,
    height. */
 @media (max-width: 639px) {
   .leaflet-control-attribution {
-    font-size: 9px;
+    font-size: 11px;
     line-height: 1.3;
   }
 }

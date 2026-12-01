@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useTrackContext } from '../state/TrackContext'
+import { CloseButton } from './icons'
 
 const NOTICE_MS = 6000
 
@@ -34,16 +35,7 @@ export function UndoToast() {
               Deshacer
             </button>
           )}
-          <button
-            type="button"
-            aria-label="Cerrar aviso"
-            onClick={() => dispatch({ type: 'DISMISS_NOTICE' })}
-            className="rounded-md p-1 text-gray-500 hover:bg-gray-100 hover:text-gray-800"
-          >
-            <svg viewBox="0 0 16 16" className="h-3 w-3" aria-hidden="true">
-              <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" />
-            </svg>
-          </button>
+          <CloseButton label="Cerrar aviso" onClick={() => dispatch({ type: 'DISMISS_NOTICE' })} />
         </div>
       )}
     </div>

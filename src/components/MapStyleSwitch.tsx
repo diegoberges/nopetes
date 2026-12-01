@@ -18,7 +18,7 @@ export function MapStyleSwitch() {
             key={style.id}
             type="button"
             aria-pressed={active}
-            className={`rounded px-2.5 py-1 text-xs font-medium ${
+            className={`rounded px-2.5 py-1 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-blue-600 pointer-coarse:px-3 pointer-coarse:py-2 ${
               active ? 'bg-gray-900 text-white' : 'text-gray-600 hover:text-gray-900'
             }`}
             onClick={() => dispatch({ type: 'SET_MAP_STYLE', mapStyleId: style.id })}

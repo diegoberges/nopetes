@@ -12,6 +12,7 @@ import {
 import { useStrava } from '../state/StravaContext'
 import { useTrackContext } from '../state/TrackContext'
 import { StravaConnectButton } from './StravaAccount'
+import { CloseButton } from './icons'
 import { ToolButton } from './ui'
 
 /** Floating import panel over the map (not a modal: nothing behind it is blocked or dimmed).
@@ -28,14 +29,10 @@ export function ImportPanel() {
         <h2 className="text-sm font-semibold text-gray-900">
           {state.track ? 'Cambiar ruta' : 'Importar ruta'}
         </h2>
-        <button
-          type="button"
-          aria-label="Cerrar"
-          className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+        <CloseButton
+          label="Cerrar"
           onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: false })}
-        >
-          ✕
-        </button>
+        />
       </div>
       <div className="px-4 pb-3">
         {state.track && (state.zones.length > 0 || state.markers.length > 0) && (
@@ -116,10 +113,10 @@ function StravaRoutesTab() {
 
 function routeDetail(route: StravaRouteSummary): string {
   return [
-    route.kind === 'run' ? '🏃' : route.kind === 'ride' ? '🚴' : null,
+    route.kind === 'run' ? 'carrera' : route.kind === 'ride' ? 'bici' : null,
     formatDistance(route.distanceMeters),
     `↑${formatElevation(route.elevationGainMeters)}`,
-    route.estimatedSeconds ? `⏱ ${formatClock(route.estimatedSeconds)}` : null,
+    route.estimatedSeconds ? `est. ${formatClock(route.estimatedSeconds)}` : null,
     route.private ? 'privada' : null,
   ]
     .filter(Boolean)
@@ -204,8 +201,8 @@ function StravaRouteList() {
         ))}
       </ul>
       {state.settings.globalPaceSecPerKm === null && (
-        <p className="text-[11px] text-gray-400">
-          ⏱ es la estimación de Strava. Al importar, se usará como ritmo objetivo inicial.
+        <p className="text-[11px] text-gray-500">
+          «est.» es la estimación de Strava. Al importar, se usará como ritmo objetivo inicial.
         </p>
       )}
     </div>
