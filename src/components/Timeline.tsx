@@ -7,6 +7,7 @@ import { segmentGrades } from '../lib/terrain'
 import { usePointInfo, type PointInfo } from '../lib/usePointInfo'
 import { useWindAlongRoute } from '../lib/useWindAlongRoute'
 import { useElementSize } from '../lib/useElementSize'
+import { useMediaQuery } from '../lib/useMediaQuery'
 import { zoneRangeFromDrag } from '../lib/zones'
 import { useTrackContext } from '../state/TrackContext'
 import { raceStartOf } from '../state/trackReducer'
@@ -49,6 +50,12 @@ const GRADE_REST_OPACITY = 0.55
 /** Keyboard cursor step along the profile, and how close a feed must be to open it. */
 const KEYBOARD_STEP_METERS = 100
 const KEYBOARD_PICK_METERS = 250
+
+const TOUCH_TOOL_HINTS: Record<TimelineTool, string> = {
+  zone: 'Arrastra el dedo sobre el perfil para marcar la zona (o toca para 1 km)',
+  food: 'Toca el perfil donde quieras la comida',
+  drink: 'Toca el perfil donde quieras el agua',
+}
 
 const TOOL_HINTS: Record<TimelineTool, string> = {
   zone: 'Arrastra sobre el perfil para marcar la zona (clic: 1 km; teclado: flechas e Intro)',
@@ -99,6 +106,8 @@ export function Timeline() {
       })
     } else {
       dispatch({ type: 'SELECT', selection: null })
+      // A finger has no hover: a tap (or drag) is how you read a point.
+      if (e.pointerType !== 'mouse') dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: distance })
     }
   }
 
@@ -237,7 +246,8 @@ export function Timeline() {
               Ajustar ritmo al desnivel
             </label>
             <GradeLegend />
-            <div className="ml-auto">
+            {/* Keyboard shortcuts mean nothing to a finger. */}
+            <div className="ml-auto pointer-coarse:hidden">
               <ShortcutsHelp />
             </div>
           </>
@@ -288,7 +298,10 @@ export function Timeline() {
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
-              onPointerLeave={() => dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: null })}
+              onPointerLeave={(e) => {
+                // Lifting a finger also "leaves"; keep the tapped point's readout until the next tap.
+                if (e.pointerType === 'mouse') dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: null })
+              }}
             >
               <AxesGrid scales={scales} />
               {/* Terrain first, softened; the plan's zones sit on top of it. */}
@@ -344,7 +357,8 @@ function ProfileStatus({ grades, zoneStarted }: Readonly<{ grades: number[]; zon
   const { state } = useTrackContext()
   const info = usePointInfo(state.hoverDistanceMeters)
   const tool = state.ui.tool
-  const message = statusMessage(state, zoneStarted)
+  const touch = useMediaQuery('(pointer: coarse)')
+  const message = statusMessage(state, zoneStarted, touch)
 
   return (
     <div className="flex h-6 shrink-0 items-center gap-4 overflow-hidden px-3 text-xs whitespace-nowrap">
@@ -356,11 +370,13 @@ function ProfileStatus({ grades, zoneStarted }: Readonly<{ grades: number[]; zon
   )
 }
 
-function statusMessage(state: AppState, zoneStarted: boolean): React.ReactNode {
+/** What to do next, worded for the hand in use: a finger taps and drags, a mouse hovers and
+ * has a keyboard with shortcuts. */
+function statusMessage(state: AppState, zoneStarted: boolean, touch: boolean): React.ReactNode {
   const tool = state.ui.tool
   if (tool === 'zone' && zoneStarted)
     return 'Mueve con las flechas y pulsa Intro para cerrar la zona · Esc para cancelar'
-  if (tool) return `${TOOL_HINTS[tool]} · Esc para cancelar`
+  if (tool) return touch ? TOUCH_TOOL_HINTS[tool] : `${TOOL_HINTS[tool]} · Esc para cancelar`
   if (state.settings.globalPaceSecPerKm === null && state.zones.length === 0) {
     return (
       <>
@@ -377,7 +393,9 @@ function statusMessage(state: AppState, zoneStarted: boolean): React.ReactNode {
       </>
     )
   }
-  return 'Pasa el ratón por el perfil o el mapa para ver cada punto · ? muestra los atajos de teclado'
+  return touch
+    ? 'Toca o arrastra sobre el perfil para ver cada punto'
+    : 'Pasa el ratón por el perfil o el mapa para ver cada punto · ? muestra los atajos de teclado'
 }
 
 function Strong({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -570,19 +588,43 @@ function formatGrade(grade: number): string {
 }
 
 /** Key for the profile's grade colours; sits where the tool hint goes when no tool is armed. */
+/** Key for the grade colours: every band labelled on wide screens; on narrow ones a compact
+ * strip read from "bajada" to "subida" (each swatch still names its range on hover and to
+ * screen readers), so the colours are never left without a key. */
 function GradeLegend() {
   return (
-    <div className="ml-1 hidden items-center gap-2 text-[11px] text-gray-500 lg:flex">
-      <span>Pendiente</span>
-      <ul className="flex items-center gap-1.5">
-        {GRADE_BANDS.map((band) => (
-          <li key={band.label} className="flex items-center gap-1">
-            <span className="h-2.5 w-2.5 rounded-sm ring-1 ring-black/5" style={{ background: band.color }} />
-            {band.label}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <>
+      <div className="ml-1 hidden items-center gap-2 text-[11px] text-gray-500 lg:flex">
+        <span>Pendiente</span>
+        <ul className="flex items-center gap-1.5">
+          {GRADE_BANDS.map((band) => (
+            <li key={band.label} className="flex items-center gap-1">
+              <span
+                className="h-2.5 w-2.5 rounded-sm ring-1 ring-black/5"
+                style={{ background: band.color }}
+              />
+              {band.label}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="flex items-center gap-1.5 text-[11px] text-gray-600 lg:hidden">
+        <span>bajada</span>
+        <ul className="flex overflow-hidden rounded-sm ring-1 ring-black/5" aria-label="Pendiente">
+          {GRADE_BANDS.map((band) => (
+            <li
+              key={band.label}
+              title={band.label}
+              className="h-2.5 w-3.5"
+              style={{ background: band.color }}
+            >
+              <span className="sr-only">{band.label}</span>
+            </li>
+          ))}
+        </ul>
+        <span>subida</span>
+      </div>
+    </>
   )
 }
 

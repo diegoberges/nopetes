@@ -55,8 +55,20 @@ function ZoneBand({
   const width = Math.max(x2 - x1, 0)
   const height = scales.bottom - scales.top
 
-  function dragEdge(edge: 'start' | 'end', e: React.PointerEvent<SVGElement>) {
+  function select() {
     dispatch({ type: 'SELECT', selection: { kind: 'zone', id: zone.id } })
+  }
+
+  /** On touch, a tap on the zone also reads out the point under the finger. */
+  function readPointAt(e: React.PointerEvent<SVGElement>) {
+    const svg = e.currentTarget.ownerSVGElement
+    if (!svg) return
+    const distance = scales.x.invert(e.clientX - svg.getBoundingClientRect().left)
+    dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: Math.max(0, distance) })
+  }
+
+  function dragEdge(edge: 'start' | 'end', e: React.PointerEvent<SVGElement>) {
+    if (e.pointerType === 'mouse') select()
     dispatch({ type: 'CHECKPOINT' })
     startHorizontalDrag(e, (x) => {
       const distance = scales.x.invert(x)
@@ -91,8 +103,12 @@ function ZoneBand({
         className="cursor-pointer"
         onPointerDown={(e) => {
           e.stopPropagation()
-          dispatch({ type: 'SELECT', selection: { kind: 'zone', id: zone.id } })
+          if (e.pointerType === 'mouse') select()
+          else readPointAt(e)
         }}
+        // On touch the zone opens on click, after the finger lifts; opening it on pointerdown let
+        // the same tap land on the sheet that appears under the finger (and focus its "Nota").
+        onClick={select}
       />
       {/* A solid strip along the top marks the zone without tinting the terrain under it. */}
       <rect
@@ -123,7 +139,12 @@ function ZoneBand({
         const x = edge === 'start' ? x1 : x2
         const midY = scales.top + height / 2
         return (
-          <g key={edge} className="cursor-ew-resize" onPointerDown={(e) => dragEdge(edge, e)}>
+          <g
+            key={edge}
+            className="cursor-ew-resize"
+            onPointerDown={(e) => dragEdge(edge, e)}
+            onClick={select}
+          >
             <rect
               x={x - HANDLE_HIT_WIDTH / 2}
               y={scales.top}

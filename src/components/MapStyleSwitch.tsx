@@ -4,6 +4,7 @@ import type { MapStyleId } from '../types/track'
 
 const STYLES = Object.entries(MAP_STYLES).map(([id, style]) => ({ id: id as MapStyleId, label: style.label }))
 
+/** Asfalto | Trail, top-right over the map. Popups pan the map to stay clear of it. */
 export function MapStyleSwitch() {
   const { state, dispatch } = useTrackContext()
 

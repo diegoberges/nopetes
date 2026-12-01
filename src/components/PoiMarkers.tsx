@@ -30,7 +30,13 @@ export function PoiMarkers() {
       {pois.map((poi) => (
         <Marker key={poi.id} position={[poi.lat, poi.lon]} icon={icons[poi.kind]} keyboard={false}>
           {poi.kind === 'water' ? (
-            <Popup closeButton={false} className="poi-popup">
+            // Pans the map so the card clears the style switch (top-right) and the zoom (top-left).
+            <Popup
+              closeButton={false}
+              className="poi-popup"
+              autoPanPaddingTopLeft={[56, 60]}
+              autoPanPaddingBottomRight={[16, 40]}
+            >
               <WaterCard poi={poi} />
             </Popup>
           ) : (
