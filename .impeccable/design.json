@@ -1,47 +1,129 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-30T18:00:00Z",
+  "generatedAt": "2026-12-01T12:00:00Z",
   "title": "Design System: Run Planification",
   "extensions": {
     "colorMeta": {
-      "route-blue": {
-        "role": "primary",
-        "displayName": "Route Blue",
-        "canonical": "#2563eb",
-        "tonalRamp": ["#172554", "#1e3a8a", "#1d4ed8", "#2563eb", "#3b82f6", "#60a5fa", "#bfdbfe", "#eff6ff"]
+      "board": {
+        "role": "neutral",
+        "displayName": "Laminated Board",
+        "canonical": "#fbfaf7"
       },
-      "route-blue-deep": {
+      "placard-white": {
+        "role": "neutral",
+        "displayName": "Placard White",
+        "canonical": "#ffffff"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#141414",
+        "tonalRamp": ["#141414", "#232321", "#323230", "#454541", "#6f6e68", "#cdccc5", "#eeede8", "#fbfaf7"]
+      },
+      "tape-red": {
         "role": "primary",
-        "displayName": "Route Blue Deep",
-        "canonical": "#1d4ed8"
+        "displayName": "Barrier Tape Red",
+        "canonical": "#d22630",
+        "tonalRamp": ["#3d0a0d", "#6b1218", "#9c1b23", "#d22630", "#e2545c", "#ee8e93", "#f7c7ca", "#fdeeee"]
+      },
+      "hivis": {
+        "role": "primary",
+        "displayName": "Hi-vis Vest Yellow",
+        "canonical": "#e4f53a",
+        "tonalRamp": ["#3a3f06", "#5f670b", "#a3b116", "#d6e82c", "#e4f53a", "#ecf878", "#f4fbb4", "#fbfde6"]
+      },
+      "hivis-press": {
+        "role": "primary",
+        "displayName": "Hi-vis Pressed",
+        "canonical": "#d6e82c"
+      },
+      "ramp-50": {
+        "role": "neutral",
+        "displayName": "Ramp 50 (hover)",
+        "canonical": "#f6f5f1"
+      },
+      "ramp-100": {
+        "role": "neutral",
+        "displayName": "Ramp 100 (hover)",
+        "canonical": "#eeede8"
+      },
+      "ramp-200": {
+        "role": "neutral",
+        "displayName": "Ramp 200 (hairline)",
+        "canonical": "#e2e1db"
+      },
+      "ramp-300": {
+        "role": "neutral",
+        "displayName": "Ramp 300 (tool border)",
+        "canonical": "#cdccc5"
+      },
+      "ramp-400": {
+        "role": "neutral",
+        "displayName": "Ramp 400 (placeholder)",
+        "canonical": "#a3a29a"
+      },
+      "ramp-500": {
+        "role": "neutral",
+        "displayName": "Ramp 500 (quiet text)",
+        "canonical": "#6f6e68",
+        "tonalRamp": [
+          "#141414",
+          "#232321",
+          "#323230",
+          "#454541",
+          "#5a5a55",
+          "#6f6e68",
+          "#a3a29a",
+          "#cdccc5",
+          "#e2e1db",
+          "#eeede8",
+          "#f6f5f1"
+        ]
+      },
+      "ramp-600": {
+        "role": "neutral",
+        "displayName": "Ramp 600 (labels)",
+        "canonical": "#5a5a55"
+      },
+      "ramp-700": {
+        "role": "neutral",
+        "displayName": "Ramp 700 (secondary text)",
+        "canonical": "#454541"
+      },
+      "ramp-800": {
+        "role": "neutral",
+        "displayName": "Ramp 800",
+        "canonical": "#323230"
+      },
+      "ramp-900": {
+        "role": "neutral",
+        "displayName": "Ramp 900",
+        "canonical": "#232321"
       },
       "pace-faster": {
         "role": "secondary",
         "displayName": "Faster Green",
-        "canonical": "#22c55e",
-        "tonalRamp": ["#052e16", "#14532d", "#15803d", "#16a34a", "#22c55e", "#4ade80", "#bbf7d0", "#f0fdf4"]
-      },
-      "pace-slower": {
-        "role": "secondary",
-        "displayName": "Slower Orange",
-        "canonical": "#f97316",
-        "tonalRamp": ["#431407", "#7c2d12", "#c2410c", "#ea580c", "#f97316", "#fb923c", "#fed7aa", "#fff7ed"]
-      },
-      "pace-even": {
-        "role": "secondary",
-        "displayName": "Even Slate",
-        "canonical": "#94a3b8",
-        "tonalRamp": ["#020617", "#1e293b", "#475569", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f8fafc"]
+        "canonical": "#22c55e"
       },
       "pace-faster-ink": {
         "role": "secondary",
         "displayName": "Faster Green Ink",
         "canonical": "#15803d"
       },
+      "pace-slower": {
+        "role": "secondary",
+        "displayName": "Slower Orange",
+        "canonical": "#f97316"
+      },
       "pace-slower-ink": {
         "role": "secondary",
         "displayName": "Slower Orange Ink",
         "canonical": "#c2410c"
+      },
+      "pace-even": {
+        "role": "secondary",
+        "displayName": "Even Slate",
+        "canonical": "#94a3b8"
       },
       "pace-even-ink": {
         "role": "secondary",
@@ -68,162 +150,173 @@
         "displayName": "Banana Amber",
         "canonical": "#f59e0b"
       },
+      "feed-food-ink": {
+        "role": "secondary",
+        "displayName": "Banana Amber Ink",
+        "canonical": "#b45309"
+      },
       "feed-drink": {
         "role": "secondary",
         "displayName": "Water Sky",
         "canonical": "#0ea5e9"
       },
-      "route-slate": {
-        "role": "neutral",
-        "displayName": "Route Slate",
-        "canonical": "#475569"
+      "feed-drink-ink": {
+        "role": "secondary",
+        "displayName": "Water Sky Ink",
+        "canonical": "#0369a1"
       },
-      "warning-red": {
-        "role": "tertiary",
-        "displayName": "Warning Red",
-        "canonical": "#dc2626"
+      "climb-ink": {
+        "role": "secondary",
+        "displayName": "Climb Ink",
+        "canonical": "#b42318"
+      },
+      "descent-ink": {
+        "role": "secondary",
+        "displayName": "Descent Ink",
+        "canonical": "#2f6db3"
+      },
+      "shelter-ink": {
+        "role": "secondary",
+        "displayName": "Shelter Umber",
+        "canonical": "#7a3e12"
+      },
+      "grade-steep-descent": {
+        "role": "secondary",
+        "displayName": "Steep Descent Blue (< −8 %)",
+        "canonical": "#4f86c6"
+      },
+      "grade-descent": {
+        "role": "secondary",
+        "displayName": "Descent Blue (−8 to −3 %)",
+        "canonical": "#a8c8ea"
+      },
+      "grade-flat": {
+        "role": "secondary",
+        "displayName": "Flat Grey (−3 to 3 %)",
+        "canonical": "#e6e4df"
+      },
+      "grade-gentle": {
+        "role": "secondary",
+        "displayName": "Gentle Climb Yellow (3–6 %)",
+        "canonical": "#f4d03f"
+      },
+      "grade-moderate": {
+        "role": "secondary",
+        "displayName": "Moderate Climb Orange (6–9 %)",
+        "canonical": "#f39c34"
+      },
+      "grade-hard": {
+        "role": "secondary",
+        "displayName": "Hard Climb Red (9–12 %)",
+        "canonical": "#e0442c"
+      },
+      "grade-very-hard": {
+        "role": "secondary",
+        "displayName": "Very Hard Climb Dark Red (12–15 %)",
+        "canonical": "#9e1c1c"
+      },
+      "grade-steep": {
+        "role": "secondary",
+        "displayName": "Steep Climb Black (> 15 %)",
+        "canonical": "#1c1917",
+        "tonalRamp": ["#1c1917", "#9e1c1c", "#e0442c", "#f39c34", "#f4d03f", "#e6e4df", "#a8c8ea", "#4f86c6"]
+      },
+      "grade-descent-line": {
+        "role": "secondary",
+        "displayName": "Descent Route Line",
+        "canonical": "#6fa3dc"
+      },
+      "grade-gentle-line": {
+        "role": "secondary",
+        "displayName": "Gentle Climb Route Line",
+        "canonical": "#e9bd16"
+      },
+      "grade-moderate-line": {
+        "role": "secondary",
+        "displayName": "Moderate Climb Route Line",
+        "canonical": "#ef8a17"
       },
       "strava-orange": {
         "role": "tertiary",
         "displayName": "Strava Orange (third-party brand)",
         "canonical": "#fc4c02"
-      },
-      "paper": {
-        "role": "neutral",
-        "displayName": "Paper",
-        "canonical": "oklch(98.5% 0.002 247.839)",
-        "tonalRamp": ["#030712", "#111827", "#1f2937", "#374151", "#6b7280", "#9ca3af", "#e5e7eb", "#f9fafb"]
-      },
-      "sheet": {
-        "role": "neutral",
-        "displayName": "Sheet",
-        "canonical": "#ffffff"
-      },
-      "hairline": {
-        "role": "neutral",
-        "displayName": "Hairline",
-        "canonical": "oklch(92.8% 0.006 264.531)"
-      },
-      "field-edge": {
-        "role": "neutral",
-        "displayName": "Field Edge",
-        "canonical": "oklch(87.2% 0.01 258.338)"
-      },
-      "pencil": {
-        "role": "neutral",
-        "displayName": "Pencil",
-        "canonical": "oklch(70.7% 0.022 261.325)"
-      },
-      "graphite": {
-        "role": "neutral",
-        "displayName": "Graphite",
-        "canonical": "oklch(55.1% 0.027 264.364)"
-      },
-      "ink": {
-        "role": "neutral",
-        "displayName": "Ink",
-        "canonical": "oklch(21% 0.034 264.665)"
-      },
-      "route-blue-soft": {
-        "role": "primary",
-        "displayName": "Route Blue Soft",
-        "canonical": "#3b82f6"
-      },
-      "grade-steep-descent": {
-        "role": "secondary",
-        "displayName": "Steep Descent Stone",
-        "canonical": "#4f86c6"
-      },
-      "grade-descent": {
-        "role": "secondary",
-        "displayName": "Descent Stone",
-        "canonical": "#a8c8ea"
-      },
-      "grade-flat": {
-        "role": "secondary",
-        "displayName": "Flat Sand",
-        "canonical": "#e6e4df"
-      },
-      "grade-gentle": {
-        "role": "secondary",
-        "displayName": "Gentle Climb Sand",
-        "canonical": "#f4d03f"
-      },
-      "grade-moderate": {
-        "role": "secondary",
-        "displayName": "Moderate Climb Ochre",
-        "canonical": "#f39c34"
-      },
-      "grade-hard": {
-        "role": "secondary",
-        "displayName": "Hard Climb Clay",
-        "canonical": "#e0442c"
-      },
-      "grade-steep": {
-        "role": "secondary",
-        "displayName": "Steep Climb Umber",
-        "canonical": "#1c1917",
-        "tonalRamp": ["#1c1917", "#e0442c", "#f39c34", "#f4d03f", "#e6e4df", "#a8c8ea", "#4f86c6"]
       }
     },
     "typographyMeta": {
-      "title": {
-        "displayName": "Title",
-        "purpose": "Route name and inspector panel titles."
-      },
-      "body": {
-        "displayName": "Body",
-        "purpose": "Controls, hints, toolbar text."
-      },
-      "label": {
-        "displayName": "Label",
-        "purpose": "dt labels above figures, field labels."
-      },
-      "figure": {
-        "displayName": "Figure",
-        "purpose": "Every time, pace, distance, altitude; tabular monospace."
+      "display": {
+        "displayName": "Display",
+        "purpose": "Route name, condensed caps."
       },
       "figure-hero": {
         "displayName": "Figure Hero",
-        "purpose": "Estimated finish time only."
+        "purpose": "The finish time on its hi-vis cell only."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Top-bar plan figures and first-step numerals."
+      },
+      "figure-field": {
+        "displayName": "Figure Field",
+        "purpose": "Inspector values and fields."
+      },
+      "figure-table": {
+        "displayName": "Figure Table",
+        "purpose": "km and Hora in the plan sheet."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel and popover titles, caps."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Every dt, header, button, segment and legend, caps 0.08em."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Hints, explanations, the status line, card copy (Archivo)."
       },
       "axis": {
         "displayName": "Axis",
-        "purpose": "Profile axis ticks and time marks."
+        "purpose": "Profile axis ticks and clock-time marks."
       }
     },
     "shadows": [
       {
-        "name": "float",
-        "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
-        "purpose": "Inspector and import panels floating over the map (with backdrop blur on 95% sheet)."
-      },
-      {
-        "name": "map-card",
-        "value": "0 4px 12px rgb(0 0 0 / 0.15)",
-        "purpose": "Hover point card on the route."
-      },
-      {
-        "name": "lift",
-        "value": "0 1px 2px rgb(0 0 0 / 0.05)",
-        "purpose": "Map-style segmented switch."
-      },
-      {
         "name": "pin",
         "value": "0 1px 3px rgba(0,0,0,.35)",
-        "purpose": "Feed markers on the map."
+        "purpose": "Feed pins on the map only."
       },
       {
         "name": "pin-selected",
-        "value": "0 0 0 3px #fff, 0 0 0 5px #2563eb",
-        "purpose": "Selected feed marker ring."
+        "value": "0 0 0 3px #fff, 0 0 0 5px #d22630",
+        "purpose": "Selected feed pin: white gap and tape-red ring."
+      },
+      {
+        "name": "disc",
+        "value": "0 1px 2px rgba(0,0,0,.35)",
+        "purpose": "White discs under wind arrows and water sources."
+      },
+      {
+        "name": "halo",
+        "value": "drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff)",
+        "purpose": "Filter halo on summit, pass and shelter marks."
+      },
+      {
+        "name": "chrome",
+        "value": "none",
+        "purpose": "Bars, band, panels, cards, popovers and Leaflet chrome: 1px ink frame, no shadow."
       }
     ],
     "motion": [
       {
-        "name": "color-transition",
-        "value": "color, background-color, border-color 150ms cubic-bezier(0.4, 0, 0.2, 1)",
-        "purpose": "Tool button hover/active changes. No other motion in the system."
+        "name": "state",
+        "value": "150ms ease (Tailwind transition-colors)",
+        "purpose": "Colour and border changes on buttons and actions; no movement."
+      },
+      {
+        "name": "undo-dismiss",
+        "value": "6s",
+        "purpose": "Undo notice auto-dismiss."
       }
     ],
     "breakpoints": [
@@ -232,12 +325,19 @@
         "value": "640px"
       },
       {
-        "name": "md",
-        "value": "768px"
-      },
-      {
         "name": "lg",
         "value": "1024px"
+      },
+      {
+        "name": "pointer-coarse",
+        "value": "(pointer: coarse)"
+      }
+    ],
+    "patterns": [
+      {
+        "name": "tape",
+        "value": "repeating-linear-gradient(-45deg,#d22630 0 6px,#fff 6px 12px)",
+        "purpose": "Selection and active-state mark: 4px under a segment, 3px top and bottom of a selected plan row."
       }
     ]
   },
@@ -245,145 +345,155 @@
     {
       "name": "Tool Button",
       "kind": "button",
-      "refersTo": "tool-button",
-      "description": "Default button across the top bar, timeline toolbar and inspector.",
-      "html": "<button class=\"ds-tool-btn\"><span class=\"ds-swatch\"></span> Zona de ritmo</button>",
-      "css": ".ds-tool-btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #e5e7eb; background: #fff; color: #374151; border-radius: 6px; padding: 4px 10px; font: 500 12px/16px ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-tool-btn:hover { background: #f9fafb; } .ds-tool-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; } .ds-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: #22c55e; }"
+      "refersTo": "button-tool",
+      "description": "The world's button: condensed caps on a square frame; hover turns the border ink.",
+      "html": "<button class=\"ds-btn\">Imprimir hoja</button>",
+      "css": ".ds-btn{font-family:'Archivo Narrow','Archivo',ui-sans-serif,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;font-size:11px;display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:var(--color-board,#fbfaf7);color:var(--color-ink,#141414);border:1px solid var(--color-gray-300,#cdccc5);border-radius:0;cursor:pointer;transition:border-color .15s,background .15s,color .15s;}.ds-btn:hover{border-color:var(--color-ink,#141414);}.ds-btn:focus-visible{outline:2px solid var(--color-ink,#141414);outline-offset:2px;}"
     },
     {
-      "name": "Tool Button (active)",
+      "name": "Toggle Button (active)",
       "kind": "button",
-      "refersTo": "tool-button-active",
-      "description": "Armed tool or the primary call (Importar ruta).",
-      "html": "<button class=\"ds-tool-btn-active\" aria-pressed=\"true\">Importar ruta</button>",
-      "css": ".ds-tool-btn-active { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #2563eb; background: #2563eb; color: #fff; border-radius: 6px; padding: 4px 10px; font: 500 12px/16px ui-sans-serif, system-ui, sans-serif; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-tool-btn-active:hover { background: #1d4ed8; border-color: #1d4ed8; } .ds-tool-btn-active:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }"
+      "refersTo": "button-tool-active",
+      "description": "An armed tool: ink fill, board text.",
+      "html": "<button class=\"ds-btn-on\" aria-pressed=\"true\">Zona de ritmo</button>",
+      "css": ".ds-btn-on{font-family:'Archivo Narrow','Archivo',ui-sans-serif,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;font-size:11px;padding:4px 10px;background:var(--color-ink,#141414);color:var(--color-board,#fbfaf7);border:1px solid var(--color-ink,#141414);border-radius:0;cursor:pointer;}.ds-btn-on:focus-visible{outline:2px solid var(--color-ink,#141414);outline-offset:2px;}"
     },
     {
-      "name": "Strava Connect",
+      "name": "Primary Button (hi-vis)",
       "kind": "button",
-      "refersTo": "strava-connect",
-      "description": "Third-party branded login; the only place Strava Orange appears.",
-      "html": "<button class=\"ds-strava\"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169\"/></svg> Conectar con Strava</button>",
-      "css": ".ds-strava { display: inline-flex; align-items: center; gap: 6px; border: none; background: #fc4c02; color: #fff; border-radius: 6px; padding: 4px 10px; font: 600 12px/16px ui-sans-serif, system-ui, sans-serif; cursor: pointer; } .ds-strava:hover { filter: brightness(1.1); } .ds-strava:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }"
+      "refersTo": "button-primary",
+      "description": "The one primary action per screen: Exportar a Garmin, or Importar ruta before any route.",
+      "html": "<button class=\"ds-btn-hivis\">Exportar a Garmin</button>",
+      "css": ".ds-btn-hivis{font-family:'Archivo Narrow','Archivo',ui-sans-serif,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;font-size:11px;padding:4px 10px;background:var(--color-hivis,#e4f53a);color:var(--color-ink,#141414);border:1px solid var(--color-ink,#141414);border-radius:0;cursor:pointer;transition:background .15s;}.ds-btn-hivis:hover{background:#d6e82c;}.ds-btn-hivis:focus-visible{outline:2px solid var(--color-ink,#141414);outline-offset:2px;}.ds-btn-hivis:disabled{opacity:.4;cursor:not-allowed;}"
     },
     {
-      "name": "Pace Input",
-      "kind": "input",
-      "refersTo": "input-field",
-      "description": "Commit-on-blur field for paces and times, tabular mono.",
-      "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Ritmo objetivo</span><input class=\"ds-input\" placeholder=\"5:30\" value=\"5:15\"></label>",
-      "css": ".ds-field { display: inline-flex; flex-direction: column; gap: 2px; } .ds-field-label { font: 400 11px ui-sans-serif, system-ui, sans-serif; color: #6b7280; } .ds-input { width: 80px; border: 1px solid #d1d5db; background: #f9fafb; color: #111827; border-radius: 8px; padding: 4px 8px; font: 400 12px ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; } .ds-input:focus { outline: none; border-color: #3b82f6; box-shadow: 0 0 0 1px #3b82f6; }"
-    },
-    {
-      "name": "Map Style Switch",
+      "name": "Segmented Switch",
       "kind": "nav",
-      "refersTo": "map-style-switch",
-      "description": "Segmented Asfalto / Trail toggle floating top-right on the map.",
-      "html": "<div class=\"ds-seg\" role=\"group\"><button class=\"ds-seg-btn is-on\" aria-pressed=\"true\">Asfalto</button><button class=\"ds-seg-btn\" aria-pressed=\"false\">Trail</button></div>",
-      "css": ".ds-seg { display: inline-flex; border: 1px solid #e5e7eb; background: #fff; border-radius: 6px; padding: 2px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); } .ds-seg-btn { border: none; background: transparent; color: #4b5563; border-radius: 4px; padding: 4px 10px; font: 500 12px ui-sans-serif, system-ui, sans-serif; cursor: pointer; } .ds-seg-btn:hover { color: #111827; } .ds-seg-btn.is-on { background: #111827; color: #fff; } .ds-seg-btn:focus-visible { outline: 2px solid #2563eb; outline-offset: 1px; }"
+      "refersTo": "segment",
+      "description": "Perfil | Plan, Asfalto | Trail, 1 · 2 · 5 km: plain caps, the active segment underlined with barrier tape.",
+      "html": "<div class=\"ds-seg\" role=\"tablist\"><button class=\"ds-seg-item is-on\" role=\"tab\" aria-selected=\"true\">Perfil</button><button class=\"ds-seg-item\" role=\"tab\" aria-selected=\"false\">Plan</button></div>",
+      "css": ".ds-seg{display:flex;}.ds-seg-item{font-family:'Archivo Narrow','Archivo',ui-sans-serif,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;font-size:11px;position:relative;padding:6px 10px;background:none;border:0;color:var(--color-gray-600,#5a5a55);cursor:pointer;}.ds-seg-item:hover{color:var(--color-ink,#141414);}.ds-seg-item.is-on{color:var(--color-ink,#141414);}.ds-seg-item.is-on::after{content:'';position:absolute;left:4px;right:4px;bottom:-1px;height:4px;background-image:repeating-linear-gradient(-45deg,var(--color-tape,#d22630) 0 6px,#fff 6px 12px);}.ds-seg-item:focus-visible{outline:2px solid var(--color-ink,#141414);outline-offset:1px;}"
     },
     {
-      "name": "Top-bar Stat",
+      "name": "Figure Field",
+      "kind": "input",
+      "refersTo": "field-figure",
+      "description": "An editable figure on a dotted rule: solid ink on focus, tape red on error.",
+      "html": "<label class=\"ds-cell\"><span class=\"ds-dt\">Ritmo objetivo</span><input class=\"ds-field\" value=\"5:30\" /></label>",
+      "css": ".ds-cell{display:flex;flex-direction:column;gap:2px;padding:8px 20px;}.ds-dt{font-family:'Archivo Narrow','Archivo',ui-sans-serif,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;font-size:11px;color:var(--color-gray-600,#5a5a55);}.ds-field{font-family:'Archivo Narrow','Archivo',ui-sans-serif,sans-serif;font-size:18px;font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums;width:5rem;background:transparent;color:var(--color-ink,#141414);border:0;border-bottom:1.5px dotted rgb(20 20 20/.7);border-radius:0;padding:0 0 2px;outline:none;}.ds-field:focus{border-bottom-style:solid;border-bottom-color:var(--color-ink,#141414);}.ds-field[aria-invalid=true]{border-bottom:1.5px solid var(--color-tape,#d22630);}"
+    },
+    {
+      "name": "Finish Cell",
       "kind": "custom",
-      "refersTo": "top-bar",
-      "description": "Label over tabular figure; the emphasised variant is the estimated finish time.",
-      "html": "<dl class=\"ds-stats\"><div><dt>Distancia</dt><dd>42,2 km</dd></div><div><dt>Tiempo estimado</dt><dd class=\"ds-hero\">3:41:20</dd></div></dl>",
-      "css": ".ds-stats { display: flex; gap: 24px; margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; } .ds-stats dt { font-size: 11px; color: #6b7280; } .ds-stats dd { margin: 0; font: 400 14px ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; color: #111827; } .ds-stats dd.ds-hero { font-size: 18px; line-height: 1.25; font-weight: 600; color: #1d4ed8; }"
+      "refersTo": "finish-cell",
+      "description": "Tiempo total on the hi-vis cell: the one big number.",
+      "html": "<div class=\"ds-finish\"><span class=\"ds-finish-dt\">Tiempo total</span><input class=\"ds-finish-field\" value=\"1:52:30\" /></div>",
+      "css": ".ds-finish{display:inline-flex;flex-direction:column;justify-content:center;background:var(--color-hivis,#e4f53a);padding:4px 20px;}.ds-finish-dt{font-family:'Archivo Narrow','Archivo',ui-sans-serif,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;font-size:11px;color:var(--color-ink,#141414);}.ds-finish-field{font-family:'Archivo Narrow','Archivo',ui-sans-serif,sans-serif;font-size:24px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;width:7.5rem;background:transparent;color:var(--color-ink,#141414);border:0;border-bottom:1.5px dotted rgb(20 20 20/.7);border-radius:0;padding:0 0 2px;outline:none;}.ds-finish-field:focus{border-bottom-style:solid;border-bottom-color:var(--color-ink,#141414);}"
     },
     {
-      "name": "Inspector Panel",
+      "name": "Plan Sheet Rows",
+      "kind": "custom",
+      "refersTo": "plan-row-selected",
+      "description": "Placard rows with guide words; the selected row wrapped in barrier tape.",
+      "html": "<div class=\"ds-guide\">km 4.0 – 7.0 a la vista</div><table class=\"ds-sheet\"><thead><tr><th>km</th><th>Hora</th><th>Hito</th></tr></thead><tbody><tr><td>5.0</td><td>09:27</td><td></td></tr><tr class=\"is-sel\"><td>6.1</td><td>09:33</td><td><b>Zona 7:00</b></td></tr><tr><td>7.0</td><td>09:39</td><td></td></tr></tbody></table>",
+      "css": ".ds-guide{font-family:'Archivo Narrow','Archivo',ui-sans-serif,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;font-size:11px;color:var(--color-gray-600,#5a5a55);padding:8px 16px 6px;}.ds-sheet{border-collapse:separate;border-spacing:0;font-family:'Archivo Narrow','Archivo',ui-sans-serif,sans-serif;font-variant-numeric:tabular-nums;font-size:13px;color:var(--color-ink,#141414);background:var(--color-board,#fbfaf7);}.ds-sheet th{font-family:'Archivo Narrow','Archivo',ui-sans-serif,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;font-size:11px;text-align:left;color:var(--color-gray-600,#5a5a55);border-bottom:1px solid var(--color-ink,#141414);padding:6px 8px;}.ds-sheet td{font-weight:600;border-bottom:1px solid var(--color-gray-200,#e2e1db);padding:8px;}.ds-sheet td b{text-transform:uppercase;letter-spacing:.08em;font-size:12px;}.ds-sheet tr.is-sel>td{background:repeating-linear-gradient(-45deg,var(--color-tape,#d22630) 0 6px,#fff 6px 12px) top/100% 3px no-repeat,repeating-linear-gradient(-45deg,var(--color-tape,#d22630) 0 6px,#fff 6px 12px) bottom/100% 3px no-repeat,#fff;}.ds-sheet tbody tr:hover>td{background-color:var(--color-gray-50,#f6f5f1);}"
+    },
+    {
+      "name": "Undo Notice",
+      "kind": "custom",
+      "description": "Nothing disappears, it cancels: the removed item struck through in tape red.",
+      "html": "<div class=\"ds-undo\"><span><s>Agua · km 8.4</s> eliminado</span><button class=\"ds-undo-btn\">Deshacer</button></div>",
+      "css": ".ds-undo{display:inline-flex;align-items:center;gap:12px;border:1px solid var(--color-ink,#141414);background:var(--color-board,#fbfaf7);padding:4px 4px 4px 12px;font-family:'Archivo',ui-sans-serif,sans-serif;font-size:12px;color:var(--color-ink,#141414);}.ds-undo s{font-family:'Archivo Narrow','Archivo',ui-sans-serif,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;font-size:11px;text-decoration-color:var(--color-tape,#d22630);text-decoration-thickness:2px;}.ds-undo-btn{font-family:'Archivo Narrow','Archivo',ui-sans-serif,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;font-size:11px;background:none;border:0;border-left:1px solid var(--color-gray-200,#e2e1db);padding:4px 12px;color:var(--color-ink,#141414);cursor:pointer;}.ds-undo-btn:hover{color:var(--color-tape,#d22630);}.ds-undo-btn:focus-visible{outline:2px solid var(--color-ink,#141414);}"
+    },
+    {
+      "name": "Capas Card",
       "kind": "card",
-      "refersTo": "inspector-panel",
-      "description": "Floating editor for the selected zone or marker.",
-      "html": "<aside class=\"ds-insp\"><header><h2><span class=\"ds-sw\"></span> Zona 2</h2><button aria-label=\"Cerrar\">×</button></header><div class=\"ds-insp-body\"><dl><dt>Duración</dt><dd>0:27:40</dd><dt>Entras → sales</dt><dd>1:02 → 1:29</dd></dl></div><footer><button class=\"ds-del\">Eliminar</button></footer></aside>",
-      "css": ".ds-insp { width: 288px; border: 1px solid #e5e7eb; border-radius: 8px; background: rgb(255 255 255 / 0.95); backdrop-filter: blur(8px); box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); font-family: ui-sans-serif, system-ui, sans-serif; } .ds-insp header { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid #f3f4f6; } .ds-insp h2 { margin: 0; display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 600; color: #111827; } .ds-sw { width: 12px; height: 12px; border-radius: 2px; background: #f97316; } .ds-insp header button { border: none; background: none; color: #9ca3af; border-radius: 4px; padding: 4px; cursor: pointer; } .ds-insp header button:hover { background: #f3f4f6; color: #374151; } .ds-insp-body { padding: 12px; } .ds-insp dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0; font-size: 12px; } .ds-insp dt { color: #6b7280; } .ds-insp dd { margin: 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; color: #111827; } .ds-insp footer { display: flex; justify-content: flex-end; padding: 8px 12px; border-top: 1px solid #f3f4f6; } .ds-del { border: none; background: none; color: #dc2626; font: 500 12px ui-sans-serif, system-ui, sans-serif; cursor: pointer; } .ds-del:hover, .ds-del:focus-visible { text-decoration: underline; }"
-    },
-    {
-      "name": "Pace Zone Band",
-      "kind": "custom",
-      "refersTo": "pace-zone",
-      "description": "Signature: the elevation profile with grade-coloured terrain and a pace zone band.",
-      "html": "<svg class=\"ds-profile\" viewBox=\"0 0 320 100\" width=\"320\" height=\"100\"><rect x=\"80\" y=\"0\" width=\"90\" height=\"100\" fill=\"#f97316\" fill-opacity=\"0.05\" stroke=\"#f97316\" stroke-opacity=\"0.7\"/><rect x=\"80\" y=\"0\" width=\"90\" height=\"4\" fill=\"#f97316\"/><text x=\"125\" y=\"12\" text-anchor=\"middle\" fill=\"#c2410c\" font-size=\"10\" font-weight=\"600\" font-family=\"ui-monospace, monospace\">7:00</text><path d=\"M0,100 L0,80 L60,70 L60,100 Z\" fill=\"#f4d03f\"/><path d=\"M60,100 L60,70 L120,30 L120,100 Z\" fill=\"#e0442c\"/><path d=\"M120,100 L120,30 L180,45 L180,100 Z\" fill=\"#d8e0e8\"/><path d=\"M180,100 L180,45 L240,60 L240,100 Z\" fill=\"#d8e0e8\"/><path d=\"M240,100 L240,60 L320,75 L320,100 Z\" fill=\"#eeebe5\"/><path d=\"M0,80 L60,70 L120,30 L180,45 L240,60 L320,75\" fill=\"none\" stroke=\"#475569\" stroke-width=\"1.5\"/><line x1=\"220\" x2=\"220\" y1=\"0\" y2=\"100\" stroke=\"#2563eb\"/><circle cx=\"220\" cy=\"55\" r=\"4\" fill=\"#2563eb\" stroke=\"#fff\" stroke-width=\"1.5\"/></svg>",
-      "css": ".ds-profile { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; }"
-    },
-    {
-      "name": "Plan Sheet",
-      "kind": "custom",
-      "refersTo": "plan-sheet",
-      "description": "Signature: the plan as rows (feeds, zone boundaries, 5 km splits) with passage time as the hero figure.",
-      "html": "<table class=\"ds-plan\"><thead><tr><th>km</th><th>Hora</th><th>Acumulado</th><th>Ritmo tramo</th><th>Desnivel tramo</th><th>Hito</th></tr></thead><tbody><tr><td>5.0</td><td class=\"h\">09:30</td><td>29:38</td><td>5:56</td><td><span class=\"up\">+139</span> <span class=\"dn\">−91</span></td><td></td></tr><tr class=\"sel\"><td>6.1</td><td class=\"h\">09:36</td><td>36:27</td><td>6:20</td><td><span class=\"up\">+47</span> <span class=\"dn\">−44</span></td><td class=\"m\"><i class=\"zone\"></i>Zona <b>7:00</b> <span class=\"note\">· Subida larga</span></td></tr><tr><td>8.4</td><td class=\"h\">09:55</td><td>55:10</td><td>7:55</td><td><span class=\"up\">+160</span> <span class=\"dn\">−32</span></td><td class=\"m\"><i class=\"drink\"></i>Agua</td></tr></tbody></table>",
-      "css": ".ds-plan { border-collapse: separate; border-spacing: 0; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; color: #374151; background: #fff; } .ds-plan th { font: 400 11px ui-sans-serif, system-ui, sans-serif; color: #6b7280; text-align: right; padding: 6px 8px; border-bottom: 1px solid #e5e7eb; white-space: nowrap; } .ds-plan th:last-child { text-align: left; padding-left: 24px; } .ds-plan td { padding: 6px 8px; border-bottom: 1px solid #f3f4f6; text-align: right; white-space: nowrap; } .ds-plan td.h { color: #111827; font-weight: 600; } .ds-plan tr:hover td { background: #f9fafb; } .ds-plan tr.sel td { background: #eff6ff; } .ds-plan .up { color: #8a5a2f; } .ds-plan .dn { color: #64748b; } .ds-plan td.m { text-align: left; padding-left: 24px; font-family: ui-sans-serif, system-ui, sans-serif; color: #111827; } .ds-plan .note { color: #6b7280; } .ds-plan i { display: inline-block; margin-right: 6px; vertical-align: middle; } .ds-plan i.zone { width: 10px; height: 10px; border-radius: 2px; border: 1px solid #f97316; background: rgba(249,115,22,0.14); } .ds-plan i.drink { width: 8px; height: 8px; border-radius: 50%; background: #0ea5e9; }"
+      "refersTo": "map-layers-card",
+      "description": "The map's settings, top-right: square ink-framed card with base-map switch and grouped layers.",
+      "html": "<section class=\"ds-layers\"><div class=\"ds-layers-head\"><span class=\"ds-l-on\">Trail</span><span class=\"ds-l-off\">Asfalto</span></div><fieldset class=\"ds-layers-body\"><legend>Puntos</legend><label><input type=\"checkbox\" checked /> Fuentes</label><label class=\"ds-l-off\"><input type=\"checkbox\" /> Refugios</label></fieldset></section>",
+      "css": ".ds-layers{width:224px;border:1px solid var(--color-ink,#141414);background:var(--color-board,#fbfaf7);}.ds-layers-head{display:flex;gap:4px;padding:6px 10px;border-bottom:1px solid var(--color-gray-200,#e2e1db);}.ds-layers-head span,.ds-layers-body label,.ds-layers-body legend{font-family:'Archivo Narrow','Archivo',ui-sans-serif,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;font-size:11px;}.ds-l-on{color:var(--color-ink,#141414);box-shadow:inset 0 -4px 0 0 transparent;background:repeating-linear-gradient(-45deg,var(--color-tape,#d22630) 0 6px,#fff 6px 12px) bottom/100% 4px no-repeat;padding-bottom:4px;}.ds-l-off{color:var(--color-gray-500,#6f6e68);}.ds-layers-body{border:0;margin:0;padding:12px;}.ds-layers-body legend{color:var(--color-gray-600,#5a5a55);margin-bottom:4px;}.ds-layers-body label{display:flex;align-items:center;gap:8px;padding:2px 0;color:var(--color-ink,#141414);cursor:pointer;}.ds-layers-body input{accent-color:var(--color-ink,#141414);width:14px;height:14px;border-radius:0;}"
     }
   ],
   "narrative": {
-    "northStar": "The Race Notebook",
-    "overview": "Run Planification is the notebook a runner fills in before a race: the course drawn full-size, the elevation profile underneath, and the plan (pace zones, feed stations, passage times, wind) written straight onto it in a small, careful hand. The terrain is the page; the interface is the margin. A full-bleed map takes the top of the screen, a fixed timeline band holds the profile at the bottom, and a thin top bar carries the race's headline numbers. Nothing sits between the runner and the course except what they wrote there.\n\nThe system is neutral grey with one ink colour, Route Blue, for the things the user is acting on: the selected tool, the hovered point, the estimated finish time. All other colour is semantic and reserved for plan data. Green and orange show faster or slower than target pace, and headwind or tailwind; amber and sky mark food and water. Figures are always set in tabular monospace so times and paces read like a split sheet. The app is light only: a calm white page where colour belongs to the data, with the terrain itself (grade) coloured in the altimeter ramp on the profile.\n\nThe user wants the controls to feel **friendly and clear**: approachable and easy to read, not a pro instrument panel. Today's controls are compact (12px text, tight padding). New or reworked controls should lean toward readable sizes, explicit labels and some breathing room, while still giving way to the map and profile. Confirmed rejections: no fitness-app marketing look, and no decoration.",
+    "northStar": "Mesa de avituallamiento",
+    "overview": "Every stop of the plan is an aid-station placard: km, passage time and what is there, legible at arm's length. The interface is the laminated board an organiser props on the table: an off-white ground, black ink, square corners, 1px ink rules, figures and labels in a condensed race-signage grotesk set in capitals. Two pieces of race kit carry all the emphasis. Barrier tape (red and white diagonal stripes) wraps whatever is selected or active, and a hi-vis vest yellow sits behind the finish time and the one primary action. Nothing else on the chrome is coloured.\n\nThe course itself is rich and saturated. A full-width topographic map, configurable from a square \"Capas\" card (relief, water, summits, shelters, wind, temperature and humidity), takes the top of the screen; the route is drawn on it in the altimeter grade colours. The bottom band switches between the editable elevation profile (Perfil) and the plan sheet (Plan), a column of placards with guide words for the stretch in view and an \"El plan\" column of take-away actions ending in the hi-vis \"Exportar a Garmin\". All the colour that is not tape or hi-vis belongs to data: grade, pace against target, wind, feeds and points of interest.\n\nThe chrome is one neutral ramp of eleven warm greys (Tailwind's gray scale is replaced by it), so no stray grey can appear. Editable values are not boxes but figures written on a dotted rule, like a filled-in form. Removed things don't vanish: the undo notice shows them struck through. The app is light only. Confirmed rejections: grey panels, rounded input boxes and a single blue accent (the category default this world replaced), fitness-app marketing styling, and decoration.",
     "keyCharacteristics": [
-      "The course is the canvas: full-bleed map above, elevation timeline below, UI only in the margins.",
-      "White, light-only page with quiet grey chrome and a single blue accent for interaction and focus.",
-      "Colour beyond blue is data: grade (altimeter ramp), pace comparison, wind, feed type.",
-      "Numbers in tabular monospace; words in the system sans.",
-      "Flat at rest; only floating panels over the map get a shadow.",
+      "Laminated-board ground (#fbfaf7), ink (#141414) and one 11-step warm neutral ramp; no other greys on chrome.",
+      "Archivo Narrow in capitals for every figure, label, title and button; Archivo for running text.",
+      "Barrier tape marks selection and active state; hi-vis marks the finish time and the one primary action.",
+      "Square corners, 1px ink frames and rules, no shadows on chrome.",
+      "Editable figures on dotted rules, not in boxes.",
+      "A saturated topographic map and an altimeter-coloured profile carry the colour; the chrome stays black and white.",
       "Spanish-language UI, short labels, help in `title` tooltips."
     ],
     "rules": [
       {
-        "name": "The One Ink Rule",
-        "body": "Route Blue means \"this is what you're acting on\". It never decorates, and no second accent may compete with it.",
+        "name": "The Tape Means Selected Rule",
+        "body": "The striped tape appears only on what is selected or active: a segment, a plan row, a zone's rows, a feed pin. It is never a decoration, a divider or a heading underline. The same red unstriped is the danger ink, and nothing else.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Vest Rule",
+        "body": "Hi-vis sits behind the finish time and one primary action per screen. A second hi-vis element dilutes the one thing the runner must see.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Ramp Rule",
+        "body": "Chrome greys come from the 11-step ramp and nowhere else. Slates outside it are data (wind, even pace, the flat on the map), never chrome.",
         "section": "colors"
       },
       {
         "name": "The Data Colour Rule",
-        "body": "Green, orange, amber, sky and the altimeter ramp belong to plan data (pace, wind, feeds, grade) and keep the same meaning everywhere: map, profile, inspector and hover card. Faster or tailwind is always green, slower or headwind always orange. Grade is the altimeter ramp, read as bands on the profile and on the route, never as a single accent.",
-        "section": "colors"
-      },
-      {
-        "name": "The Calm Page Rule",
-        "body": "The app is light only, on a white page: no dark theme. Chrome stays grey and quiet, the base map is desaturated (`saturate(0.6)`), and colour appears where there is data the runner is working on.",
+        "body": "Green, orange, amber, sky and the altimeter ramp belong to plan data and keep the same meaning on the map, profile, plan sheet, inspector and hover card. Faster or tailwind is always green, slower or headwind always orange. Grade is the altimeter ramp, read as bands, never as a single accent.",
         "section": "colors"
       },
       {
         "name": "The Profile Owns Pace Rule",
-        "body": "Pace zones are drawn only on the elevation profile and the plan sheet, never on the map. The map shows course, feeds and wind (arrows), so green and orange there always mean wind.",
+        "body": "Pace zones are drawn only on the elevation profile and the plan sheet, never on the map. On the map, green and orange always mean wind.",
         "section": "colors"
       },
       {
-        "name": "The Split Sheet Rule",
-        "body": "Any value a runner would read off a pace band (time, pace, km, metres, °C, km/h) uses the tabular monospace. Words never do.",
+        "name": "The Placard Rule",
+        "body": "Anything a runner would read off a placard (a time, a pace, km, metres, °C, km/h, a label, a button) is set in Archivo Narrow; whole sentences are set in Archivo. Labels and buttons are capitals with 0.08em tracking.",
         "section": "typography"
       },
       {
         "name": "The One Big Number Rule",
-        "body": "Only the estimated finish time is set large. Every other figure stays at body or label size.",
+        "body": "Only the finish time is set at 24px bold. Every other figure stays at 18px or below.",
         "section": "typography"
       },
       {
         "name": "The Course-First Rule",
-        "body": "The map and profile get all space not needed for a control. UI goes in bars and floating corners, never in sidebars that shrink the course.",
+        "body": "The map and the band get all the space not needed for a control. UI goes in the top bar, the band toolbar, or a square card in a map corner, never in a sidebar that shrinks the course.",
         "section": "layout"
       },
       {
-        "name": "The Flat Page Rule",
-        "body": "Anything attached to the page (top bar, timeline, toolbar) has no shadow. Only overlays on the map float.",
+        "name": "The Ink Frame Rule",
+        "body": "Anything that floats over the map is framed in 1px ink, not lifted by a shadow. Shadows belong to map marks only.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do keep Route Blue for the thing being acted on: armed tool, hover, focus, the finish time.",
-      "Do set every time, pace, distance and altitude in tabular monospace.",
-      "Do colour plan data by the Data Colour Rule, and use the same colour on the map, profile and inspector.",
-      "Do put new UI in the top bar, the timeline toolbar or a floating corner over the map, never in a sidebar.",
-      "Do make new and reworked controls friendly and clear: readable labels, enough padding, help in plain Spanish.",
-      "Do keep the app light only. Don't add dark: variants: the dark variant is bound to a .dark class the app never sets.",
-      "Do give every data colour a legend or text label, as with the wind legend, the grade legend and the zone pace labels."
+      "Do mark selection and active state with barrier tape (`repeating-linear-gradient(-45deg, #d22630 0 6px, #fff 6px 12px)`), and nothing else with it.",
+      "Do keep hi-vis behind the finish time and one primary action per screen, always with ink text.",
+      "Do take every chrome grey from the 11-step ramp.",
+      "Do set every figure, label and button in Archivo Narrow, labels and buttons in capitals at 0.08em; sentences in Archivo.",
+      "Do write editable values on a dotted ink rule that turns solid on focus and tape red on error.",
+      "Do frame anything floating over the map in 1px ink with square corners and no shadow.",
+      "Do colour plan data by the Data Colour Rule, the same on map, profile, sheet, inspector and hover card, and give every data colour a legend or text label.",
+      "Do show removed items struck through in the undo notice instead of asking for confirmation.",
+      "Do keep the app light only. The dark variant is bound to a `.dark` class the app never sets."
     ],
     "donts": [
-      "Don't give the UI a fitness-app marketing look: no energetic gradients, neon or sporty hero styling.",
-      "Don't decorate: no illustrations, heavy shadows or cards-for-everything.",
-      "Don't use Strava Orange outside Strava-branded elements.",
-      "Don't add shadows to bars or bands attached to the page. Only overlays on the map float.",
-      "Don't introduce a second accent colour or reuse a data colour for a different meaning. The altimeter ramp is for grade only.",
-      "Don't use saturated fills for big areas: zones are a strip and an outline, never a tint over the terrain, and the terrain ramp stays pale until the climb is steep."
+      "Don't bring back grey panels, rounded input boxes or a single blue accent: the category default this world replaced.",
+      "Don't round corners on chrome. Circles are for points on the course only.",
+      "Don't put shadows on bars, the band, panels, cards or popovers. Only map marks are lifted.",
+      "Don't use tape stripes as decoration, a divider or a heading underline, and don't use tape red for anything but selection, danger and errors.",
+      "Don't add a second hi-vis element, or put white text on hi-vis.",
+      "Don't introduce greys outside the ramp on chrome, or reuse a data colour for a different meaning. The altimeter ramp is for grade only.",
+      "Don't draw pace zones on the map, or tint the terrain with them: zones are a strip and an outline.",
+      "Don't use Strava Orange outside the Strava logo.",
+      "Don't give the UI a fitness-app marketing look: no colour-wash gradient fills, neon or sporty hero styling, no illustrations."
     ]
   }
 }

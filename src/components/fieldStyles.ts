@@ -1,0 +1,31 @@
+/** The world's editable figure: no box, a figure written on a dotted rule, like a filled-in
+ * form on a laminated aid-station sheet. The rule turns solid ink on focus and tape red when
+ * the value can't be read. */
+export const FIELD_VARIANT = {
+  /** The finish time: big condensed figure on the hi-vis cell. */
+  hero: 'font-mono text-2xl leading-none font-bold',
+  /** Top-bar figures (pace, start time). */
+  figure: 'font-mono text-lg leading-tight font-semibold',
+  /** Inspector fields. */
+  field: 'font-mono text-base leading-tight font-semibold',
+  /** Free text (notes). */
+  text: 'font-sans text-sm leading-tight',
+} as const
+
+export type FieldVariant = keyof typeof FIELD_VARIANT
+
+export function fieldClass(variant: FieldVariant, invalid = false): string {
+  return `block w-full min-w-0 appearance-none rounded-none border-0 border-b-[1.5px] border-dotted bg-transparent px-0 pt-0 pb-0.5 text-ink tabular-nums placeholder:text-gray-400 focus:border-solid focus:outline-none focus:ring-0 ${
+    invalid ? 'border-tape border-solid' : 'border-ink/70 focus:border-ink'
+  } ${FIELD_VARIANT[variant]}`
+}
+
+/** A segmented switch (Perfil | Plan, Asfalto | Trail, 1 | 2 | 5): plain caps, the active
+ * segment underlined with barrier tape. */
+export function segmentClass(active: boolean): string {
+  return `label-caps relative px-2.5 py-1.5 text-[11px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink pointer-coarse:py-2 ${
+    active
+      ? 'text-ink after:tape after:absolute after:inset-x-1 after:-bottom-px after:h-1'
+      : 'text-gray-600 hover:text-ink'
+  }`
+}

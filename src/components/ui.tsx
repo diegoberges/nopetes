@@ -1,23 +1,26 @@
 import type { ButtonHTMLAttributes } from 'react'
 
-/** Small, quiet button used across the toolbar, timeline and inspector. `toggle` marks it as
- * an on/off control (a tool, a type), exposing `active` to assistive tech as aria-pressed. */
+/** The world's button: condensed caps on a square 1px-ink frame. `toggle` marks an on/off
+ * control (a tool, a type) and exposes `active` as aria-pressed; an active toggle is filled
+ * with ink. `primary` is the one hi-vis action on a screen (Exportar a Garmin, Importar ruta). */
 export function ToolButton({
   active = false,
   toggle = false,
+  primary = false,
   className = '',
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { active?: boolean; toggle?: boolean }) {
+}: ButtonHTMLAttributes<HTMLButtonElement> & { active?: boolean; toggle?: boolean; primary?: boolean }) {
+  const look = primary
+    ? 'border-ink bg-hivis text-ink hover:bg-[#d6e82c]'
+    : active
+      ? 'border-ink bg-ink text-white'
+      : 'border-gray-300 bg-white text-ink hover:border-ink'
   return (
     <button
       type="button"
       aria-pressed={toggle ? active : undefined}
       {...props}
-      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs whitespace-nowrap pointer-coarse:min-h-9 pointer-coarse:px-3 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-40 ${
-        active
-          ? 'border-blue-600 bg-blue-600 text-white'
-          : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
-      } ${className}`}
+      className={`label-caps inline-flex items-center gap-1.5 border px-2.5 py-1 text-[11px] whitespace-nowrap transition-colors pointer-coarse:min-h-9 pointer-coarse:px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40 ${look} ${className}`}
     />
   )
 }

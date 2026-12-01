@@ -24,13 +24,20 @@ export function UndoToast() {
       className="pointer-events-none absolute bottom-9 left-1/2 z-[1100] -translate-x-1/2"
     >
       {notice && (
-        <div className="pointer-events-auto flex items-center gap-3 rounded-lg border border-gray-200 bg-white py-1.5 pr-1.5 pl-3 text-xs text-gray-800 shadow-lg">
-          <span>{notice.text}</span>
+        <div className="pointer-events-auto flex items-center gap-3 border border-ink bg-white py-1 pr-1 pl-3 text-xs text-ink">
+          <span>
+            {notice.struck && (
+              <>
+                <s className="label-caps text-[11px] decoration-tape decoration-2">{notice.struck}</s>{' '}
+              </>
+            )}
+            {notice.text}
+          </span>
           {canUndo && (
             <button
               type="button"
               onClick={() => dispatch({ type: 'UNDO' })}
-              className="rounded-md px-2 py-1 font-medium text-blue-700 hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-blue-600"
+              className="label-caps border-l border-gray-200 px-3 py-1 text-[11px] text-ink hover:text-tape focus-visible:outline-2 focus-visible:outline-ink"
             >
               Deshacer
             </button>

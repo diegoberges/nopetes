@@ -20,7 +20,15 @@ import { planWeatherText } from './weatherLabels'
 type PrintMode = 'sheet' | 'band'
 
 /** Actions of the "Plan" tab: copy as text, print the A4 sheet, print a pace band. */
-export function PlanActions({ split }: Readonly<{ split: number }>) {
+export function PlanActions({
+  split,
+  column = false,
+}: Readonly<{
+  split: number
+  /** On wide screens the actions stand in their own "El plan" column beside the sheet, the
+   * hi-vis export at its foot; elsewhere they sit in the toolbar row. */
+  column?: boolean
+}>) {
   const sheet = usePlanSheet(split)
   const { state } = useTrackContext()
   const [printMode, setPrintMode] = useState<PrintMode | null>(null)
@@ -89,27 +97,66 @@ export function PlanActions({ split }: Readonly<{ split: number }>) {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
+  const status = (
+    <span role="status" className={`text-xs ${copied === 'error' ? 'text-tape' : 'text-green-700'}`}>
+      {copied === 'ok' && 'Plan copiado: pégalo en un chat o en notas'}
+      {copied === 'error' && 'No se pudo copiar: el navegador no dio permiso'}
+    </span>
+  )
+  const secondary: { label: string; hint: string; title: string; onClick: () => void }[] = [
+    {
+      label: 'Copiar texto',
+      hint: 'chat o notas',
+      title: 'Copia la tabla como texto para pegarla en un chat o en notas',
+      onClick: copy,
+    },
+    {
+      label: 'Imprimir hoja',
+      hint: 'A4',
+      title: 'Imprime o guarda en PDF la hoja completa (A4)',
+      onClick: () => setPrintMode('sheet'),
+    },
+    {
+      label: 'Imprimir pace band',
+      hint: 'muñeca',
+      title: 'Tira estrecha con km y hora de paso para recortar y llevar en la muñeca',
+      onClick: () => setPrintMode('band'),
+    },
+  ]
+
   return (
-    <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-      <span role="status" className={`text-xs ${copied === 'error' ? 'text-red-700' : 'text-green-700'}`}>
-        {copied === 'ok' && 'Plan copiado: pégalo en un chat o en notas'}
-        {copied === 'error' && 'No se pudo copiar: el navegador no dio permiso'}
-      </span>
-      <ToolButton onClick={copy} title="Copia la tabla como texto para pegarla en un chat o en notas">
-        Copiar texto
-      </ToolButton>
-      <ToolButton onClick={() => setPrintMode('sheet')} title="Imprime o guarda en PDF la hoja completa (A4)">
-        Imprimir hoja
-      </ToolButton>
-      <ToolButton
-        onClick={() => setPrintMode('band')}
-        title="Tira estrecha con km y hora de paso para recortar y llevar en la muñeca"
-      >
-        Imprimir pace band
-      </ToolButton>
+    <div
+      className={
+        column
+          ? 'flex h-full w-64 shrink-0 flex-col border-l border-gray-200 px-5 py-4'
+          : 'ml-auto flex flex-wrap items-center justify-end gap-2'
+      }
+    >
+      {column && <h2 className="label-caps mb-2 text-[11px] text-gray-600">El plan</h2>}
+      {!column && status}
+      {secondary.map((a) =>
+        column ? (
+          <button
+            key={a.label}
+            type="button"
+            onClick={a.onClick}
+            title={a.title}
+            className="label-caps flex items-baseline justify-between border-b border-gray-200 py-3 text-left text-xs text-ink hover:text-tape focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          >
+            {a.label}
+            <span className="text-[11px] text-gray-600">{a.hint}</span>
+          </button>
+        ) : (
+          <ToolButton key={a.label} onClick={a.onClick} title={a.title}>
+            {a.label}
+          </ToolButton>
+        ),
+      )}
+      {column && <div className="mt-2 min-h-5">{status}</div>}
       {/* The primary action: the plan goes to the watch you race with. */}
       <ToolButton
-        active
+        primary
+        className={column ? 'mt-auto justify-between px-4 py-3 text-sm' : ''}
         onClick={exportGarmin}
         disabled={sheet.untimed}
         title={
@@ -119,6 +166,17 @@ export function PlanActions({ split }: Readonly<{ split: number }>) {
         }
       >
         Exportar a Garmin
+        {column && (
+          <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3.5 w-3.5">
+            <path
+              d="M2.5 8h10M9 4.5 12.5 8 9 11.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.75}
+              strokeLinecap="square"
+            />
+          </svg>
+        )}
       </ToolButton>
       {printMode &&
         createPortal(

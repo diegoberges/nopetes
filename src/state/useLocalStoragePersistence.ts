@@ -27,7 +27,12 @@ export function loadInitialState(): AppState {
       track,
       zones: Array.isArray(parsed.zones) ? parsed.zones : [],
       markers: Array.isArray(parsed.markers) ? parsed.markers : [],
-      settings: { ...initialAppState.settings, ...(parsed.settings ?? {}) },
+      settings: {
+        ...initialAppState.settings,
+        ...(parsed.settings ?? {}),
+        // Plans saved before a layer existed get it with its default.
+        mapLayers: { ...initialAppState.settings.mapLayers, ...(parsed.settings?.mapLayers ?? {}) },
+      },
       ui: { ...initialAppState.ui, importPanelOpen: returningFromStrava() },
     }
   } catch {

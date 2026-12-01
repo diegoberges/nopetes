@@ -54,7 +54,23 @@ export interface AppSettings {
   /** Race start time, "HH:MM" (local wall time at the race). */
   raceTime: string | null
   mapStyle: MapStyleId
+  /** What the map shows on top of the base tiles. */
+  mapLayers: MapLayers
 }
+
+/** Map overlays the runner can switch on and off from the map's layers card. */
+export interface MapLayers {
+  /** Shaded relief over the base map. */
+  relief: boolean
+  fountains: boolean
+  peaks: boolean
+  shelters: boolean
+  wind: boolean
+  /** Temperature and humidity next to each wind arrow. */
+  weather: boolean
+}
+
+export type MapLayerId = keyof MapLayers
 
 /** What a click/drag on the timeline does: draw a pace zone or drop a feed marker. */
 export type TimelineTool = 'zone' | FeedMarkerType
@@ -62,11 +78,13 @@ export type TimelineTool = 'zone' | FeedMarkerType
 /** The zone or feed marker currently open in the inspector. */
 export type Selection = { kind: 'zone'; id: string } | { kind: 'marker'; id: string }
 
-/** Short message after an action that can be undone ("Zona eliminada · Deshacer"). */
+/** Short message after an action that can be undone ("~~Zona 7:00~~ eliminada · Deshacer"). */
 export interface Notice {
   /** Changes on every notice so the toast restarts its timer. */
   id: number
   text: string
+  /** What was cancelled, shown struck through ("nothing disappears, it cancels"). */
+  struck?: string
 }
 
 export interface AppUiState {

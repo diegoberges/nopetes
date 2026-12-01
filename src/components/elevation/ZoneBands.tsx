@@ -11,6 +11,8 @@ const HANDLE_HIT_WIDTH = 10
 const GRIP = { width: 6, height: 22 }
 const MIN_LABEL_WIDTH = 34
 const ZONE_STRIP_HEIGHT = 6
+/** The strip and pace label as one tap target on touch. */
+const STRIP_HIT_HEIGHT = 24
 
 export function ZoneBands({ scales }: { scales: ProfileScales }) {
   const { state } = useTrackContext()
@@ -106,9 +108,11 @@ function ZoneBand({
           if (e.pointerType === 'mouse') select()
           else readPointAt(e)
         }}
-        // On touch the zone opens on click, after the finger lifts; opening it on pointerdown let
-        // the same tap land on the sheet that appears under the finger (and focus its "Nota").
-        onClick={select}
+        // A mouse click on the band opens the zone. On touch a tap inside it only reads the point
+        // (zones can span half a race); the zone opens from its top strip or label instead.
+        onClick={(e) => {
+          if ((e.nativeEvent as PointerEvent).pointerType === 'mouse') select()
+        }}
       />
       {/* A solid strip along the top marks the zone without tinting the terrain under it. */}
       <rect
@@ -118,6 +122,21 @@ function ZoneBand({
         height={ZONE_STRIP_HEIGHT}
         fill={colors.border}
         className="pointer-events-none"
+      />
+      {/* Touch target for the strip and its label: opens the zone, on click so the tap never
+          lands in the sheet that opens under the finger. */}
+      <rect
+        x={x1}
+        y={scales.top}
+        width={width}
+        height={STRIP_HIT_HEIGHT}
+        fill="transparent"
+        className="cursor-pointer"
+        onPointerDown={(e) => {
+          e.stopPropagation()
+          if (e.pointerType === 'mouse') select()
+        }}
+        onClick={select}
       />
       {/* Pace label inside the band's top (the margin above is for the time marks). */}
       {width >= MIN_LABEL_WIDTH && (

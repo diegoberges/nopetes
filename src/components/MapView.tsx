@@ -11,7 +11,7 @@ import {
   useMapEvents,
 } from 'react-leaflet'
 import { findNearestIndexByLatLng, interpolateAtDistance } from '../lib/geo'
-import { mapStyleOf } from '../lib/mapStyles'
+import { mapStyleOf, RELIEF_OVERLAY } from '../lib/mapStyles'
 import { segmentGrades } from '../lib/terrain'
 import { GRADE_BANDS, GRADE_COLOR_WINDOW_METERS, gradeRuns } from './gradeColors'
 import { useTrackContext } from '../state/TrackContext'
@@ -25,13 +25,13 @@ import { WindArrows } from './WindArrows'
 import { WindLegend } from './WindLegend'
 import { usePointInfo } from '../lib/usePointInfo'
 import { Inspector } from './Inspector'
-import { MapStyleSwitch } from './MapStyleSwitch'
+import { MapLayersCard } from './MapLayersCard'
 
 function feedIcon(type: FeedMarker['type'], selected: boolean): L.DivIcon {
   const { color } = FEED_MARKER_STYLE[type]
   const size = selected ? 30 : 24
   const ring = selected
-    ? 'box-shadow:0 0 0 3px #fff,0 0 0 5px #2563eb;'
+    ? 'box-shadow:0 0 0 3px #fff,0 0 0 5px #d22630;'
     : 'box-shadow:0 1px 3px rgba(0,0,0,.35);'
   return L.divIcon({
     html: `<div style="width:${size}px;height:${size}px;background:${color};${ring}" class="flex items-center justify-center rounded-full border-2 border-white">${feedIconSvg(type, selected ? 16 : 13, '#fff')}</div>`,
@@ -117,7 +117,7 @@ function RoutePolyline() {
       <Polyline
         positions={positions}
         interactive={false}
-        pathOptions={{ color: '#1e293b', weight: 9, opacity: 0.35 }}
+        pathOptions={{ color: '#141414', weight: 10, opacity: 0.7 }}
       />
       <Polyline
         positions={positions}
@@ -176,7 +176,7 @@ function HoverPositionMarker() {
       center={[position.lat, position.lon]}
       radius={7}
       interactive={false}
-      pathOptions={{ color: '#fff', fillColor: '#2563eb', fillOpacity: 1, weight: 3 }}
+      pathOptions={{ color: '#fff', fillColor: '#141414', fillOpacity: 1, weight: 3 }}
     >
       <Tooltip
         key={direction}
@@ -280,15 +280,15 @@ export function MapView() {
           {...(style.subdomains ? { subdomains: style.subdomains } : {})}
           className={style.className}
         />
-        {style.overlay && (
+        {state.settings.mapLayers.relief && (
           <TileLayer
-            key={`${state.settings.mapStyle}-overlay`}
-            url={style.overlay.url}
-            attribution={style.overlay.attribution}
-            maxZoom={style.overlay.maxZoom}
-            maxNativeZoom={style.overlay.maxNativeZoom}
-            className={style.overlay.className}
-            opacity={style.overlay.opacity}
+            key={`${state.settings.mapStyle}-relief`}
+            url={RELIEF_OVERLAY.url}
+            attribution={RELIEF_OVERLAY.attribution}
+            maxZoom={RELIEF_OVERLAY.maxZoom}
+            maxNativeZoom={RELIEF_OVERLAY.maxNativeZoom}
+            className={RELIEF_OVERLAY.className}
+            opacity={state.settings.mapStyle === 'road' ? 0.35 : RELIEF_OVERLAY.opacity}
           />
         )}
         <FitBoundsOnLoad trackId={state.track?.id ?? null} />
@@ -299,7 +299,7 @@ export function MapView() {
         <HoverPositionMarker />
         <FeedMarkerPins />
       </MapContainer>
-      <MapStyleSwitch />
+      <MapLayersCard />
       <WindLegend />
       <Inspector />
       <ImportPanel />
