@@ -20,12 +20,15 @@ export function PointCard({ info }: Readonly<{ info: PointInfo }>) {
         <span className="text-gray-500">{formatElevation(info.elevation)}</span>
       </div>
       <div className="grid grid-cols-2 gap-x-3 font-mono tabular-nums">
-        <span className="font-sans text-gray-500">Paso</span>
-        <span className="text-right">
-          {info.eta !== null ? formatClock(info.eta) : '—'}
-          {info.clock && <span className="text-gray-500"> ({info.clock})</span>}
-        </span>
-        <span className="font-sans text-gray-500">Ritmo</span>
+        <span className="font-sans text-gray-500">Tiempo</span>
+        <span className="text-right">{info.eta !== null ? formatClock(info.eta) : '—'}</span>
+        {info.clock && (
+          <>
+            <span className="font-sans text-gray-500">Hora</span>
+            <span className="text-right">{info.clock}</span>
+          </>
+        )}
+        <span className="font-sans text-gray-500">Ritmo aquí</span>
         <span className="text-right">{info.pace !== null ? `${formatPace(info.pace)}/km` : '—'}</span>
       </div>
       {w ? (

@@ -29,6 +29,8 @@ export function CommitInput<T>({
   const [invalid, setInvalid] = useState(false)
   const cancelledRef = useRef(false)
   const messageId = useId()
+  // The value still in use while the draft is invalid, so nothing changes silently.
+  const kept = invalid ? format(value) : ''
 
   function commit() {
     if (cancelledRef.current || draft === null) {
@@ -76,6 +78,7 @@ export function CommitInput<T>({
           className="absolute top-full left-0 z-[1200] mt-1 rounded border border-red-200 bg-white px-1.5 py-0.5 text-[11px] whitespace-nowrap text-red-700 shadow-sm"
         >
           {typeof invalidMessage === 'function' ? invalidMessage(draft ?? '') : invalidMessage}
+          {kept && <span className="block text-gray-600">Mientras tanto se usa {kept}</span>}
         </span>
       )}
     </span>

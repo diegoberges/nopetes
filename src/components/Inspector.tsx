@@ -109,7 +109,8 @@ function ZoneInspector({
   const comparison = comparePace(zone.paceSecPerKm, state.settings.globalPaceSecPerKm)
   const color = PACE_COMPARISON_COLORS[comparison]
   const seconds = ((zone.endDistanceMeters - zone.startDistanceMeters) / 1000) * zone.paceSecPerKm
-  const { etaAt } = usePlan()
+  const { etaAt, paceAt, effort } = usePlan()
+  const range = effort ? paceRange(zone, paceAt) : null
   const arrival = etaAt(zone.startDistanceMeters)
   const exit = etaAt(zone.endDistanceMeters)
   const update = (patch: Partial<PaceZone>) => dispatch({ type: 'UPDATE_ZONE', id: zone.id, patch })
@@ -163,7 +164,7 @@ function ZoneInspector({
           />
         </Field>
       </div>
-      <Field label="Ritmo (min/km)">
+      <Field label="Ritmo medio de la zona (min/km)">
         <CommitInput
           sizing="sm"
           className={inputClass}
@@ -178,6 +179,14 @@ function ZoneInspector({
       <p className="text-xs" style={{ color: color.text }}>
         {COMPARISON_TEXT[comparison]}
       </p>
+      {range && (
+        <p className="text-xs leading-relaxed text-gray-600">
+          Con el ajuste por desnivel irás entre{' '}
+          <span className="font-mono text-gray-900 tabular-nums">{formatPace(range.min)}</span> y{' '}
+          <span className="font-mono text-gray-900 tabular-nums">{formatPace(range.max)}</span> /km según la
+          pendiente. La zona dura lo mismo que a {formatPace(zone.paceSecPerKm)} constante.
+        </p>
+      )}
       <dl className="grid grid-cols-2 gap-2 text-xs">
         <div>
           <dt className="text-gray-500">Duración</dt>
@@ -202,6 +211,23 @@ function ZoneInspector({
       </Field>
     </Panel>
   )
+}
+
+/** Fastest and slowest pace inside a zone once terrain spreads its time, sampled every 50 m. */
+function paceRange(
+  zone: PaceZone,
+  paceAt: (d: number) => number | null,
+): { min: number; max: number } | null {
+  let min = Infinity
+  let max = -Infinity
+  for (let d = zone.startDistanceMeters; d < zone.endDistanceMeters; d += 50) {
+    const pace = paceAt(d)
+    if (pace === null) continue
+    min = Math.min(min, pace)
+    max = Math.max(max, pace)
+  }
+  // Within ~5 s/km the range adds nothing over the average.
+  return Number.isFinite(min) && max - min >= 5 ? { min, max } : null
 }
 
 function MarkerInspector({ marker }: { marker: FeedMarker }) {
