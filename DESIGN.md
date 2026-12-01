@@ -242,7 +242,7 @@ Black ink on an off-white board, two pieces of race kit (tape red, hi-vis yellow
 - **Figure** (Narrow 600, 18px): top-bar figures (Distancia, Desnivel, Ritmo objetivo, Salida) and the numbers of the first steps.
 - **Figure Field** (Narrow 600, 16px): inspector values (Duración, Entras → sales, pace fields).
 - **Figure Table** (Narrow 600, 13px): km and Hora in the plan sheet; the other columns are 12px Narrow.
-- **Title** (Narrow 600, caps, 14px, 0.08em): panel and popover titles ("Importar ruta", "Zona 7:00 · km 6.1–10.8", "Atajos de teclado").
+- **Title** (Narrow 600, caps, 14px, 0.08em): panel and popover titles ("Importar ruta", "Zona 7:00 · km 6.08–10.80", "Atajos de teclado").
 - **Label** (Narrow 600, caps, 11px, 0.08em): every `dt`, table header, button, segment, layer name, group legend, guide words, and the "El plan" column head. Units follow figures in 12px caps.
 - **Body** (Archivo 400, 12px; notes 14px): hints, explanations, the status line, card copy.
 - **Axis** (10px): profile axis ticks and clock-time marks.
@@ -294,9 +294,10 @@ Condensed capitals on a square frame, like the labels on an organiser's crate.
 - **Shape:** square, 1px border, Label type (11px Narrow caps), padding 4px 10px, optional leading icon; 36px tall on coarse pointers.
 - **Tool (default):** board fill, `ramp-300` border, ink text. Hover turns the border ink.
 - **Toggle active** (`aria-pressed`): ink fill and border, board text. Marks the armed tool (Zona de ritmo, Comida, Agua).
-- **Primary:** hi-vis fill, ink border and text; hover `hivis-press`. One per screen: "Exportar a Garmin" (disabled with a tooltip until there is a target pace) or "Importar ruta" before any route.
+- **Primary:** hi-vis fill, ink border and text; hover `hivis-press`. One per screen: "Exportar a Garmin" (disabled with a tooltip until there is a target pace) or "Importar ruta" before any route, which lives only in the first steps under the map (the top bar carries none), so the vest is never worn twice.
 - **Disabled:** 40% opacity, not-allowed cursor.
 - **Text action:** Label caps without a frame. Ink with a 1.5px underline for "Cambiar ruta"; tape red with an underline on hover for destructive actions.
+- **Typing:** fields read figures as a runner types them: a pace as "5:30", "5,30", "5.30" or "5'30", "5" as 5:00 and "6,3" as 6:30; a finish time as "1:45:00", "3h30", "1,45" or a bare number of minutes ("95"), hours when only that makes sense ("3" for a marathon).
 - **Focus:** a 2px ink outline, offset 1–2px, set globally on `:focus-visible` (plan rows draw it inside the row). Pointer focus draws nothing; the browser's blue ring never shows.
 
 ### Segmented switch
@@ -321,7 +322,7 @@ Square ink-framed board card in the map's top-right corner (224px). Its head row
 
 ### Inspector panel
 
-A square ink-framed board card (320px) beside the zoom when a zone or feed is selected: a header with a Title ("Zona 7:00 · km 6.1–10.8", "Agua · km 8.4") over an ink rule, a body of labelled figures and fields (16px side padding, 16px between groups), and a footer with the tape-red destructive action. In a zone, Duración and "Entras → sales" (clock times when there is a race start) come right after the pace, before the terrain explanation and the note. The body scrolls if the card would leave the map. On a phone it is a sheet docked to the bottom (up to 70% of the height, ink rule on top) so close and delete stay within reach of the thumb.
+A square ink-framed board card (320px) beside the zoom when a zone or feed is selected: a header with a Title ("Zona 7:00 · km 6.08–10.80", "Agua · km 8.4") over an ink rule, a body of labelled figures and fields (16px side padding, 16px between groups), and a footer with the tape-red destructive action. In a zone, Duración and "Entras → sales" (clock times when there is a race start) come right after the pace, before the terrain explanation and the note. The body scrolls if the card would leave the map. On a phone it is a sheet docked to the bottom (up to 70% of the height, ink rule on top) so close and delete stay within reach of the thumb.
 
 ### Elevation timeline (signature)
 
@@ -329,7 +330,7 @@ The plan's main editing surface. The elevation is a 1.5px line over an area fill
 
 ### Plan sheet (signature)
 
-The plan written out as a column of placards: one row per feed, zone boundary and split, plus Salida and Meta. Splits default to every km up to a half marathon and every 5 km beyond; the Parciales switch overrides that, remembered per route. Above the table, guide words name the stretch in view ("km 12.0 – 18.5 a la vista"), like the head of a dictionary page. Columns: km and Hora (Figure Table, ink), Hito (what the row is: a feed icon in its ink, a square in the zone's pace colour, a dashed square for the end of a zone; names in 12px caps, notes in Archivo), Acumulado, Ritmo tramo, Desnivel tramo (climb in `climb-ink`, descent in `descent-ink`) and Meteo (`18° · 72 % · 9 km/h de cara`). On a phone Acumulado, Ritmo tramo and Meteo drop out. The header is sticky over the scrolling body with an ink rule under it; rows are separated by `ramp-200` rules. The selected row is wrapped top and bottom in tape on placard white; a selected zone is bracketed from its first row to its last. Hovering a row moves the crosshair on the map; rows with a zone or feed are focusable and open the inspector. Water sources from OpenStreetMap are folded behind a "Fuentes cercanas (n)" checkbox in the guide-words line; when shown they are quieter rows (11px `ramp-500` label, regular-weight time) and are never part of the plan: the printed sheet, the pace band, the copied text and the Garmin file leave them out until one is added as a drink.
+The plan written out as a column of placards: one row per feed, zone boundary and split, plus Salida and Meta. Splits default to every km up to a half marathon and every 5 km beyond; the Parciales switch overrides that, remembered per route. Above the table, guide words name the stretch in view ("km 12.0 – 18.5 a la vista"), like the head of a dictionary page. Columns: km and Hora (Figure Table, ink), Hito (what the row is: a feed icon in its ink, a square in the zone's pace colour, a dashed square for the end of a zone; names in 12px caps, notes in Archivo), Acumulado, Ritmo hasta aquí, Desnivel tramo (climb in `climb-ink`, descent in `descent-ink`) and Meteo (`18° · 72 % · 9 km/h de cara`). On a phone Acumulado, Ritmo hasta aquí and Meteo drop out. The header is sticky over the scrolling body with an ink rule under it; rows are separated by `ramp-200` rules. The selected row is wrapped top and bottom in tape on placard white; a selected zone is bracketed from its first row to its last. Hovering a row moves the crosshair on the map; rows with a zone or feed are focusable and open the inspector. Water sources from OpenStreetMap are folded behind a "Fuentes cercanas (n)" checkbox in the guide-words line; when shown they are quieter rows (11px `ramp-500` label, regular-weight time) and are never part of the plan: the printed sheet, the pace band, the copied text and the Garmin file leave them out until one is added as a drink.
 
 ### El plan column
 

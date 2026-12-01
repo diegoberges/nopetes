@@ -13,7 +13,6 @@ import { useWeather, type WeatherContextValue } from '../state/WeatherContext'
 import { CommitInput } from './CommitInput'
 import { fieldClass } from './fieldStyles'
 import { StravaAccount } from './StravaAccount'
-import { ToolButton } from './ui'
 
 export function TopBar() {
   const { state, dispatch } = useTrackContext()
@@ -53,14 +52,8 @@ export function TopBar() {
           >
             Cambiar ruta
           </button>
-        ) : (
-          !state.ui.importPanelOpen && (
-            // On a phone the first steps below carry the same button.
-            <ToolButton primary className="ml-auto max-sm:hidden" aria-expanded={false} onClick={togglePanel}>
-              Importar ruta
-            </ToolButton>
-          )
-        )}
+        ) : null}
+        {/* Before a route the one "Importar ruta" lives in the first steps, under the map. */}
       </div>
 
       {track && (
@@ -79,7 +72,7 @@ export function TopBar() {
               value={globalPace}
               format={(v) => (v === null ? '' : formatPace(v))}
               parse={(text) => (text.trim() === '' ? null : parsePaceInput(text))}
-              invalidMessage="Usa min:seg por km, como 5:30"
+              invalidMessage="Escribe min:seg por km, como 5:30 o 5,30"
               onCommit={(sec) => dispatch({ type: 'SET_GLOBAL_PACE', paceSecPerKm: sec })}
             />
           </Cell>
@@ -156,7 +149,7 @@ function TotalTimeField({ totalSeconds }: { totalSeconds: number | null }) {
 
   function invalidMessage(text: string): string {
     const seconds = parseDuration(text, total)
-    if (seconds === undefined) return 'Usa h:mm:ss, como 1:45:00'
+    if (seconds === undefined) return 'Escribe h:mm:ss, como 1:45:00, o los minutos, como 95'
     return paceForTotalTime(seconds, state.zones, total) === null && state.zones.length > 0
       ? 'Las zonas ya suman más tiempo: ajusta sus ritmos'
       : 'Ese tiempo no es posible'

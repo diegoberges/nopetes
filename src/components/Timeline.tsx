@@ -221,6 +221,9 @@ export function Timeline() {
           <>
             <SplitSelector value={split} onChange={setSplit} />
             {!wide && <PlanActions split={split} />}
+            <div className={wide ? 'ml-auto' : ''}>
+              <ShortcutsHelp />
+            </div>
           </>
         ) : (
           <>
@@ -478,7 +481,7 @@ function FirstSteps() {
               <span className="font-mono text-2xl leading-none font-bold text-ink">{i + 1}</span>
               <div>
                 <h2 className="label-caps text-sm text-ink">{step.title}</h2>
-                <p className="mt-0.5 text-xs leading-relaxed text-gray-600">{step.text}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-pretty text-gray-600">{step.text}</p>
               </div>
             </li>
           ))}

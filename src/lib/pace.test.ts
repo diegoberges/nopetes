@@ -34,7 +34,7 @@ describe('parsePace', () => {
 
   it('rejects invalid input', () => {
     expect(parsePace('5:60')).toBeNull()
-    expect(parsePace('5')).toBeNull()
+    expect(parsePace('5,7x')).toBeNull()
     expect(parsePace('abc')).toBeNull()
     expect(parsePace('123:00')).toBeNull()
   })
@@ -143,5 +143,25 @@ describe('parseDuration', () => {
     expect(parseDuration('abc', 10000)).toBeUndefined()
     expect(parseDuration('1:75', 10000)).toBeUndefined()
     expect(parseDuration('', 10000)).toBeUndefined()
+  })
+})
+
+describe('forgiving input', () => {
+  it('reads a pace however a runner types it', () => {
+    expect(parsePace('5:30')).toBe(330)
+    expect(parsePace('5.30')).toBe(330)
+    expect(parsePace('5,30')).toBe(330)
+    expect(parsePace("5'30")).toBe(330)
+    expect(parsePace('6,3')).toBe(390)
+    expect(parsePace('5')).toBe(300)
+    expect(parsePace('5:75')).toBeNull()
+    expect(parsePace('abc')).toBeNull()
+  })
+
+  it('reads a bare number as minutes, or hours when only that makes sense', () => {
+    expect(parseDuration('99', 21097)).toBe(99 * 60)
+    expect(parseDuration('45', 10000)).toBe(45 * 60)
+    expect(parseDuration('3', 42195)).toBe(3 * 3600)
+    expect(parseDuration('1,45', 21097)).toBe(6300)
   })
 })
