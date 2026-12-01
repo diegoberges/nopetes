@@ -303,7 +303,7 @@
       "kind": "custom",
       "refersTo": "pace-zone",
       "description": "Signature: the elevation profile with grade-coloured terrain and a pace zone band.",
-      "html": "<svg class=\"ds-profile\" viewBox=\"0 0 320 100\" width=\"320\" height=\"100\"><rect x=\"80\" y=\"0\" width=\"90\" height=\"100\" fill=\"rgba(249,115,22,0.14)\" stroke=\"#f97316\" stroke-opacity=\"0.6\"/><text x=\"125\" y=\"12\" text-anchor=\"middle\" fill=\"#c2410c\" font-size=\"10\" font-weight=\"600\" font-family=\"ui-monospace, monospace\">7:00</text><path d=\"M0,100 L0,80 L60,70 L60,100 Z\" fill=\"#e8d6b3\"/><path d=\"M60,100 L60,70 L120,30 L120,100 Z\" fill=\"#b27a4a\"/><path d=\"M120,100 L120,30 L180,45 L180,100 Z\" fill=\"#d8e0e8\"/><path d=\"M180,100 L180,45 L240,60 L240,100 Z\" fill=\"#d8e0e8\"/><path d=\"M240,100 L240,60 L320,75 L320,100 Z\" fill=\"#eeebe5\"/><path d=\"M0,80 L60,70 L120,30 L180,45 L240,60 L320,75\" fill=\"none\" stroke=\"#475569\" stroke-width=\"1.5\"/><line x1=\"220\" x2=\"220\" y1=\"0\" y2=\"100\" stroke=\"#2563eb\"/><circle cx=\"220\" cy=\"55\" r=\"4\" fill=\"#2563eb\" stroke=\"#fff\" stroke-width=\"1.5\"/></svg>",
+      "html": "<svg class=\"ds-profile\" viewBox=\"0 0 320 100\" width=\"320\" height=\"100\"><rect x=\"80\" y=\"0\" width=\"90\" height=\"100\" fill=\"#f97316\" fill-opacity=\"0.05\" stroke=\"#f97316\" stroke-opacity=\"0.7\"/><rect x=\"80\" y=\"0\" width=\"90\" height=\"4\" fill=\"#f97316\"/><text x=\"125\" y=\"12\" text-anchor=\"middle\" fill=\"#c2410c\" font-size=\"10\" font-weight=\"600\" font-family=\"ui-monospace, monospace\">7:00</text><path d=\"M0,100 L0,80 L60,70 L60,100 Z\" fill=\"#e8d6b3\"/><path d=\"M60,100 L60,70 L120,30 L120,100 Z\" fill=\"#b27a4a\"/><path d=\"M120,100 L120,30 L180,45 L180,100 Z\" fill=\"#d8e0e8\"/><path d=\"M180,100 L180,45 L240,60 L240,100 Z\" fill=\"#d8e0e8\"/><path d=\"M240,100 L240,60 L320,75 L320,100 Z\" fill=\"#eeebe5\"/><path d=\"M0,80 L60,70 L120,30 L180,45 L240,60 L320,75\" fill=\"none\" stroke=\"#475569\" stroke-width=\"1.5\"/><line x1=\"220\" x2=\"220\" y1=\"0\" y2=\"100\" stroke=\"#2563eb\"/><circle cx=\"220\" cy=\"55\" r=\"4\" fill=\"#2563eb\" stroke=\"#fff\" stroke-width=\"1.5\"/></svg>",
       "css": ".ds-profile { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; }"
     },
     {
@@ -383,7 +383,7 @@
       "Don't use Strava Orange outside Strava-branded elements.",
       "Don't add shadows to bars or bands attached to the page. Only overlays on the map float.",
       "Don't introduce a second accent colour or reuse a data colour for a different meaning. Earth tones are for grade only.",
-      "Don't use saturated fills for big areas: zone bands stay at about 14% fill, and the terrain ramp stays pale until the climb is steep."
+      "Don't use saturated fills for big areas: zones are a strip and an outline, never a tint over the terrain, and the terrain ramp stays pale until the climb is steep."
     ]
   }
 }

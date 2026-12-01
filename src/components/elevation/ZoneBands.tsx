@@ -10,6 +10,7 @@ const HANDLE_HIT_WIDTH = 10
  * edges can be dragged. */
 const GRIP = { width: 6, height: 22 }
 const MIN_LABEL_WIDTH = 34
+const ZONE_STRIP_HEIGHT = 4
 
 export function ZoneBands({ scales }: { scales: ProfileScales }) {
   const { state } = useTrackContext()
@@ -82,24 +83,38 @@ function ZoneBand({
         y={scales.top}
         width={width}
         height={height}
-        fill={colors.fill}
+        fill={colors.border}
+        fillOpacity={selected ? 0.12 : 0.05}
         stroke={colors.border}
         strokeWidth={selected ? 2 : 1}
-        strokeOpacity={selected ? 1 : 0.6}
+        strokeOpacity={selected ? 1 : 0.7}
         className="cursor-pointer"
         onPointerDown={(e) => {
           e.stopPropagation()
           dispatch({ type: 'SELECT', selection: { kind: 'zone', id: zone.id } })
         }}
       />
+      {/* A solid strip along the top marks the zone without tinting the terrain under it. */}
+      <rect
+        x={x1}
+        y={scales.top}
+        width={width}
+        height={ZONE_STRIP_HEIGHT}
+        fill={colors.border}
+        className="pointer-events-none"
+      />
       {/* Pace label inside the band's top (the margin above is for the time marks). */}
       {width >= MIN_LABEL_WIDTH && (
         <text
           x={x1 + width / 2}
-          y={scales.top + 12}
+          y={scales.top + ZONE_STRIP_HEIGHT + 11}
           textAnchor="middle"
           className="pointer-events-none text-[10px] font-semibold tabular-nums"
           fill={colors.text}
+          stroke="white"
+          strokeWidth={3}
+          strokeLinejoin="round"
+          paintOrder="stroke"
         >
           {formatPace(zone.paceSecPerKm)}
         </text>

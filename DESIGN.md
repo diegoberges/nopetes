@@ -151,7 +151,7 @@ A cool, near-colourless grey sheet with one ink blue for action, plus a small da
 
 ### Secondary (data semantics, not decoration)
 
-- **Faster Green** (`pace-faster`, ink `pace-faster-ink`): a pace zone faster than target, shown as a band with about 14% fill, a solid edge and dark-green label text.
+- **Faster Green** (`pace-faster`, ink `pace-faster-ink`): a pace zone faster than target, shown on the profile as a 4px solid strip along the top with a thin full-height outline and a near-clear fill (5%, 12% when selected), and dark-green label text.
 - **Slower Orange** (`pace-slower`, ink `pace-slower-ink`): a pace zone slower than target.
 - **Even Slate** (`pace-even`, ink `pace-even-ink`): a zone at target pace, or with no target set.
 - **Headwind Orange** (`wind-head`) / **Tailwind Green** (`wind-tail`) / **Crosswind Slate** (`wind-cross`): wind arrows on the map and the profile's wind lane, plus the "de cara / a favor / lateral" labels.
@@ -268,7 +268,7 @@ A `dt`/`dd` pair: an 11px Graphite label above a tabular figure. The one emphasi
 
 ### Elevation timeline (signature)
 
-The plan's main editing surface. The elevation is a slate line (1.5px, `route-slate`) over an area filled with the terrain ramp by grade, with similar consecutive segments merged into calm blocks. Pace zones are full-height bands at about 14% fill, coloured by the Data Colour Rule, with their pace as a label in the zone's ink colour. The grade legend sits in the toolbar. A fixed 24px status line sits between the toolbar and the profile, so hovering never resizes the profile. It holds the hover readout (km, alt, `pend`, tiempo, hora, ritmo aquí, weather) or, when idle, the next step: set a pace or total time, then mark the first zone or feed, then a reminder of the shortcuts. An armed tool's hint shows there in Route Blue. Zone edges show a small white grip on hover and on the selected zone. The profile is keyboard-operable: arrows move the crosshair (Shift for 1 km), Enter places the armed tool (twice for a zone) or opens what's under it. Feed pins sit on top, and clock-time ticks run along the profile. The optional wind lane runs along the bottom. Hovering draws a Route Blue crosshair with a dot, mirrored on the map, and fills the readout row. Tools are armed from the toolbar and used directly on the profile: drag for a zone, click for a feed.
+The plan's main editing surface. The elevation is a slate line (1.5px, `route-slate`) over an area filled with the terrain ramp by grade, in calm blocks: every block is at least 200 m and 12px wide, and shorter wiggles fold into the neighbour with the closest grade. Pace zones are marked without tinting the terrain: a 4px strip along the top, a thin full-height outline and a near-clear fill, coloured by the Data Colour Rule, with their pace as a label (white halo) in the zone's ink colour. The grade legend sits in the toolbar. A fixed 24px status line sits between the toolbar and the profile, so hovering never resizes the profile. It holds the hover readout (km, alt, `pend`, tiempo, hora, ritmo aquí, weather) or, when idle, the next step: set a pace or total time, then mark the first zone or feed, then a reminder of the shortcuts. An armed tool's hint shows there in Route Blue. Zone edges show a small white grip on hover and on the selected zone. The profile is keyboard-operable: arrows move the crosshair (Shift for 1 km), Enter places the armed tool (twice for a zone) or opens what's under it. Feed pins sit on top, and clock-time ticks run along the profile in graphite, so blue stays for the cursor. The optional wind lane runs along the bottom. Hovering draws a Route Blue crosshair with a dot, mirrored on the map, and fills the readout row. Tools are armed from the toolbar and used directly on the profile: drag for a zone, click for a feed.
 
 ### Band tabs (Perfil | Plan)
 
@@ -325,4 +325,4 @@ A plain white card with an 8px radius, 1px hairline border and Map card shadow. 
 - **Don't** use Strava Orange outside Strava-branded elements.
 - **Don't** add shadows to bars or bands attached to the page. Only overlays on the map float.
 - **Don't** introduce a second accent colour or reuse a data colour for a different meaning. Earth tones are for grade only.
-- **Don't** use saturated fills for big areas: zone bands stay at about 14% fill, and the terrain ramp stays pale until the climb is steep.
+- **Don't** use saturated fills for big areas: zones are a strip and an outline, never a tint over the terrain, and the terrain ramp stays pale until the climb is steep.

@@ -1,7 +1,12 @@
 import { useMemo } from 'react'
 import type { TrackPoint } from '../../types/track'
-import { GRADE_BANDS, gradeBandIndex } from '../gradeColors'
+import { GRADE_BANDS, gradeRuns } from '../gradeColors'
 import type { ProfileScales } from './scales'
+
+/** Grade blocks are at least 200 m and at least 12 px wide on screen, so each reads as
+ * terrain rather than a stripe, at any width. */
+const MIN_RUN_METERS = 200
+const MIN_RUN_PX = 12
 
 interface GradeRun {
   /** Index of the run's first point: stable, unique key. */
@@ -10,8 +15,8 @@ interface GradeRun {
   path: string
 }
 
-/** The terrain: area under the profile coloured by grade (consecutive segments in the same band
- * are merged into one shape), with the elevation line drawn on top. */
+/** The terrain: area under the profile coloured by grade in calm blocks (short wiggles fold into
+ * their neighbour), with the elevation line drawn on top. */
 export function ElevationPath({
   points,
   grades,
@@ -24,20 +29,20 @@ export function ElevationPath({
     const ys = points.map((p) => scales.y(p.ele).toFixed(1))
     const bottom = scales.bottom.toFixed(1)
 
-    const runs: GradeRun[] = []
-    let start = 0
-    let band = gradeBandIndex(grades[1] ?? 0)
-    for (let i = 2; i <= points.length; i++) {
-      const next = i < points.length ? gradeBandIndex(grades[i] ?? 0) : -1
-      if (next === band) continue
-      // Segments start..i-1 share `band`: outline them along the curve, close on the baseline.
+    const total = points[points.length - 1].distance
+    const plotWidth = Math.max(scales.right - scales.left, 1)
+    const minMeters = Math.max(MIN_RUN_METERS, (total * MIN_RUN_PX) / plotWidth)
+    const runs: GradeRun[] = gradeRuns(
+      points.map((p) => p.distance),
+      grades,
+      minMeters,
+    ).map(({ start, end, band }) => {
+      // Outline the run along the curve and close it on the baseline.
       let d = `M${xs[start]},${bottom}`
-      for (let k = start; k < i; k++) d += `L${xs[k]},${ys[k]}`
-      d += `L${xs[i - 1]},${bottom}Z`
-      runs.push({ start, color: GRADE_BANDS[band].color, path: d })
-      start = i - 1
-      band = next
-    }
+      for (let k = start; k <= end; k++) d += `L${xs[k]},${ys[k]}`
+      d += `L${xs[end]},${bottom}Z`
+      return { start, color: GRADE_BANDS[band].color, path: d }
+    })
 
     return { linePath: `M${xs.map((x, i) => `${x},${ys[i]}`).join('L')}`, runs }
   }, [points, grades, scales])

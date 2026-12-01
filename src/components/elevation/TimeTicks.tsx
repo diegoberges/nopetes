@@ -23,7 +23,7 @@ export function TimeTicks({
   }
 
   return (
-    <g className="pointer-events-none text-blue-600">
+    <g className="pointer-events-none text-gray-500">
       {ticks.map(({ t, x }) => (
         <g key={t}>
           <line
@@ -32,7 +32,7 @@ export function TimeTicks({
             y1={scales.top}
             y2={scales.bottom}
             stroke="currentColor"
-            strokeOpacity={0.35}
+            strokeOpacity={0.3}
             strokeDasharray="2 4"
           />
           <text
