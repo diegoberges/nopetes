@@ -43,6 +43,9 @@ const BAND_HEIGHT = {
   plan: 'h-[clamp(300px,58dvh,560px)] sm:h-[clamp(280px,52vh,560px)]',
 }
 
+/** Grade colours at rest on the profile: soft enough that the pace zones lead. */
+const GRADE_REST_OPACITY = 0.55
+
 /** Keyboard cursor step along the profile, and how close a feed must be to open it. */
 const KEYBOARD_STEP_METERS = 100
 const KEYBOARD_PICK_METERS = 250
@@ -288,8 +291,15 @@ export function Timeline() {
               onPointerLeave={() => dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: null })}
             >
               <AxesGrid scales={scales} />
+              {/* Terrain first, softened; the plan's zones sit on top of it. */}
+              <ElevationPath
+                points={track.points}
+                grades={grades}
+                scales={scales}
+                restOpacity={GRADE_REST_OPACITY}
+                hoverDistance={state.hoverDistanceMeters}
+              />
               <ZoneBands scales={scales} />
-              <ElevationPath points={track.points} grades={grades} scales={scales} />
               {totalSeconds !== null && totalSeconds > 0 && (
                 <TimeTicks
                   scales={scales}

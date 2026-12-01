@@ -10,7 +10,7 @@ const HANDLE_HIT_WIDTH = 10
  * edges can be dragged. */
 const GRIP = { width: 6, height: 22 }
 const MIN_LABEL_WIDTH = 34
-const ZONE_STRIP_HEIGHT = 4
+const ZONE_STRIP_HEIGHT = 6
 
 export function ZoneBands({ scales }: { scales: ProfileScales }) {
   const { state } = useTrackContext()
@@ -86,8 +86,8 @@ function ZoneBand({
         fill={colors.border}
         fillOpacity={selected ? 0.12 : 0.05}
         stroke={colors.border}
-        strokeWidth={selected ? 2 : 1}
-        strokeOpacity={selected ? 1 : 0.7}
+        strokeWidth={selected ? 2.5 : 1.5}
+        strokeOpacity={selected ? 1 : 0.9}
         className="cursor-pointer"
         onPointerDown={(e) => {
           e.stopPropagation()
