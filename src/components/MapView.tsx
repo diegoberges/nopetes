@@ -232,10 +232,16 @@ function InvalidateOnResize() {
   return null
 }
 
-/** Clicking empty map closes the inspector. */
+/** Clicking empty map closes the inspector and, on touch, clears the tapped point (a finger
+ * has no "mouse leave" to do it). */
 function DeselectOnMapClick() {
   const { dispatch } = useTrackContext()
-  useMapEvents({ click: () => dispatch({ type: 'SELECT', selection: null }) })
+  useMapEvents({
+    click: () => {
+      dispatch({ type: 'SELECT', selection: null })
+      dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: null })
+    },
+  })
   return null
 }
 
