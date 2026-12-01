@@ -1,5 +1,5 @@
 import { formatClock } from '../lib/plan'
-import { formatClimb, formatRowKm, passageText, waterSourceText, type PlanMilestone } from '../lib/planSheet'
+import { formatClimb, formatRowKm, passageText, waterSourceParts, type PlanMilestone } from '../lib/planSheet'
 import { usePlanSheet, type RowWeather } from '../lib/usePlanSheet'
 import { comparePace, formatPace, PACE_COMPARISON_COLORS } from '../lib/pace'
 import { useTrackContext } from '../state/TrackContext'
@@ -17,7 +17,7 @@ export const DESCENT_INK = '#2f6db3'
  * 5 km split. Hovering a row moves the crosshair on the map; clicking a zone or feed row
  * selects it for the inspector. */
 export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
-  const sheet = usePlanSheet(split)
+  const sheet = usePlanSheet(split, { withWaterSources: true })
   const { state, dispatch } = useTrackContext()
   if (!sheet) return null
 
@@ -39,7 +39,7 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
             : 'Añade zonas de ritmo y avituallamientos desde la pestaña Perfil: aparecerán aquí con su hora de paso.'}
         </p>
       )}
-      <table className="w-full border-separate border-spacing-0 text-xs">
+      <table className="w-full max-w-6xl border-separate border-spacing-0 text-xs">
         <caption className="sr-only">
           Plan de carrera por puntos. Las filas con una zona o un avituallamiento se abren con Intro para
           editarlas.
@@ -74,6 +74,9 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
           {rows.map((row, i) => {
             const target = selectableOf(row.milestones)
             const selected = Boolean(target && selection && target.id === selection.id)
+            // A row that only marks nearby water isn't part of the plan: it reads quieter.
+            const waterOnly =
+              row.milestones.length > 0 && row.milestones.every((m) => m.kind === 'water-source')
             return (
               <tr
                 key={`${row.distance}-${i}`}
@@ -93,7 +96,9 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
                       }
                     : undefined
                 }
-                className={`${target ? 'cursor-pointer' : ''} outline-none focus-visible:bg-blue-50 ${
+                className={`${target ? 'cursor-pointer' : ''} ${
+                  waterOnly ? '[&_td]:py-1 [&_td]:!font-normal [&_td]:!text-gray-500' : ''
+                } outline-none focus-visible:bg-blue-50 ${
                   selected ? 'bg-blue-50' : i === hoverIndex ? 'bg-gray-50' : 'hover:bg-gray-50'
                 }`}
               >
@@ -232,7 +237,7 @@ function MilestoneMark({
     return <span className="h-2.5 w-2.5 rounded-sm border border-dashed border-gray-400" />
   }
   if (m.kind === 'water-source') {
-    return <WaterSourceIcon className="h-3 w-3 text-sky-700" />
+    return <WaterSourceIcon className="h-3 w-3 shrink-0 text-sky-700" />
   }
   return <span className="h-2 w-2 rounded-full bg-gray-900" />
 }
@@ -259,8 +264,15 @@ function MilestoneLabel({ milestone: m }: Readonly<{ milestone: PlanMilestone }>
           {m.note && <span className="text-gray-500"> · {m.note}</span>}
         </span>
       )
-    case 'water-source':
-      return <span className="text-gray-600">{waterSourceText(m)}</span>
+    case 'water-source': {
+      const { name, where } = waterSourceParts(m)
+      return (
+        <span className="text-[11px] text-gray-500">
+          {name}
+          {where && <span className="whitespace-nowrap"> {where}</span>}
+        </span>
+      )
+    }
   }
 }
 

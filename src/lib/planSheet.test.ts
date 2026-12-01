@@ -7,6 +7,8 @@ import {
   formatClimb,
   milestoneText,
   planToText,
+  waterSourceParts,
+  waterSourceText,
 } from './planSheet'
 
 /** Flat-ish track, one point every 100 m, with a 100 m climb between km 2 and 3. */
@@ -162,5 +164,31 @@ describe('planToText', () => {
     })
     expect(text.split('\n')[2]).toMatch(/meteo/)
     expect(text).toContain('18° · 72 %')
+  })
+})
+
+describe('water sources', () => {
+  it('get their own rows, between a zone end and the next start', () => {
+    const rows = buildPlanRows({
+      points: track(12000),
+      total: 12000,
+      zones: [],
+      markers: [],
+      etaAt,
+      waterSources: [{ id: 'node/1', distance: 3300, name: 'Fuente del Pino', offset: 64 }],
+    })
+    const row = rows.find((r) => r.distance === 3300)
+    expect(row?.milestones).toEqual([
+      { kind: 'water-source', id: 'node/1', name: 'Fuente del Pino', offset: 64 },
+    ])
+    expect(milestoneText(row!.milestones[0])).toBe('Fuente del Pino (a 60 m)')
+  })
+
+  it('keep the distance as its own part and skip it when right on the route', () => {
+    expect(waterSourceParts({ name: 'Manantial de la Fuenfría', offset: 84 })).toEqual({
+      name: 'Manantial de la Fuenfría',
+      where: '(a 80 m)',
+    })
+    expect(waterSourceText({ offset: 8 })).toBe('Fuente')
   })
 })

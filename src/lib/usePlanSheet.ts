@@ -24,15 +24,24 @@ export interface PlanSheet {
 }
 
 /** The plan as rows for the sheet, print views and text export: one per feed, zone boundary
- * and split, with passage time, leg pace, climb and the expected weather there. */
-export function usePlanSheet(splitEveryMeters: number): PlanSheet | null {
+ * and split, with passage time, leg pace, climb and the expected weather there.
+ * `withWaterSources` adds OpenStreetMap water near the route as its own rows. Only the screen
+ * sheet asks for them: what you print, copy or send to the watch is what you planned, and a
+ * fountain joins it once you add it as a drink. */
+export function usePlanSheet(
+  splitEveryMeters: number,
+  { withWaterSources = false }: { withWaterSources?: boolean } = {},
+): PlanSheet | null {
   const { state } = useTrackContext()
   const weather = useWeather()
   const plan = usePlan()
   const { track, zones, markers, settings } = state
   const raceStart = raceStartOf(settings)
   const { pois } = usePois()
-  const waterSources = useMemo(() => pois.filter((p) => p.kind === 'water'), [pois])
+  const waterSources = useMemo(
+    () => (withWaterSources ? pois.filter((p) => p.kind === 'water') : []),
+    [pois, withWaterSources],
+  )
 
   return useMemo(() => {
     if (!track) return null
