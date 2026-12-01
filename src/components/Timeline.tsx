@@ -35,9 +35,13 @@ import { RELATIVE_WIND_COLOR, RELATIVE_WIND_LABEL } from './weatherLabels'
 /** 6:00/km, used for new zones until the user sets a target pace. */
 const FALLBACK_ZONE_PACE_SEC_PER_KM = 360
 
-/** On a phone the band (profile or plan) gets more of the screen: it's what you check there. */
-const SECTION_CLASS =
-  'flex h-[clamp(260px,46dvh,420px)] shrink-0 flex-col border-t border-gray-200 bg-white sm:h-[clamp(220px,34vh,340px)]'
+const SECTION_CLASS = 'flex shrink-0 flex-col border-t border-gray-200 bg-white'
+/** Band height. The profile shares the screen with the map; the plan is the product, so its
+ * tab takes more of it (the map shrinks). On a phone both get more: it's what you check there. */
+const BAND_HEIGHT = {
+  profile: 'h-[clamp(260px,46dvh,420px)] sm:h-[clamp(220px,34vh,340px)]',
+  plan: 'h-[clamp(300px,58dvh,560px)] sm:h-[clamp(280px,52vh,560px)]',
+}
 
 /** Keyboard cursor step along the profile, and how close a feed must be to open it. */
 const KEYBOARD_STEP_METERS = 100
@@ -195,7 +199,7 @@ export function Timeline() {
   }
 
   return (
-    <section className={SECTION_CLASS}>
+    <section className={`${SECTION_CLASS} ${BAND_HEIGHT[view]}`}>
       <div className="flex min-h-11 flex-wrap items-center gap-2 px-3 py-1.5">
         <BandTabs view={view} onChange={showView} />
         {view === 'plan' ? (
@@ -431,7 +435,9 @@ const FIRST_STEPS: { title: string; text: string }[] = [
 function FirstSteps() {
   const { state, dispatch } = useTrackContext()
   return (
-    <section className={`${SECTION_CLASS} items-center justify-center overflow-y-auto px-4 py-4`}>
+    <section
+      className={`${SECTION_CLASS} ${BAND_HEIGHT.profile} items-center justify-center overflow-y-auto px-4 py-4`}
+    >
       <div className="w-full max-w-3xl">
         <ol className="grid gap-x-8 gap-y-3 sm:grid-cols-3">
           {FIRST_STEPS.map((step, i) => (

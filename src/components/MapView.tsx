@@ -220,6 +220,18 @@ function FeedMarkerPins() {
   )
 }
 
+/** The map's height changes with the band below (the Plan tab is taller); Leaflet only
+ * listens to window resizes, so tell it when its own box changes. */
+function InvalidateOnResize() {
+  const map = useMap()
+  useEffect(() => {
+    const observer = new ResizeObserver(() => map.invalidateSize({ pan: false }))
+    observer.observe(map.getContainer())
+    return () => observer.disconnect()
+  }, [map])
+  return null
+}
+
 /** Clicking empty map closes the inspector. */
 function DeselectOnMapClick() {
   const { dispatch } = useTrackContext()
@@ -237,14 +249,21 @@ function CompactAttribution() {
   return null
 }
 
+/** Before a route is loaded the map frames the Iberian Peninsula, where this app's races are. */
+const EMPTY_MAP_BOUNDS: [[number, number], [number, number]] = [
+  [36.0, -9.4],
+  [43.8, 3.3],
+]
+
 export function MapView() {
   const { state } = useTrackContext()
   const style = mapStyleOf(state.settings.mapStyle)
 
   return (
     <div className="relative isolate z-0 min-h-0 flex-1">
-      <MapContainer center={[40.4168, -3.7038]} zoom={6} className="h-full w-full" scrollWheelZoom>
+      <MapContainer bounds={EMPTY_MAP_BOUNDS} className="h-full w-full" scrollWheelZoom>
         <CompactAttribution />
+        <InvalidateOnResize />
         <TileLayer
           key={state.settings.mapStyle}
           url={style.url}

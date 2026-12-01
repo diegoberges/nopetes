@@ -107,7 +107,9 @@ export function PlanActions({ split }: Readonly<{ split: number }>) {
       >
         Imprimir pace band
       </ToolButton>
+      {/* The primary action: the plan goes to the watch you race with. */}
       <ToolButton
+        active
         onClick={exportGarmin}
         disabled={sheet.untimed}
         title={

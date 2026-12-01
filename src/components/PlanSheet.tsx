@@ -46,24 +46,28 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
         </caption>
         <thead className="sticky top-0 z-10 bg-white text-left text-[11px] text-gray-500">
           <tr>
-            <Th className="w-16 pl-4 text-right">km</Th>
-            <Th className="w-20 text-right">{raceStart ? 'Hora' : 'Tiempo'}</Th>
+            <Th className="w-12 pl-4 text-right sm:w-16">km</Th>
+            <Th className="w-14 text-right sm:w-20">{raceStart ? 'Hora' : 'Tiempo'}</Th>
+            {/* What the row is comes right after when you get there; the figures follow. */}
+            <Th className="pl-4 sm:w-72 sm:pl-6">Hito</Th>
             {raceStart && <Th className="hidden w-20 text-right sm:table-cell">Acumulado</Th>}
-            <Th className="w-20 text-right" title="Ritmo medio desde la fila anterior">
+            <Th className="hidden w-20 text-right sm:table-cell" title="Ritmo medio desde la fila anterior">
               Ritmo tramo
             </Th>
-            <Th className="w-28 text-right" title="Desnivel positivo y negativo desde la fila anterior">
+            <Th
+              className="w-24 pr-4 text-right sm:w-28"
+              title="Desnivel positivo y negativo desde la fila anterior"
+            >
               Desnivel tramo
             </Th>
             {showWeather && (
               <Th
-                className="hidden w-64 pl-6 sm:table-cell"
+                className="hidden pr-4 pl-6 sm:table-cell"
                 title="Temperatura, humedad y viento previstos a tu paso"
               >
                 Meteo
               </Th>
             )}
-            <Th className="pr-4 pl-3 sm:pl-6">Hito</Th>
           </tr>
         </thead>
         <tbody className="font-mono tabular-nums">
@@ -95,25 +99,25 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
               >
                 <Td className="pl-4 text-right text-gray-600">{formatRowKm(row.distance)}</Td>
                 <Td className="text-right font-semibold text-gray-900">{passageText(row.eta, raceStart)}</Td>
+                <Td wrap className="min-w-28 pl-4 font-sans sm:pl-6">
+                  <Milestones milestones={row.milestones} globalPace={globalPace} />
+                </Td>
                 {raceStart && (
                   <Td className="hidden text-right text-gray-600 sm:table-cell">
                     {row.eta === null ? '—' : formatClock(row.eta)}
                   </Td>
                 )}
-                <Td className="text-right text-gray-700">
+                <Td className="hidden text-right text-gray-700 sm:table-cell">
                   {row.legPace === null ? '' : formatPace(row.legPace)}
                 </Td>
-                <Td className="text-right">
+                <Td className="pr-4 text-right">
                   <Climb gain={row.gain} loss={row.loss} />
                 </Td>
                 {showWeather && (
-                  <Td className="hidden pl-6 sm:table-cell">
+                  <Td className="hidden pr-4 pl-6 sm:table-cell">
                     <WeatherCell weather={row.weather} loading={weatherLoading} />
                   </Td>
                 )}
-                <Td wrap className="min-w-32 pr-4 pl-3 font-sans sm:min-w-48 sm:pl-6">
-                  <Milestones milestones={row.milestones} globalPace={globalPace} />
-                </Td>
               </tr>
             )
           })}

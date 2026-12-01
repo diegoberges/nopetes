@@ -9,7 +9,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
-    res.status(200).json(await fetchAthlete(session.accessToken))
+    // Private routes need read_all; Strava lets the athlete untick it when connecting.
+    const privateRoutes = session.scope === undefined ? null : session.scope.split(',').includes('read_all')
+    res.status(200).json({ ...(await fetchAthlete(session.accessToken)), privateRoutes })
   } catch (err) {
     console.error('Failed to fetch Strava athlete:', err)
     res.status(502).json({ error: 'strava_request_failed' })
