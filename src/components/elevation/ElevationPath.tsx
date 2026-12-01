@@ -11,6 +11,9 @@ const MIN_RUN_PX = 12
 interface GradeRun {
   /** Index of the run's first point: stable, unique key. */
   start: number
+  /** Distance range of the run, meters, to find the one under the cursor. */
+  from: number
+  to: number
   color: string
   path: string
 }
@@ -21,7 +24,17 @@ export function ElevationPath({
   points,
   grades,
   scales,
-}: Readonly<{ points: TrackPoint[]; grades: number[]; scales: ProfileScales }>) {
+  restOpacity = 1,
+  hoverDistance = null,
+}: Readonly<{
+  points: TrackPoint[]
+  grades: number[]
+  scales: ProfileScales
+  /** Opacity of the grade colours at rest. On screen they're softened so the plan drawn on top
+   * (pace zones) leads; the block under the cursor shows at full strength. Print keeps 1. */
+  restOpacity?: number
+  hoverDistance?: number | null
+}>) {
   const { linePath, runs } = useMemo(() => {
     if (points.length < 2) return { linePath: '', runs: [] as GradeRun[] }
 
@@ -41,7 +54,13 @@ export function ElevationPath({
       let d = `M${xs[start]},${bottom}`
       for (let k = start; k <= end; k++) d += `L${xs[k]},${ys[k]}`
       d += `L${xs[end]},${bottom}Z`
-      return { start, color: GRADE_BANDS[band].color, path: d }
+      return {
+        start,
+        from: points[start].distance,
+        to: points[end].distance,
+        color: GRADE_BANDS[band].color,
+        path: d,
+      }
     })
 
     return { linePath: `M${xs.map((x, i) => `${x},${ys[i]}`).join('L')}`, runs }
@@ -49,9 +68,10 @@ export function ElevationPath({
 
   return (
     <g className="pointer-events-none">
-      {runs.map((run) => (
-        <path key={run.start} d={run.path} fill={run.color} />
-      ))}
+      {runs.map((run) => {
+        const hovered = hoverDistance !== null && hoverDistance >= run.from && hoverDistance <= run.to
+        return <path key={run.start} d={run.path} fill={run.color} fillOpacity={hovered ? 1 : restOpacity} />
+      })}
       <path d={linePath} fill="none" stroke="#475569" strokeWidth={1.5} strokeLinejoin="round" />
     </g>
   )
