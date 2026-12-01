@@ -59,10 +59,15 @@ export function StravaProvider({ children }: { children: ReactNode }) {
     setStatus('disconnected')
   }, [])
 
+  // Disconnecting starts the page over (the plan is kept in this browser): nothing fetched
+  // with the old session, such as the route list or the athlete's details, survives it.
   const disconnect = useCallback(async () => {
-    await disconnectStrava()
-    markDisconnected()
-  }, [markDisconnected])
+    try {
+      await disconnectStrava()
+    } finally {
+      window.location.replace(window.location.pathname)
+    }
+  }, [])
 
   const value = useMemo(
     () => ({ status, athlete, oauthError, connect, disconnect, markDisconnected }),
