@@ -1,3 +1,4 @@
+import { readCached, writeCached } from './weatherCache'
 import type { TrackPoint } from '../types/track'
 import { haversineMeters, interpolateAtDistance } from './geo'
 
@@ -248,10 +249,29 @@ export function averageSeries(series: HourlySeries[], raceYear: number): HourlyS
   return out
 }
 
+/** One Open-Meteo request, answered from the browser's cache when it's fresh enough. */
 async function getSeries(url: string, signal?: AbortSignal): Promise<HourlySeries[]> {
+  const storage = browserStorage()
+  const cached = readCached(storage, url)
+  if (cached !== undefined) return parseOpenMeteo(cached as OpenMeteoLocation | OpenMeteoLocation[])
   const res = await fetch(url, { signal })
+  if (res.status === 429) {
+    throw new Error(
+      'Open-Meteo ha limitado las consultas de hoy desde esta conexión. Vuelve a intentarlo mañana.',
+    )
+  }
   if (!res.ok) throw new Error('No se pudo obtener el tiempo (Open-Meteo).')
-  return parseOpenMeteo(await res.json())
+  const json = (await res.json()) as OpenMeteoLocation | OpenMeteoLocation[]
+  writeCached(storage, url, json)
+  return parseOpenMeteo(json)
+}
+
+function browserStorage(): Storage | undefined {
+  try {
+    return typeof localStorage === 'undefined' ? undefined : localStorage
+  } catch {
+    return undefined
+  }
 }
 
 /** The HISTORICAL_YEARS most recent years before the race whose same-day window is already
