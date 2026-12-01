@@ -226,7 +226,7 @@ export function Timeline() {
                 checked={state.settings.terrainAdjust}
                 onChange={(e) => dispatch({ type: 'SET_TERRAIN_ADJUST', enabled: e.target.checked })}
               />
-              Ajustar por desnivel
+              Ajustar ritmo al desnivel
             </label>
             <GradeLegend />
             <div className="ml-auto">
@@ -376,16 +376,18 @@ function PointReadout({ info, grades }: Readonly<{ info: PointInfo; grades: numb
       {points && grades.length > 0 && (
         <Readout
           label="pend"
+          title="pendiente"
           value={formatGrade(grades[findNearestIndexByDistance(points, info.distance)])}
         />
       )}
-      <Readout label="paso" value={info.eta !== null ? formatClock(info.eta) : '—'} />
-      <Readout label="ritmo" value={info.pace !== null ? `${formatPace(info.pace)}/km` : '—'} />
+      <Readout label="tiempo" value={info.eta !== null ? formatClock(info.eta) : '—'} />
+      {info.clock && <Readout label="hora" value={info.clock} className="max-sm:hidden" />}
+      <Readout label="ritmo aquí" value={info.pace !== null ? `${formatPace(info.pace)}/km` : '—'} />
       {/* On a phone the line keeps km, grade, passage and pace; the map card has the rest. */}
       {w && (
         <div className="contents max-sm:hidden">
           <Readout label="temp" value={`${Math.round(w.temperature)}°C`} />
-          <Readout label="hum" value={`${Math.round(w.humidity)}%`} />
+          <Readout label="hum" title="humedad" value={`${Math.round(w.humidity)}%`} />
           <div className="flex items-center gap-1">
             <dt className="sr-only">viento</dt>
             <WindArrow from={w.windFrom} className="h-3 w-3" />
@@ -563,10 +565,29 @@ function GradeLegend() {
   )
 }
 
-function Readout({ label, value, className = '' }: { label: string; value: string; className?: string }) {
+function Readout({
+  label,
+  value,
+  title,
+  className = '',
+}: {
+  label: string
+  value: string
+  /** Full word for an abbreviated label ("pend" → pendiente), read by screen readers. */
+  title?: string
+  className?: string
+}) {
   return (
     <div className={`flex items-baseline gap-1 ${className}`}>
-      <dt className="text-gray-500">{label}</dt>
+      <dt className="text-gray-500">
+        {title ? (
+          <abbr title={title} className="no-underline">
+            {label}
+          </abbr>
+        ) : (
+          label
+        )}
+      </dt>
       <dd>{value}</dd>
     </div>
   )

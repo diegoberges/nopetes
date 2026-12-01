@@ -13,12 +13,16 @@ export function parseGpx(xmlText: string): RawPoint[] {
 
   const parserError = doc.getElementsByTagName('parsererror')[0]
   if (parserError) {
-    throw new Error('El archivo GPX no se pudo leer: formato XML inválido.')
+    throw new Error(
+      'No se pudo leer el archivo: no es un GPX válido (XML inválido). Vuelve a exportarlo desde tu app o reloj.',
+    )
   }
 
   const trkptNodes = doc.getElementsByTagName('trkpt')
   if (trkptNodes.length === 0) {
-    throw new Error('El archivo GPX no contiene ningún track (trk/trkseg/trkpt).')
+    throw new Error(
+      'El archivo GPX no contiene ningún track, solo puntos sueltos. Expórtalo como recorrido (track) para poder planificarlo.',
+    )
   }
 
   const points: RawPoint[] = []
@@ -35,7 +39,9 @@ export function parseGpx(xmlText: string): RawPoint[] {
   }
 
   if (points.length === 0) {
-    throw new Error('El archivo GPX no contiene puntos con coordenadas válidas.')
+    throw new Error(
+      'El archivo GPX no tiene puntos con coordenadas válidas: no hay recorrido que planificar.',
+    )
   }
 
   return points

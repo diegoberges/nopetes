@@ -35,11 +35,15 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
       {(untimed || !hasPlanItems) && (
         <p className="px-4 pt-2 text-xs text-gray-600">
           {untimed
-            ? 'Pon un ritmo objetivo arriba para ver las horas de paso.'
+            ? 'Pon un ritmo objetivo o un tiempo total arriba para ver las horas de paso y poder exportar a Garmin.'
             : 'Añade zonas de ritmo y avituallamientos desde la pestaña Perfil: aparecerán aquí con su hora de paso.'}
         </p>
       )}
       <table className="w-full border-separate border-spacing-0 text-xs">
+        <caption className="sr-only">
+          Plan de carrera por puntos. Las filas con una zona o un avituallamiento se abren con Intro para
+          editarlas.
+        </caption>
         <thead className="sticky top-0 z-10 bg-white text-left text-[11px] text-gray-500">
           <tr>
             <Th className="w-16 pl-4 text-right">km</Th>

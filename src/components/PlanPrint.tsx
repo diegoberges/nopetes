@@ -91,9 +91,9 @@ export function PlanActions({ split }: Readonly<{ split: number }>) {
 
   return (
     <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-      <span role="status" className="text-xs text-gray-600">
-        {copied === 'ok' && 'Plan copiado'}
-        {copied === 'error' && 'No se pudo copiar'}
+      <span role="status" className={`text-xs ${copied === 'error' ? 'text-red-700' : 'text-green-700'}`}>
+        {copied === 'ok' && 'Plan copiado: pégalo en un chat o en notas'}
+        {copied === 'error' && 'No se pudo copiar: el navegador no dio permiso'}
       </span>
       <ToolButton onClick={copy} title="Copia la tabla como texto para pegarla en un chat o en notas">
         Copiar texto

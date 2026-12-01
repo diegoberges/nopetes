@@ -75,7 +75,7 @@ export function TopBar() {
       )}
 
       <div className="order-2 flex items-center gap-2 min-[1400px]:order-3">
-        {/* One route at a time. "Cambiar ruta" keeps the plan on the new route; "Limpiar" starts
+        {/* One route at a time. "Cambiar ruta" keeps the plan on the new route; "Quitar ruta" starts
             over. Both can be undone, so neither asks for confirmation. */}
         {track ? (
           <>
@@ -90,7 +90,7 @@ export function TopBar() {
               onClick={() => dispatch({ type: 'CLEAR_TRACK' })}
               title="Quitar la ruta y el plan (se puede deshacer)"
             >
-              Limpiar
+              Quitar ruta
             </ToolButton>
           </>
         ) : (

@@ -268,7 +268,7 @@ A `dt`/`dd` pair: an 11px Graphite label above a tabular figure. The one emphasi
 
 ### Elevation timeline (signature)
 
-The plan's main editing surface. The elevation is a slate line (1.5px, `route-slate`) over an area filled with the terrain ramp by grade, with similar consecutive segments merged into calm blocks. Pace zones are full-height bands at about 14% fill, coloured by the Data Colour Rule, with their pace as a label in the zone's ink colour. The grade legend sits in the toolbar. A fixed 24px status line sits between the toolbar and the profile, so hovering never resizes the profile. It holds the hover readout (km, alt, `pend`, paso, ritmo, weather) or, when idle, the next step: set a pace or total time, then mark the first zone or feed, then a reminder of the shortcuts. An armed tool's hint shows there in Route Blue. Zone edges show a small white grip on hover and on the selected zone. The profile is keyboard-operable: arrows move the crosshair (Shift for 1 km), Enter places the armed tool (twice for a zone) or opens what's under it. Feed pins sit on top, and clock-time ticks run along the profile. The optional wind lane runs along the bottom. Hovering draws a Route Blue crosshair with a dot, mirrored on the map, and fills the readout row. Tools are armed from the toolbar and used directly on the profile: drag for a zone, click for a feed.
+The plan's main editing surface. The elevation is a slate line (1.5px, `route-slate`) over an area filled with the terrain ramp by grade, with similar consecutive segments merged into calm blocks. Pace zones are full-height bands at about 14% fill, coloured by the Data Colour Rule, with their pace as a label in the zone's ink colour. The grade legend sits in the toolbar. A fixed 24px status line sits between the toolbar and the profile, so hovering never resizes the profile. It holds the hover readout (km, alt, `pend`, tiempo, hora, ritmo aquí, weather) or, when idle, the next step: set a pace or total time, then mark the first zone or feed, then a reminder of the shortcuts. An armed tool's hint shows there in Route Blue. Zone edges show a small white grip on hover and on the selected zone. The profile is keyboard-operable: arrows move the crosshair (Shift for 1 km), Enter places the armed tool (twice for a zone) or opens what's under it. Feed pins sit on top, and clock-time ticks run along the profile. The optional wind lane runs along the bottom. Hovering draws a Route Blue crosshair with a dot, mirrored on the map, and fills the readout row. Tools are armed from the toolbar and used directly on the profile: drag for a zone, click for a feed.
 
 ### Band tabs (Perfil | Plan)
 
@@ -282,13 +282,17 @@ The plan written out: one row per feed, zone boundary and split, plus start and 
 
 Printing replaces the app with a print-only document. The A4 sheet has the title, a facts line in mono, a small static profile with terrain, zones and feeds, and the full table. The pace band is a 58 mm strip with a 1px Ink border and only km, passage time (12pt semibold mono) and elapsed time, with feeds and zone starts noted in small sans.
 
+### Zone pace wording
+
+A zone's pace is its average ("Ritmo medio de la zona"). With "Ajustar ritmo al desnivel" on, the inspector says the range you will actually run inside it ("irás entre 5:10 y 11:08 /km según la pendiente") and that the zone takes the same time as at its average. Everywhere a pace belongs to a single point it is "ritmo aquí".
+
 ### Undo notice
 
-A small Sheet card with Map card shadow, centred near the bottom of the map above the attribution. It shows a short past-tense message ("Zona eliminada", "Ruta cambiada: se mantienen 2 zonas y 1 avituallamiento"), a "Deshacer" text button in Route Blue and a close icon. It dismisses itself after 6 s and is announced politely to screen readers. Every change to the route or plan can be undone (Cmd/Ctrl+Z as well), so destructive actions ("Eliminar", "Limpiar", Delete key) never ask for confirmation.
+A small Sheet card with Map card shadow, centred near the bottom of the map above the attribution. It shows a short past-tense message ("Zona eliminada", "Ruta cambiada: se mantienen 2 zonas y 1 avituallamiento"), a "Deshacer" text button in Route Blue and a close icon. It dismisses itself after 6 s and is announced politely to screen readers. Every change to the route or plan can be undone (Cmd/Ctrl+Z as well), so destructive actions ("Eliminar", "Quitar ruta", Delete key) never ask for confirmation.
 
 ### Field errors
 
-A value that can't be parsed stays in the field instead of being discarded. The field turns to the failure style, and a small white tag with a red-200 border and red-700 text under it says how to write the value ("Usa min:seg por km, como 5:30", "Usa HH:MM, como 08:30"). Escape restores the previous value.
+A value that can't be parsed stays in the field instead of being discarded. The field turns to the failure style, and a small white tag with a red-200 border and red-700 text under it says how to write the value ("Usa min:seg por km, como 5:30", "Usa HH:MM, como 08:30"). A second grey line says which value is still in use ("Mientras tanto se usa 6:00"), so the totals never change silently. Escape restores the previous value.
 
 ### First steps (no route)
 
@@ -300,7 +304,7 @@ A round "?" button at the right of the timeline toolbar (and the "?" key) opens 
 
 ### Point card (map hover)
 
-A plain white card with an 8px radius, 1px hairline border and Map card shadow. It shows km and altitude in the header, a two-column grid of passage time and pace in tabular mono, and a weather row with a wind arrow and a relative-wind label in its data colour.
+A plain white card with an 8px radius, 1px hairline border and Map card shadow. It shows km and altitude in the header, a two-column grid of Tiempo (elapsed), Hora (clock time, with a race start) and Ritmo aquí (the terrain-adjusted pace at that point) in tabular mono, and a weather row with a wind arrow and a relative-wind label in its data colour.
 
 ## Do's and Don'ts
 

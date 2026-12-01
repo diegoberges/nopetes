@@ -15,7 +15,7 @@ export interface PlanTiming {
 }
 
 /** The race plan's timing for the current track: zones + target pace, spread by terrain when
- * "Ajustar por desnivel" is on. Every view that shows passage times goes through here. */
+ * "Ajustar ritmo al desnivel" is on. Every view that shows passage times goes through here. */
 export function usePlan(): PlanTiming {
   const { state } = useTrackContext()
   const { track, zones } = state
