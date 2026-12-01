@@ -212,7 +212,7 @@ A cool, near-colourless grey sheet with one ink blue for action, plus a small da
 A full-viewport, three-band column (`100dvh`, no page scroll):
 
 1. **Top bar** (min 56px): the route identity on the left, the plan figures in a `dl` (distance, ascent, target pace, start, total time, average pace), and actions plus the Strava account on the right, after a hairline divider. From 1400px it is one row. Below that, the title and actions share the first row and the figures take the second. Distance and ascent drop out below `md`, and average pace below `lg`. On a phone the total time comes first, and the Strava account hides once a route is loaded (it stays in the import panel).
-2. **Map** (flexible): Leaflet, full-bleed. Overlays float in its corners: zoom top-left, the Asfalto/Trail/IGN switch top-right, the inspector top-right below the bar, and the wind legend bottom-left above the credits. The point card sits above the hovered point and flips below or to the side near the edges.
+2. **Map** (flexible): Leaflet, full-bleed. Overlays float in its corners: zoom top-left, the Asfalto/Trail switch top-right, the inspector top-right below the bar, and the wind legend bottom-left above the credits. The point card sits above the hovered point and flips below or to the side near the edges.
 3. **Timeline** (`clamp(220px, 34vh, 340px)`; `clamp(260px, 46dvh, 420px)` on a phone, where the plan is what you check): a toolbar row (Perfil | Plan, tools, terrain toggle, legend, "?"), a fixed status line, then the SVG elevation profile filling the rest, with a wind lane when weather is loaded.
 
 Spacing follows Tailwind's 4px grid. Gaps of 4–8px sit inside controls, 12–16px between groups, and 24px between top-bar stats (12px on a phone). Desktop is the main use. On a phone the same three bands stay: the plan sheet drops Acumulado and Meteo, the status line keeps km, grade, passage and pace, the tile credits shrink to 11px without Leaflet's prefix, and buttons grow to a 36px touch height on coarse pointers.
@@ -261,7 +261,7 @@ A floating card that appears when a zone or marker is selected: 288px wide, 95% 
 
 ### Map-style switch
 
-A segmented control in the map's top-right corner. A 6px-cornered Sheet container with a 2px inset holds three 4px-cornered segments: "Asfalto" (OpenStreetMap, muted), "Trail" (OpenTopoMap with Esri's world hillshade multiplied over it at 45%) and "IGN" (the Spanish national topographic map, MTN; Spain only). The active segment is filled with Ink and white text. It is neutral, not Route Blue, because it sets a view rather than starting an action. Inactive segments darken their text on hover.
+A segmented control in the map's top-right corner. A 6px-cornered Sheet container with a 2px inset holds two 4px-cornered segments: "Asfalto" (OpenStreetMap, muted) and "Trail" (OpenTopoMap with Esri's world hillshade multiplied over it at 45%). The active segment is filled with Ink and white text. It is neutral, not Route Blue, because it sets a view rather than starting an action. Inactive segments darken their text on hover.
 
 ### Top-bar stat
 

@@ -47,16 +47,6 @@ export const MAP_STYLES: Record<MapStyleId, MapStyleConfig> = {
       opacity: 0.45,
     },
   },
-  ign: {
-    label: 'IGN',
-    // The national topographic map (MTN) of the Instituto Geográfico Nacional: contours, relief,
-    // paths and springs in detail. Spain only.
-    url: 'https://www.ign.es/wmts/mapa-raster?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=MTN&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/jpeg',
-    attribution:
-      'Mapa: &copy; <a href="https://www.ign.es">Instituto Geográfico Nacional de España</a> (CC BY 4.0)',
-    maxZoom: 18,
-    maxNativeZoom: 18,
-  },
 }
 
 /** A saved style that no longer exists falls back to the road map. */
