@@ -257,7 +257,7 @@ Discreet but clear. Compact today; new buttons should favour legibility.
 
 ### Inspector panel
 
-A floating card that appears when a zone or marker is selected: 288px wide, 95% Sheet with blur, Float shadow, 8px corners. It has a header (14px title plus a close icon), a body of labelled fields and figures (12px padding, 12px gaps) and a footer with the destructive text action. The body scrolls if the card would leave the map. On a phone it becomes a sheet docked to the bottom of the screen (up to 70% of the height, rounded top corners, an upward shadow), drawn over the band so close and delete stay within reach of the thumb.
+A floating card that appears when a zone or marker is selected: 288px wide, 95% Sheet with blur, Float shadow, 8px corners. It has a header (14px title plus a close icon), a body of labelled fields and figures (12px padding, 12px gaps) and a footer with the destructive text action. The title names the item like its plan-sheet row: "Zona 7:00 · km 6.1–10.8", "Agua · km 8.4". In a zone, the figures that answer "when" (Duración, "Entras → sales" as clock times when there is a race start) come right after the pace, before the terrain explanation and the note. The body scrolls if the card would leave the map. On a phone it becomes a sheet docked to the bottom of the screen (up to 70% of the height, rounded top corners, an upward shadow), drawn over the band so close and delete stay within reach of the thumb.
 
 ### Map-style switch
 
