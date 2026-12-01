@@ -17,10 +17,9 @@ import { useTrackContext } from '../state/TrackContext'
 import { raceStartOf } from '../state/trackReducer'
 import type { FeedMarker, PaceZone } from '../types/track'
 import { CommitInput } from './CommitInput'
-import { fieldClass } from './fieldStyles'
+import { fieldClass, segmentClass } from './fieldStyles'
 import { FEED_MARKER_STYLE } from './feedMarkers'
 import { CloseButton, FeedIcon } from './icons'
-import { ToolButton } from './ui'
 
 const COMPARISON_TEXT = {
   faster: 'Más rápido que el objetivo',
@@ -272,14 +271,21 @@ function MarkerInspector({ marker }: { marker: FeedMarker }) {
       label={`${style.label}, km ${formatRowKm(marker.distanceMeters)}`}
       onDelete={() => dispatch({ type: 'REMOVE_MARKER', id: marker.id })}
     >
-      <div className="flex gap-2">
+      {/* Comida | Agua is a choice between two values: the segmented switch, like Perfil | Plan. */}
+      <div className="flex border-b border-gray-200" role="group" aria-label="Tipo de avituallamiento">
         {(['food', 'drink'] as const).map((type) => (
-          <ToolButton key={type} toggle active={marker.type === type} onClick={() => update({ type })}>
-            <span style={{ color: marker.type === type ? undefined : FEED_MARKER_STYLE[type].ink }}>
+          <button
+            key={type}
+            type="button"
+            aria-pressed={marker.type === type}
+            onClick={() => update({ type })}
+            className={`${segmentClass(marker.type === type)} flex items-center gap-1.5`}
+          >
+            <span style={{ color: FEED_MARKER_STYLE[type].ink }}>
               <FeedIcon type={type} />
             </span>
             {FEED_MARKER_STYLE[type].label}
-          </ToolButton>
+          </button>
         ))}
       </div>
       <div className="grid grid-cols-2 gap-2">

@@ -69,6 +69,24 @@
   background: #fff;
 }
 
+/* Focus in the world's terms: a 2px ink outline everywhere the keyboard lands, never the
+   browser's blue ring; pointer focus (a tap on the profile) draws nothing. */
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+input[type='checkbox']:focus-visible {
+  outline-offset: 1px;
+}
+/* A plan row reached by keyboard: ink outline drawn inside the row. */
+tbody tr:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
+
 /* Browser surfaces in the world's terms: ink on hi-vis selection, ink caret, thin ink
    scrollbars. */
 ::selection {
@@ -132,6 +150,7 @@ body,
 
 .leaflet-tooltip.point-card-tooltip {
   padding: 8px 10px;
+  background: var(--color-board);
   border: 1px solid var(--color-ink);
   border-radius: 0;
   box-shadow: none;
@@ -209,10 +228,13 @@ body,
 }
 .leaflet-tooltip {
   border-radius: 0;
+  background: var(--color-board);
+  color: var(--color-ink);
   border-color: var(--color-ink);
   box-shadow: none;
 }
 .leaflet-popup-content-wrapper,
 .leaflet-popup-tip {
   border-radius: 0;
+  background: var(--color-board);
 }

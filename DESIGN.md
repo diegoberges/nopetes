@@ -297,7 +297,7 @@ Condensed capitals on a square frame, like the labels on an organiser's crate.
 - **Primary:** hi-vis fill, ink border and text; hover `hivis-press`. One per screen: "Exportar a Garmin" (disabled with a tooltip until there is a target pace) or "Importar ruta" before any route.
 - **Disabled:** 40% opacity, not-allowed cursor.
 - **Text action:** Label caps without a frame. Ink with a 1.5px underline for "Cambiar ruta"; tape red with an underline on hover for destructive actions.
-- **Focus:** a 2px ink outline, offset 1–2px. No coloured rings.
+- **Focus:** a 2px ink outline, offset 1–2px, set globally on `:focus-visible` (plan rows draw it inside the row). Pointer focus draws nothing; the browser's blue ring never shows.
 
 ### Segmented switch
 
@@ -345,7 +345,7 @@ Nothing disappears; it is cancelled. A square ink-framed board strip near the bo
 
 ### Points of interest (OpenStreetMap)
 
-While OpenStreetMap is being queried the layers card notes "buscando…" beside Puntos, and "sin conexión · reintentar" if it fails. Drinking water, springs and taps (within 150 m of the route), summits (250 m), passes (150 m) and shelters come from OpenStreetMap through Overpass, with a mirror as fallback, cached for the session, and each kind is switched from the Capas card. They are outlined marks on the app's 16px icon grid, so they read as "on the map", not "in the plan": a hollow drop in `feed-drink-ink` on a small white disc for water, a filled ink triangle for a summit, an ink dip stroke for a pass, a hut in `shelter-ink`. The size hierarchy is fixed and the same on map and profile: planned feeds (24px pins, 30px selected) > summits, passes and shelters (14px) > water (11px). Hovering shows the name, altitude and km. A water source opens a card ("km 14.2 · a 70 m de la ruta", with a reminder to check it runs) with one action, "Añadir como avituallamiento de agua"; once added it gives way to the planned drink.
+While OpenStreetMap is being queried the layers card notes "buscando…" beside Puntos, and "sin conexión · reintentar" if it fails. Drinking water, springs and taps (within 150 m of the route), summits (250 m), passes (150 m) and shelters come from OpenStreetMap through Overpass, with a mirror as fallback, cached for the session, and each kind is switched from the Capas card. They are outlined marks on the app's 16px icon grid, so they read as "on the map", not "in the plan": a hollow drop in `feed-drink-ink` on a small white disc for water, a filled ink triangle for a summit, an ink dip stroke for a pass, a hut in `shelter-ink`. The size hierarchy is fixed and the same on map and profile: planned feeds (24px pins, 30px selected) > summits, passes and shelters (14px) > water (11px). Hovering shows the name, altitude and km. A water source opens a card in the inspector's anatomy on the board colour: its name in caps, "km 1.0 · pasas a las 09:08" in figures, the distance from the route, a reminder to check it runs, and one ink-framed "Añadir como avituallamiento de agua" button.
 
 ### Map marks
 

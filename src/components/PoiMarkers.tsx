@@ -4,7 +4,10 @@ import { Marker, Popup, Tooltip } from 'react-leaflet'
 import { formatElevation } from '../lib/pace'
 import { poiLabel, type Poi, type PoiKind } from '../lib/pois'
 import { usePois } from '../lib/usePois'
+import { passageText } from '../lib/planSheet'
+import { usePlan } from '../lib/usePlan'
 import { useTrackContext } from '../state/TrackContext'
+import { raceStartOf } from '../state/trackReducer'
 import { poiLayerOn, poiSvg } from './poiMarks'
 
 /** Fixed size scale, the same on map and profile: planned feeds (22-30px, FeedMarkerPins) >
@@ -41,7 +44,15 @@ export function PoiMarkers() {
   return (
     <>
       {shown.map((poi) => (
-        <Marker key={poi.id} position={[poi.lat, poi.lon]} icon={icons[poi.kind]} keyboard={false}>
+        <Marker
+          key={poi.id}
+          position={[poi.lat, poi.lon]}
+          icon={icons[poi.kind]}
+          keyboard={false}
+          // Names the point for screen readers (Leaflet sets it as the marker's title and alt).
+          title={`${poiLabel(poi)}, km ${(poi.distance / 1000).toFixed(1)}`}
+          alt={poiLabel(poi)}
+        >
           {poi.kind === 'water' ? (
             // Pans the map so the card clears the style switch (top-right) and the zoom (top-left).
             <Popup
@@ -53,9 +64,9 @@ export function PoiMarkers() {
               <WaterCard poi={poi} />
             </Popup>
           ) : (
-            <Tooltip direction="top" offset={[0, -8]}>
+            <Tooltip direction="top" offset={[0, -8]} opacity={1}>
               <span className="text-xs">
-                <span className="font-semibold text-ink">{poiLabel(poi)}</span>
+                <span className="label-caps text-ink">{poiLabel(poi)}</span>
                 {poi.ele !== undefined && (
                   <span className="text-gray-600"> · {formatElevation(poi.ele)}</span>
                 )}
@@ -69,15 +80,27 @@ export function PoiMarkers() {
   )
 }
 
+/** A water source's card: what it is, when you'd pass it, and one action to plan a drink
+ * there. Same anatomy as the inspector: caps title, figures, a single button. */
 function WaterCard({ poi }: Readonly<{ poi: Poi }>) {
-  const { dispatch } = useTrackContext()
+  const { state, dispatch } = useTrackContext()
+  const { etaAt } = usePlan()
+  const eta = etaAt(poi.distance)
+  const raceStart = raceStartOf(state.settings)
   return (
-    <div className="min-w-48 space-y-2 font-sans text-xs text-gray-700">
+    <div className="min-w-52 space-y-2 font-sans text-xs text-gray-700">
       <div>
-        <p className="text-sm font-semibold text-gray-900">{poiLabel(poi)}</p>
-        <p className="text-gray-600">
-          km {(poi.distance / 1000).toFixed(1)} · a {poi.offset} m de la ruta
+        <p className="label-caps text-sm text-ink">{poiLabel(poi)}</p>
+        <p className="mt-1 font-mono text-sm font-semibold text-ink">
+          km {(poi.distance / 1000).toFixed(1)}
+          {eta !== null && (
+            <span>
+              {' '}
+              · {raceStart ? 'pasas a las' : 'pasas en'} {passageText(eta, raceStart)}
+            </span>
+          )}
         </p>
+        <p className="text-gray-600">a {poi.offset} m de la ruta</p>
         <p className="mt-1 text-[11px] text-gray-500">
           Según OpenStreetMap: comprueba que corre antes de contar con ella.
         </p>
@@ -95,7 +118,7 @@ function WaterCard({ poi }: Readonly<{ poi: Poi }>) {
             },
           })
         }
-        className="label-caps w-full border border-ink bg-ink px-2.5 py-2 text-[11px] text-white hover:bg-gray-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+        className="label-caps w-full border border-ink bg-white px-2.5 py-2 text-[11px] text-ink hover:bg-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink pointer-coarse:min-h-11"
       >
         Añadir como avituallamiento de agua
       </button>

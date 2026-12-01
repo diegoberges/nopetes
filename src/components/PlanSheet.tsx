@@ -139,7 +139,7 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
                   }
                   className={`${target ? 'cursor-pointer' : ''} ${
                     waterOnly ? '[&_td]:py-1 [&_td]:!font-normal [&_td]:!text-gray-500' : ''
-                  } outline-none focus-visible:bg-gray-100 ${
+                  } focus-visible:bg-gray-100 ${
                     rowSelectionClass(i, selected, zoneStart, zoneEnd) ||
                     (i === hoverIndex ? 'bg-gray-100' : 'hover:bg-gray-100')
                   }`}
