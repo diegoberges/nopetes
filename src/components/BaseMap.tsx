@@ -35,7 +35,9 @@ function VectorBase({ styleUrl, attribution }: Readonly<{ styleUrl: string; attr
       const gl = layer.getMaplibreMap()
       gl.once('load', () => {
         for (const l of gl.getStyle().layers ?? []) {
-          if (l.type === 'symbol' && gl.getLayoutProperty(l.id, 'text-field') !== undefined) {
+          // Only labels that show a name: road shields show their number ("ref") and keep it.
+          const field = l.type === 'symbol' ? gl.getLayoutProperty(l.id, 'text-field') : undefined
+          if (field !== undefined && JSON.stringify(field).includes('name')) {
             gl.setLayoutProperty(l.id, 'text-field', [
               'coalesce',
               ['get', 'name:es'],

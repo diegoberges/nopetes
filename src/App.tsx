@@ -29,8 +29,13 @@ function useKeyboardShortcuts() {
         e.preventDefault()
         document.getElementById(SHORTCUTS_POPOVER_ID)?.togglePopover()
       } else if (e.key === 'Escape') {
-        if (importPanelOpen) dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: false })
-        else if (tool) dispatch({ type: 'SET_TOOL', tool: null })
+        if (importPanelOpen) {
+          dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: false })
+          // Back to what opens it ("Cambiar ruta", or the first step's "Importar ruta").
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-import-opener]')?.focus()),
+          )
+        } else if (tool) dispatch({ type: 'SET_TOOL', tool: null })
         else if (selection) dispatch({ type: 'SELECT', selection: null })
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selection && selection.kind !== 'poi') {
         e.preventDefault()
@@ -48,20 +53,23 @@ function useKeyboardShortcuts() {
 
 function PlannerLayout() {
   useKeyboardShortcuts()
+  const hasTrack = Boolean(useTrackContext().state.track)
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
-      {/* First Tab stop: jump past the figures, map and layers straight to the plan. */}
-      <a
-        href="#band-tab-plan"
-        onClick={(e) => {
-          e.preventDefault()
-          const row = document.querySelector<HTMLElement>('tbody tr[tabindex="0"]')
-          ;(row ?? document.getElementById('band-tab-plan'))?.focus()
-        }}
-        className="label-caps sr-only z-[3000] bg-hivis px-3 py-2 text-xs text-ink focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
-      >
-        Ir al plan
-      </a>
+      {/* First Tab stop, once there is a plan: jump past the figures, map and layers to it. */}
+      {hasTrack && (
+        <a
+          href="#band-tab-plan"
+          onClick={(e) => {
+            e.preventDefault()
+            const row = document.querySelector<HTMLElement>('tbody tr[tabindex="0"]')
+            ;(row ?? document.getElementById('band-tab-plan'))?.focus()
+          }}
+          className="label-caps sr-only z-[3000] bg-hivis px-3 py-2 text-xs text-ink focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+        >
+          Ir al plan
+        </a>
+      )}
       <TopBar />
       {/* The course and the plan: the page's main region for assistive tech. */}
       <main className="contents">

@@ -256,3 +256,9 @@ body,
   border-radius: 0;
   background: var(--color-board);
 }
+
+/* The finish clock's text selection in its own red (over the page's hi-vis selection). */
+.field-clock::selection {
+  background: var(--color-clock);
+  color: var(--color-ink);
+}

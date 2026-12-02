@@ -108,7 +108,12 @@ export interface PlanSnapshot {
   track: Track | null
   zones: PaceZone[]
   markers: FeedMarker[]
+  /** The plan's own settings, undoable like the zones and feeds. */
+  plan: PlanSettings
 }
+
+/** The settings that make the plan (pace, start, nutrition), as opposed to how it is shown. */
+export type PlanSettings = Pick<AppSettings, 'globalPaceSecPerKm' | 'raceDate' | 'raceTime' | 'nutrition'>
 
 export interface AppState {
   track: Track | null

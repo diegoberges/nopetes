@@ -109,7 +109,7 @@ export function WindArrows() {
         <Polyline
           key={`${span.color}-${span.positions.length}-${span.positions[0]?.join()}`}
           positions={span.positions}
-          pathOptions={{ color: span.color, weight: 20, opacity: 0.55, lineCap: 'round', lineJoin: 'round' }}
+          pathOptions={{ color: span.color, weight: 22, opacity: 0.7, lineCap: 'round', lineJoin: 'round' }}
           interactive={false}
           eventHandlers={{ add: (e) => (e.target as L.Polyline).bringToBack() }}
         />

@@ -1,5 +1,5 @@
 import { createPortal } from 'react-dom'
-import { useId, useRef, useState, type InputHTMLAttributes } from 'react'
+import { useId, useState, type InputHTMLAttributes } from 'react'
 import { FIELD_VARIANT, fieldClass, type FieldVariant } from './fieldStyles'
 
 /** Text input bound to a store value that the user can edit freely: while focused it shows
@@ -20,6 +20,7 @@ export function CommitInput<T>({
   variant = 'figure',
   fit = false,
   messageSlot,
+  messageLabel,
   display,
   className = '',
   ...inputProps
@@ -39,6 +40,8 @@ export function CommitInput<T>({
   /** Where the invalid message goes instead of floating under the field: a strip of the page
    * that opens for it (the top bar's), so it never covers neighbouring values or the map. */
   messageSlot?: HTMLElement | null
+  /** The field's name, leading its message in the slot (which sits away from the field). */
+  messageLabel?: string
   /** Drawn instead of the text while the field isn't being edited (the finish clock's LED
    * digits); the field itself stays on top, invisible, to be clicked or tabbed into. */
   display?: (text: string) => React.ReactNode
@@ -50,7 +53,6 @@ export function CommitInput<T>({
 >) {
   const [draft, setDraft] = useState<string | null>(null)
   const [invalid, setInvalid] = useState(false)
-  const cancelledRef = useRef(false)
   const messageId = useId()
   // The value still in use while the draft is invalid, so nothing changes silently.
   const kept = invalid ? format(value) : ''
@@ -58,8 +60,7 @@ export function CommitInput<T>({
   function commit() {
     // Leaving a field untouched never commits: its text is the rounded display of the value
     // (a pace shown as 5:28 may be 5:28.36), and re-reading it would quietly move the plan.
-    if (cancelledRef.current || draft === null || (!invalid && draft === format(value))) {
-      cancelledRef.current = false
+    if (draft === null || (!invalid && draft === format(value))) {
       setDraft(null)
       setInvalid(false)
       return
@@ -133,9 +134,12 @@ export function CommitInput<T>({
             e.currentTarget.blur()
           }
           if (e.key === 'Escape') {
+            // Restores the value in use and stays in the field, so the keyboard keeps its place.
             e.stopPropagation()
-            cancelledRef.current = true
-            e.currentTarget.blur()
+            setDraft(format(value))
+            setInvalid(false)
+            const input = e.currentTarget
+            requestAnimationFrame(() => input.select())
           }
         }}
       />
@@ -153,6 +157,7 @@ export function CommitInput<T>({
         messageSlot &&
         createPortal(
           <p id={messageId} role="alert" className="text-[12px] leading-snug text-tape">
+            {messageLabel && <span className="label-caps mr-2 text-[11px] text-ink">{messageLabel}</span>}
             {message}
             {kept && <span className="text-gray-600"> · Mientras tanto se usa {kept}</span>}
           </p>,

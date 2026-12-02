@@ -105,7 +105,7 @@ export function PlanActions({
   }
 
   const status = (
-    <span role="status" className={`text-xs ${copied === 'error' ? 'text-tape' : 'text-green-700'}`}>
+    <span role="status" className={`text-xs ${copied === 'error' ? 'text-tape' : 'text-ink'}`}>
       {copied === 'ok' && 'Plan copiado: pégalo en un chat o en notas'}
       {copied === 'error' && 'No se pudo copiar: el navegador no dio permiso'}
     </span>
