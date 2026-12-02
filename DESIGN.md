@@ -8,6 +8,7 @@ colors:
   tape-red: '#d22630'
   hivis: '#e4f53a'
   hivis-press: '#d6e82c'
+  clock: '#ff3b2f'
   ramp-50: '#f6f5f1'
   ramp-100: '#eeede8'
   ramp-200: '#e2e1db'
@@ -33,7 +34,6 @@ colors:
   feed-drink-ink: '#0369a1'
   climb-ink: '#b42318'
   descent-ink: '#2f6db3'
-  shelter-ink: '#7a3e12'
   strava-orange: '#fc4c02'
   grade-steep-descent: '#4f86c6'
   grade-descent: '#a8c8ea'
@@ -140,8 +140,8 @@ components:
     rounded: '{rounded.none}'
     padding: '0 0 2px 0'
   finish-cell:
-    backgroundColor: '{colors.hivis}'
-    textColor: '{colors.ink}'
+    backgroundColor: '{colors.ink}'
+    textColor: '{colors.clock}'
     typography: '{typography.figure-hero}'
     padding: '4px 20px'
   top-bar:
@@ -173,7 +173,7 @@ components:
 
 Every stop of the plan is an aid-station placard: km, passage time and what is there, legible at arm's length. The interface is the laminated board an organiser props on the table: an off-white ground, black ink, square corners, 1px ink rules, figures and labels in a condensed race-signage grotesk set in capitals. Two pieces of race kit carry all the emphasis. Barrier tape (red and white diagonal stripes) wraps whatever is selected or active, and a hi-vis vest yellow sits behind the finish time and the one primary action. Nothing else on the chrome is coloured.
 
-The course itself is rich and saturated. A full-width topographic map, configurable from a square "Capas" card (relief, water, summits, shelters, wind, temperature and humidity), takes the top of the screen; the route is drawn on it in the altimeter grade colours. The bottom band switches between the editable elevation profile (Perfil) and the plan sheet (Plan), a column of placards with guide words for the stretch in view and an "El plan" column of take-away actions ending in the hi-vis "Exportar a Garmin". All the colour that is not tape or hi-vis belongs to data: grade, pace against target, wind, feeds and points of interest.
+The course itself is rich and saturated. A full-width topographic map, configurable from a square "Capas" card (relief, water, summits, wind, temperature and humidity), takes the top of the screen; the route is drawn on it in the altimeter grade colours. The bottom band switches between the editable elevation profile (Perfil) and the plan sheet (Plan), a column of placards with guide words for the stretch in view and an "El plan" column of take-away actions ending in the hi-vis "Exportar a Garmin". All the colour that is not tape or hi-vis belongs to data: grade, pace against target, wind, feeds and points of interest.
 
 The chrome is one neutral ramp of eleven warm greys (Tailwind's gray scale is replaced by it), so no stray grey can appear. Editable values are not boxes but figures written on a dotted rule, like a filled-in form. Removed things don't vanish: the undo notice shows them struck through. The app is light only. Confirmed rejections: grey panels, rounded input boxes and a single blue accent (the category default this world replaced), fitness-app marketing styling, and decoration.
 
@@ -181,7 +181,7 @@ The chrome is one neutral ramp of eleven warm greys (Tailwind's gray scale is re
 
 - Laminated-board ground (#fbfaf7), ink (#141414) and one 11-step warm neutral ramp; no other greys on chrome.
 - Archivo Narrow in capitals for every figure, label, title and button; Archivo for running text.
-- Barrier tape marks selection and active state; hi-vis marks the finish time and the one primary action.
+- Barrier tape marks selection and active state; hi-vis marks the one primary action; the finish time reads off a finish clock.
 - Square corners, 1px ink frames and rules, no shadows on chrome.
 - Editable figures on dotted rules, not in boxes.
 - A saturated topographic map and an altimeter-coloured profile carry the colour; the chrome stays black and white.
@@ -194,7 +194,8 @@ Black ink on an off-white board, two pieces of race kit (tape red, hi-vis yellow
 ### Primary
 
 - **Barrier Tape Red** (`tape-red`): the selection and active-state mark, always drawn as tape: a red-and-white diagonal stripe (6px red, 6px white, at −45°). It underlines the active segment of every segmented switch (4px), wraps the selected plan row top and bottom (3px), brackets a selected zone's rows (tape above the first, below the last), and rings a selected feed pin on the map. As flat text or a 1px border (never striped) the same red is the danger ink: destructive text actions ("Eliminar", "Quitar ruta", "Desconectar"), field errors, import and weather errors, and the strike-through in the undo notice. Hovering an ink text action turns it tape red.
-- **Hi-vis Yellow** (`hivis`, pressed `hivis-press`): the vest colour, behind exactly two things: the Tiempo total cell in the top bar and the one primary button on screen ("Exportar a Garmin", or "Importar ruta" before any route). Ink text always sits on it. It is also the text-selection colour.
+- **Hi-vis Yellow** (`hivis`, pressed `hivis-press`): the vest colour, behind exactly one thing: the one primary button on screen ("Exportar a Garmin", or "Importar ruta" before any route). Ink text always sits on it. It is also the text-selection colour.
+- **Clock Red** (`clock`): the LED digits of the finish clock, the Tiempo total cell, on an Ink panel with its label in board at 70%. Nowhere else; the race clock is the only lit thing in the top bar.
 
 ### Secondary (data semantics, not decoration)
 
@@ -203,7 +204,6 @@ Black ink on an off-white board, two pieces of race kit (tape red, hi-vis yellow
 - **Headwind Orange** (`wind-head`) / **Tailwind Green** (`wind-tail`) / **Crosswind Slate** (`wind-cross`): wind arrows on the map (as filled discs), the profile's wind lane, the wind legend, and the "de cara / a favor / lateral" labels, which are set in ink (the colour lives on the discs and arrows), so wind orange never reads as the red of a climb or of "Eliminar".
 - **Banana Amber** (`feed-food`, ink `feed-food-ink`) and **Water Sky** (`feed-drink`, ink `feed-drink-ink`): food and drink feeds. Pins are filled with the colour and carry a white authored icon; on the board the icon and text use the ink variant. `feed-drink-ink` is also the ink of OpenStreetMap water sources.
 - **Climb Ink** (`climb-ink`) and **Descent Ink** (`descent-ink`): the text-safe versions of the altimeter ramp, for ascent and descent figures in the plan sheet.
-- **Shelter Umber** (`shelter-ink`): the hut mark for OpenStreetMap shelters. Summits and passes are drawn in Ink.
 
 ### Tertiary
 
@@ -220,7 +220,7 @@ Black ink on an off-white board, two pieces of race kit (tape red, hi-vis yellow
 
 **The Tape Means Selected Rule.** The striped tape appears only on what is selected or active: a segment, a plan row, a zone's rows, a feed pin. It is never a decoration, a divider or a heading underline. The same red unstriped is the danger ink, and nothing else.
 
-**The One Vest Rule.** Hi-vis sits behind the finish time and one primary action per screen. A second hi-vis element dilutes the one thing the runner must see.
+**The One Vest Rule.** Hi-vis sits behind one primary action per screen. A second hi-vis element dilutes the one thing the runner must see.
 
 **The One Ramp Rule.** Chrome greys come from the 11-step ramp and nowhere else. Slates outside it are data (wind, even pace, the flat on the map), never chrome.
 
@@ -238,7 +238,7 @@ Black ink on an off-white board, two pieces of race kit (tape red, hi-vis yellow
 ### Hierarchy
 
 - **Display** (Narrow 600, caps, 20px; 16px on a phone; 0.04em): the route name at the top left. It is also the control to change the route.
-- **Figure Hero** (Narrow 700, 24px, line-height 1): the finish time on its hi-vis cell. The single largest figure on screen.
+- **Figure Hero** (Narrow 700, 24px, line-height 1): the finish time while it is being typed; at rest it is drawn as seven-segment LED digits on the finish clock. The single largest figure on screen.
 - **Figure** (Narrow 600, 18px): top-bar figures (Distancia, Desnivel, Ritmo objetivo, Salida) and the numbers of the first steps.
 - **Figure Field** (Narrow 600, 16px): inspector values (Duración, Entras → sales, pace fields).
 - **Figure Table** (Narrow 600, 13px): km and Hora in the plan sheet; the other columns are 12px Narrow.
@@ -257,7 +257,7 @@ Black ink on an off-white board, two pieces of race kit (tape red, hi-vis yellow
 
 A full-viewport, three-band column (`100dvh`, no page scroll):
 
-1. **Top bar** (min 64px, ink rule below): the route name in display caps with a plain "Cambiar ruta" text button (ink underline, tape when the panel is open), then the plan figures as a `dl` of cells separated by `ramp-200` rules: Distancia and Desnivel + (from `lg`), Ritmo objetivo, Salida (date and time), and Tiempo total on its hi-vis cell, with the Strava account at the right after a rule. Cells are 16–20px wide-padded. On a phone the figures take their own row under the title and the finish time comes first.
+1. **Top bar** (min 64px, ink rule below): the route name in display caps with a plain "Cambiar ruta" text button (ink underline, tape when the panel is open), then the plan figures as a `dl` of cells separated by `ramp-200` rules: Distancia and Desnivel + (from `lg`), Ritmo objetivo, Salida (date and time), and Tiempo total on its finish clock, with the Strava account at the right after a rule. Cells are 16–20px wide-padded. On a phone the figures take their own row under the title and the finish time comes first.
 2. **Map** (flexible): Leaflet, full-bleed, tiles at full colour (`saturate(1.08) contrast(1.03)`). Asfalto is OpenStreetMap; Trail is OpenTopoMap, optionally with Esri hillshade multiplied over it ("Relieve"). Zoom sits top-left in a square ink frame, the Capas card top-right, the inspector top-left beside the zoom, the wind legend bottom-left above the credits, and the undo notice centred near the bottom.
 3. **Band** (ink rule above): `clamp(220px, 34vh, 340px)` on Perfil and `clamp(260px, 40vh, 440px)` on Plan, taller on a phone (`clamp(260px, 46dvh, 420px)` and `clamp(300px, 58dvh, 560px)`), since the plan is the product and the map gives way to it. A 48px toolbar (Perfil | Plan, then tools or split interval), a fixed 24px status line, then the profile or the sheet. From 1024px the Plan view puts the sheet on the left (capped at 72rem) and the "El plan" column (256px) on the right; below that the actions sit in the toolbar.
 
@@ -277,13 +277,13 @@ Shadows exist only on marks placed on the map, to lift them off busy tiles:
 
 - **Pin** (`box-shadow: 0 1px 3px rgba(0,0,0,.35)`): feed pins. Selected: `0 0 0 3px #fff, 0 0 0 5px #d22630`, a white gap and a tape-red ring.
 - **Disc** (`box-shadow: 0 1px 2px rgba(0,0,0,.35)`): the coloured wind discs and the white discs under water sources.
-- **Halo** (`filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff)`): summit, pass and shelter marks.
+- **Halo** (`filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff)`): summit and pass marks.
 
 **The Ink Frame Rule.** Anything that floats over the map is framed in 1px ink, not lifted by a shadow. Shadows belong to map marks only.
 
 ## Shapes
 
-Square. Fields, buttons, panels, cards, segments, the hi-vis cell, `kbd` keys and the athlete avatar have no radius; the theme radii are capped at 1–2px so nothing inherited can round. Borders are 1px (1.5px for the dotted field rule and the dashed file box). Circles are kept for what is a point on the course: feed pins, the hover dot, marker discs, and the wind legend's dots. Pace zones are square-cornered bands the full height of the profile, with draggable edges. The tape is always a −45° diagonal stripe.
+Square. Fields, buttons, panels, cards, segments, the finish clock, `kbd` keys and the athlete avatar have no radius; the theme radii are capped at 1–2px so nothing inherited can round. Borders are 1px (1.5px for the dotted field rule and the dashed file box). Circles are kept for what is a point on the course: feed pins, the hover dot, marker discs, and the wind legend's dots. Pace zones are square-cornered bands the full height of the profile, with draggable edges. The tape is always a −45° diagonal stripe.
 
 ## Components
 
@@ -306,7 +306,7 @@ Perfil | Plan, Asfalto | Trail, Parciales 1 · 2 · 5 km, and the import panel's
 
 ### Inputs / Fields
 
-- **Style:** no box. A figure written on a 1.5px dotted ink rule (at 70%), transparent fill, square, no side padding. Variants: Figure Hero on the hi-vis cell, Figure in the top bar, Figure Field in the inspector, 14px Archivo for notes. Placeholders show the format ("5:30", "08:30") in `ramp-400`.
+- **Style:** no box. A figure written on a 1.5px dotted ink rule (at 70%; Clock Red at 70% on the finish clock). In the top bar each field, the race date included, fits what it holds (or its placeholder when empty), so the rule runs exactly as far as the figure, transparent fill, square, no side padding. Variants: Figure Hero on the finish clock, Figure in the top bar, Figure Field in the inspector, 14px Archivo for notes. Placeholders show the format ("5:30", "08:30") in `ramp-400`.
 - **Focus:** the rule turns solid ink. No ring.
 - **Commit model:** values commit on blur or Enter, not on every keystroke.
 - **Error:** the rule turns solid tape red, and a small board tag with a 1px tape border and tape text sits under the field saying how to write the value ("Usa min:seg por km, como 5:30"). A second `ramp-600` line says which value is still in use ("Mientras tanto se usa 6:00"), so totals never change silently. The typed value stays; Escape restores the previous one.
@@ -314,7 +314,7 @@ Perfil | Plan, Asfalto | Trail, Parciales 1 · 2 · 5 km, and the import panel's
 
 ### Finish cell (signature)
 
-The Tiempo total cell in the top bar: hi-vis fill, an ink Label above, the finish time in Figure Hero on a dotted rule. It is editable: typing a finish time ("1:45", "3h30", "45:30") sets the target pace that gives it, with zones keeping their own pace, and typing a pace updates the total. A small status line beside it says where the weather comes from. On a phone, where the plan is read rather than built, the figure strip folds to the Tiempo total cell and a one-line summary ("6:00/km · 06/12 09:00") whose "Editar" opens Ritmo objetivo and Salida below it.
+The Tiempo total cell in the top bar is a finish clock: an Ink panel, its Label in board at 70%, the finish time as a seven-segment LED readout (`SegmentDisplay`: lit segments in Clock Red, unlit ones at 13% behind them, slanted 6°, the height of Figure Hero) on a dotted rule of the same red. Clicking or tabbing in swaps the readout for the plain field to type in; leaving it brings the readout back. It is editable: typing a finish time ("1:45", "3h30", "45:30") sets the target pace that gives it, with zones keeping their own pace, and typing a pace updates the total. A small status line beside it says where the weather comes from. On a phone, where the plan is read rather than built, the figure strip folds to the Tiempo total cell and a one-line summary ("6:00/km · 06/12 09:00") whose "Editar" opens Ritmo objetivo and Salida below it.
 
 ### Capas card
 
@@ -330,7 +330,7 @@ The plan's main editing surface. The elevation is a 1.5px line over an area fill
 
 ### Plan sheet (signature)
 
-The plan written out as a column of placards: one row per feed, zone boundary and split, plus Salida and Meta. Splits default to every km up to a half marathon and every 5 km beyond; the Parciales switch overrides that, remembered per route. Above the table, guide words name the stretch in view ("km 12.0 – 18.5 a la vista"), like the head of a dictionary page. Columns: km and Hora (Figure Table, ink), Hito (what the row is: a feed icon in its ink, a square in the zone's pace colour, a dashed square for the end of a zone; names in 12px caps, notes in Archivo), Acumulado, Ritmo del tramo, Desnivel tramo (climb in `climb-ink`, descent in `descent-ink`) and Meteo (`18° · 72 % · 9 km/h de cara`). On a phone Acumulado, Ritmo del tramo and Meteo drop out. The header is sticky over the scrolling body with an ink rule under it; rows are separated by `ramp-200` rules. The selected row is wrapped top and bottom in tape on placard white; a selected zone is bracketed from its first row to its last. Hovering a row moves the crosshair on the map; rows with a zone or feed are focusable and open the inspector. Water sources from OpenStreetMap are folded behind a "Fuentes cercanas (n)" checkbox in the guide-words line; when shown they are quieter rows (11px `ramp-500` label, regular-weight time) and are never part of the plan: the printed sheet, the pace band, the copied text and the Garmin file leave them out until one is added as a drink. Like a splits table, each row carries the leg that ends at it (Ritmo del tramo, Desnivel tramo: the stretch run to get there from the previous plan row), in the row's own line, in 12px `ramp-700` figures; legs run between plan rows only, so fountain rows carry no leg and never change one or absorb a split. The sheet is one Tab stop; ↑/↓ walk every row, passage times included. A row selected elsewhere (on the map, the profile, or just added) scrolls to the middle of the sheet and flashes hi-vis once.
+The plan written out as a column of placards: one row per feed, zone boundary and split, plus Salida and Meta. Splits default to every km up to a half marathon and every 5 km beyond; the Parciales switch overrides that, remembered per route. Above the table, guide words name the stretch in view ("km 12.0 – 18.5 a la vista"), like the head of a dictionary page. Columns: km and Hora (Figure Table, ink), Hito (what the row is: a feed icon in its ink, a square in the zone's pace colour, a dashed square for the end of a zone; names in 12px caps, notes in Archivo), Acumulado, Ritmo del tramo, Desnivel tramo (climb in `climb-ink`, descent in `descent-ink`) and Meteo (`18° · 72 % · 9 km/h de cara`). On a phone Acumulado, Ritmo del tramo and Meteo drop out. The header is sticky over the scrolling body with an ink rule under it; rows are separated by `ramp-200` rules. The selected row is wrapped top and bottom in tape on placard white; a selected zone is bracketed from its first row to its last. Hovering a row moves the crosshair on the map; rows with a zone or feed are focusable and open the inspector. Water sources from OpenStreetMap are folded behind a "Fuentes cercanas (n)" checkbox in the guide-words line; when shown they are quieter rows (11px `ramp-500` label, regular-weight time) and are never part of the plan: the printed sheet, the pace band, the copied text and the Garmin file leave them out until one is added as a drink. Like a splits table, each row carries the leg that ends at it (Ritmo del tramo, Desnivel tramo: the stretch run to get there from the previous plan row), in the row's own line, in 12px `ramp-700` figures; legs run between plan rows only, so fountain rows carry no leg and never change one or absorb a split. The sheet is one Tab stop; ↑/↓ walk every row, passage times included. The carbohydrate strategy sits in the sheet's toolbar after the Parciales switch: "Hidratos", a fitted figure field for grams per hour, "g/h · cada" and a 30 | 60 min segmented switch, then a "Sal cada hora" checkbox and a quiet count ("6 tomas de 30 g · 3 de sal"). With salt on, a tablet goes every hour: on the carbohydrate take that falls then ("Toma 2 · 30 g de hidratos + sal", Garmin "Toma 30g+S") or, without a carbohydrate strategy, as a take of its own ("Pastilla de sal", a small white pill with a `ramp-700` edge; on the profile the same pill beside or instead of the sachet). The takes are computed from the plan's clock, never stored: one every interval from the start, none in the last 10 minutes, placed on the route by the passage time, so they move when the pace does. Each take ("Toma 2 · 30 g de hidratos", a small gel sachet in `feed-food` with a `feed-food-ink` edge) is written on the plan row nearest to it in time (a split, a feed, a zone boundary) when one is within ±5 min, so the sheet doesn't grow a line per take; otherwise it gets a row of its own at its place on the route, which, like a fountain, carries no leg and never absorbs a split. Either way it is in the printed sheet, the pace band ("30 g"), the copied text and the Garmin file (a Food course point "Toma 30g"). On the profile each take is the same sachet on the top edge with a dotted `feed-food-ink` hairline down to the ground. A row selected elsewhere (on the map, the profile, or just added) scrolls to the middle of the sheet and flashes hi-vis once.
 
 ### El plan column
 
@@ -346,7 +346,7 @@ Nothing disappears; it is cancelled. A square ink-framed board strip near the bo
 
 ### Points of interest (OpenStreetMap)
 
-While OpenStreetMap is being queried the layers card notes "buscando…" beside Puntos, and "sin conexión · reintentar" if it fails. Drinking water, springs and taps (within 150 m of the route), summits (250 m), passes (150 m) and shelters come from OpenStreetMap through Overpass, with a mirror as fallback, cached for the session, and each kind is switched from the Capas card. They are outlined marks on the app's 16px icon grid, so they read as "on the map", not "in the plan": a hollow drop in `feed-drink-ink` on a small white disc for water, a filled ink triangle for a summit, an ink dip stroke for a pass, a hut in `shelter-ink`. The size hierarchy is fixed and the same on map and profile: planned feeds (24px pins, 30px selected) > summits, passes and shelters (14px) > water (11px). Hovering shows the name, altitude and km. A water source opens in the inspector itself (a floating card on desktop, a bottom sheet on a phone), from its map mark or its plan row, with the same anatomy on the board colour: its name in caps, "km 1.0 · pasas a las 09:08" in figures, the distance from the route, a reminder to check it runs, and one ink-framed "Añadir como avituallamiento de agua" button.
+While OpenStreetMap is being queried the layers card notes "buscando…" beside Puntos, and "sin conexión · reintentar" if it fails. Drinking water, springs and taps (within 150 m of the route), summits (250 m), passes (150 m) come from OpenStreetMap through Overpass, with a mirror as fallback, cached for the session, and each kind is switched from the Capas card. They are outlined marks on the app's 16px icon grid, so they read as "on the map", not "in the plan": a hollow drop in `feed-drink-ink` on a small white disc for water, a filled ink triangle for a summit, an ink dip stroke for a pass. The size hierarchy is fixed and the same on map and profile: planned feeds (24px pins, 30px selected) > summits and passes (14px) > water (11px). Hovering shows the name, altitude and km. A water source opens in the inspector itself (a floating card on desktop, a bottom sheet on a phone), from its map mark or its plan row, with the same anatomy on the board colour: its name in caps, "km 1.0 · pasas a las 09:08" in figures, the distance from the route, a reminder to check it runs, and one ink-framed "Añadir como avituallamiento de agua" button.
 
 ### Map marks
 
@@ -376,7 +376,7 @@ A square 24px ink-framed "?" key at the right of the profile toolbar (and the "?
 ### Do:
 
 - **Do** mark selection and active state with barrier tape (`repeating-linear-gradient(-45deg, #d22630 0 6px, #fff 6px 12px)`), and nothing else with it.
-- **Do** keep hi-vis behind the finish time and one primary action per screen, always with ink text.
+- **Do** keep hi-vis behind one primary action per screen, always with ink text.
 - **Do** take every chrome grey from the 11-step ramp.
 - **Do** set every figure, label and button in Archivo Narrow, labels and buttons in capitals at 0.08em; sentences in Archivo.
 - **Do** write editable values on a dotted ink rule that turns solid on focus and tape red on error.

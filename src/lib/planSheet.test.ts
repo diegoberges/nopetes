@@ -218,3 +218,35 @@ describe('fountains never reshape the plan', () => {
     )
   })
 })
+
+describe('carbohydrate takes', () => {
+  const base = { points: track(12000), total: 12000, zones: [], markers: [], etaAt, splitEveryMeters: 5000 }
+
+  it('get a row of their own when no plan row is within 5 minutes', () => {
+    const without = buildPlanRows(base)
+    // 5:00/km: km 3.5 is at 17:30, 7:30 from the nearest row (km 5 at 25:00).
+    const withTakes = buildPlanRows({
+      ...base,
+      intakes: [{ index: 1, distance: 3500, seconds: 1050, grams: 30, salt: false }],
+    })
+    const take = withTakes.find((r) => r.milestones.some((m) => m.kind === 'intake'))
+    expect(take?.distance).toBe(3500)
+    expect(take?.legPace).toBeNull()
+    expect(milestoneText(take!.milestones[0])).toBe('Toma 1 · 30 g de hidratos')
+    expect(withTakes.filter((r) => r !== take).map((r) => [r.distance, r.legPace, r.gain])).toEqual(
+      without.map((r) => [r.distance, r.legPace, r.gain]),
+    )
+  })
+
+  it('go on the nearest plan row within 5 minutes', () => {
+    // 27:00 is 2 min after km 5 (25:00): written on that row, no new line.
+    const rows = buildPlanRows({
+      ...base,
+      intakes: [{ index: 1, distance: 5400, seconds: 1620, grams: 30, salt: false }],
+    })
+    expect(rows).toHaveLength(buildPlanRows(base).length)
+    const km5 = rows.find((r) => r.distance === 5000)!
+    expect(km5.milestones.map((m) => m.kind)).toEqual(['intake'])
+    expect(km5.legPace).not.toBeNull()
+  })
+})

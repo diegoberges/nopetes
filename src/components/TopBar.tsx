@@ -12,7 +12,8 @@ import { usePlan } from '../lib/usePlan'
 import { useTrackContext } from '../state/TrackContext'
 import { useWeather, type WeatherContextValue } from '../state/WeatherContext'
 import { CommitInput } from './CommitInput'
-import { fieldClass } from './fieldStyles'
+import { SegmentDisplay } from './SegmentDisplay'
+import { FIELD_VARIANT, fieldClass } from './fieldStyles'
 import { StravaAccount } from './StravaAccount'
 
 export function TopBar() {
@@ -72,7 +73,7 @@ export function TopBar() {
           <Cell label="Ritmo objetivo" htmlFor="global-pace" className={editing ? '' : 'max-sm:hidden'}>
             <CommitInput
               id="global-pace"
-              className="w-[4.5rem]"
+              fit
               placeholder="5:30"
               value={globalPace}
               format={(v) => (v === null ? '' : formatPace(v))}
@@ -192,17 +193,18 @@ function TotalTimeField({ totalSeconds }: { totalSeconds: number | null }) {
   }
 
   return (
-    // The one hi-vis cell: the number you came for. First on a phone.
-    <div className="flex flex-col justify-center bg-hivis px-4 py-1 max-sm:order-first sm:px-5">
-      <dt className="label-caps text-[11px] text-ink">
+    // The finish clock: the number you came for, in LED red on an ink panel. First on a phone.
+    <div className="flex flex-col justify-center bg-ink px-4 py-1 max-sm:order-first sm:px-5">
+      <dt className="label-caps text-[11px] text-board/70">
         <label htmlFor="total-time">Tiempo total</label>
       </dt>
       <dd>
         <CommitInput
           id="total-time"
-          variant="hero"
+          variant="clock"
+          display={(text) => <SegmentDisplay text={text || '-:--:--'} />}
           title="Escribe el tiempo que quieres hacer y se calcula el ritmo objetivo"
-          className="w-[7.5rem]"
+          fit
           placeholder="h:mm:ss"
           value={totalSeconds}
           format={(v) => (v === null ? '' : formatClock(v))}
@@ -250,21 +252,34 @@ function RaceStartField({ className = '' }: { className?: string }) {
       }
     >
       <div className="flex items-end gap-3">
-        <input
-          id="race-date"
-          type="date"
-          aria-label="Fecha de la carrera"
-          value={raceDate ?? ''}
-          onChange={(e) => dispatch({ type: 'SET_RACE_DATE', raceDate: e.target.value || null })}
-          // The calendar glyph is hidden (index.css): a click on the field opens the picker.
-          onClick={(e) => e.currentTarget.showPicker?.()}
-          className={`${fieldClass('figure')} w-[8.5rem]`}
-        />
+        {/* Fitted like the other figures: an invisible copy of the date in the same type sets the
+            width, so the dotted rule runs exactly under "06/12/2026". */}
+        <span className="relative inline-block">
+          <span
+            aria-hidden="true"
+            className={`invisible block border-b-[1.5px] pr-1 pb-0.5 whitespace-pre ${FIELD_VARIANT.figure}`}
+          >
+            {raceDate
+              ? `${raceDate.slice(8, 10)}/${raceDate.slice(5, 7)}/${raceDate.slice(0, 4)}`
+              : 'dd/mm/aaaa'}
+          </span>
+          <input
+            id="race-date"
+            type="date"
+            aria-label="Fecha de la carrera"
+            value={raceDate ?? ''}
+            onChange={(e) => dispatch({ type: 'SET_RACE_DATE', raceDate: e.target.value || null })}
+            // The calendar glyph is hidden (index.css): a click on the field opens the picker.
+            onClick={(e) => e.currentTarget.showPicker?.()}
+            // On top of the copy, the same size: the date input's own (wider) width never counts.
+            className={`${fieldClass('figure')} absolute inset-0`}
+          />
+        </span>
         <CommitInput
           aria-label="Hora de salida (HH:MM)"
           inputMode="numeric"
           placeholder="08:30"
-          className="w-[3.5rem]"
+          fit
           value={raceTime}
           format={(v) => v ?? ''}
           parse={(text) => (text.trim() === '' ? null : parseTimeOfDay(text))}

@@ -22,6 +22,7 @@ export function loadInitialState(): AppState {
     const parsed = JSON.parse(raw) as Partial<PersistedAppState> | null
     if (!parsed || typeof parsed !== 'object') return initialAppState
     const track = parsed.track ?? null
+    const savedLayers = (parsed.settings?.mapLayers ?? {}) as Record<string, unknown>
     return {
       ...initialAppState,
       track,
@@ -31,7 +32,14 @@ export function loadInitialState(): AppState {
         ...initialAppState.settings,
         ...(parsed.settings ?? {}),
         // Plans saved before a layer existed get it with its default.
-        mapLayers: { ...initialAppState.settings.mapLayers, ...(parsed.settings?.mapLayers ?? {}) },
+        nutrition: { ...initialAppState.settings.nutrition, ...(parsed.settings?.nutrition ?? {}) },
+        // Layers that no longer exist (refugios) are dropped.
+        mapLayers: Object.fromEntries(
+          Object.entries(initialAppState.settings.mapLayers).map(([k, on]) => [
+            k,
+            typeof savedLayers[k] === 'boolean' ? savedLayers[k] : on,
+          ]),
+        ) as typeof initialAppState.settings.mapLayers,
       },
       ui: { ...initialAppState.ui, importPanelOpen: returningFromStrava() },
     }

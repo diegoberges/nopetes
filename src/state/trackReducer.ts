@@ -1,3 +1,4 @@
+import { DEFAULT_NUTRITION, type NutritionPlan } from '../lib/nutrition'
 import type {
   AppState,
   FeedMarker,
@@ -20,7 +21,6 @@ export const DEFAULT_MAP_LAYERS: MapLayers = {
   relief: true,
   fountains: true,
   peaks: true,
-  shelters: true,
   wind: true,
   weather: true,
 }
@@ -32,6 +32,7 @@ export const initialAppState: AppState = {
   settings: {
     globalPaceSecPerKm: null,
     terrainAdjust: true,
+    nutrition: DEFAULT_NUTRITION,
     raceDate: null,
     raceTime: null,
     mapStyle: 'road',
@@ -49,6 +50,7 @@ export type Action =
   | { type: 'SET_MAP_LAYER'; layer: MapLayerId; on: boolean }
   | { type: 'SET_GLOBAL_PACE'; paceSecPerKm: number | null }
   | { type: 'SET_TERRAIN_ADJUST'; enabled: boolean }
+  | { type: 'SET_NUTRITION'; patch: Partial<NutritionPlan> }
   | { type: 'SET_RACE_DATE'; raceDate: string | null }
   | { type: 'SET_RACE_TIME'; raceTime: string | null }
   | { type: 'ADD_ZONE'; zone: PaceZone }
@@ -200,6 +202,11 @@ export function trackReducer(state: AppState, action: Action): AppState {
     case 'SET_GLOBAL_PACE':
       return { ...state, settings: { ...state.settings, globalPaceSecPerKm: action.paceSecPerKm } }
 
+    case 'SET_NUTRITION':
+      return {
+        ...state,
+        settings: { ...state.settings, nutrition: { ...state.settings.nutrition, ...action.patch } },
+      }
     case 'SET_TERRAIN_ADJUST':
       return { ...state, settings: { ...state.settings, terrainAdjust: action.enabled } }
 

@@ -82,4 +82,19 @@ describe('helpers', () => {
     expect(courseFileName('Media Maratón · León')).toBe('media-maraton-leon.tcx')
     expect(courseFileName('***')).toBe('recorrido.tcx')
   })
+
+  it('sends carbohydrate takes as food course points', () => {
+    const tcx = buildTcxCourse({
+      name: 'Test',
+      points: track(10000),
+      zones: [],
+      markers: [],
+      intakes: [{ distance: 6000, grams: 30, salt: false }],
+      etaAt,
+      start,
+    })!
+    expect(tcx).toContain('<Name>Toma 30g</Name>')
+    expect(tcx).toContain('<PointType>Food</PointType>')
+    expect(tcx).toContain('<Notes>30 g de hidratos</Notes>')
+  })
 })

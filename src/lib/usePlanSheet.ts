@@ -3,6 +3,7 @@ import { raceStartOf } from '../state/trackReducer'
 import { useTrackContext } from '../state/TrackContext'
 import { useWeather } from '../state/WeatherContext'
 import { buildPlanRows, type PlanRow } from './planSheet'
+import { useIntakes } from './useIntakes'
 import { usePlan } from './usePlan'
 import { usePois } from './usePois'
 import { bearingAt, relativeWind, weatherAtDistance, type RelativeWind, type WeatherAt } from './weather'
@@ -23,8 +24,8 @@ export interface PlanSheet {
   untimed: boolean
 }
 
-/** The plan as rows for the sheet, print views and text export: one per feed, zone boundary
- * and split, with passage time, leg pace, climb and the expected weather there.
+/** The plan as rows for the sheet, print views and text export: one per feed, zone boundary,
+ * carbohydrate take and split, with passage time, leg pace, climb and the expected weather there.
  * `withWaterSources` adds OpenStreetMap water near the route as its own rows. Only the screen
  * sheet asks for them: what you print, copy or send to the watch is what you planned, and a
  * fountain joins it once you add it as a drink. */
@@ -35,6 +36,7 @@ export function usePlanSheet(
   const { state } = useTrackContext()
   const weather = useWeather()
   const plan = usePlan()
+  const intakes = useIntakes()
   const { track, zones, markers, settings } = state
   const raceStart = raceStartOf(settings)
   const { pois } = usePois()
@@ -52,6 +54,7 @@ export function usePlanSheet(
       markers,
       etaAt: plan.etaAt,
       waterSources,
+      intakes,
       splitEveryMeters,
     })
     const rows = base.map((row): PlanSheetRow => {
@@ -77,6 +80,7 @@ export function usePlanSheet(
     zones,
     markers,
     waterSources,
+    intakes,
     plan.etaAt,
     splitEveryMeters,
     raceStart,

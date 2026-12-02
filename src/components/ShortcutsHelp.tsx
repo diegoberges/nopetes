@@ -43,6 +43,14 @@ export function ShortcutsHelp() {
           <strong className="label-caps text-[11px] text-ink">fuentes cercanas</strong> salen de
           OpenStreetMap: no forman parte del plan ni cambian sus números hasta que las añades como agua.
         </p>
+        <h2 className="label-caps mb-2 text-sm text-ink">Hidratos</h2>
+        <p className="mb-4 leading-relaxed">
+          Escribe los gramos por hora y cada cuánto quieres tomarlos (30 o 60 min). Las tomas se colocan solas
+          según tu reloj: cada una va en la fila de la hoja más cercana si está a menos de 5 minutos, o en una
+          fila propia si no. Salen también en el perfil, al imprimir y en Garmin, y se mueven si cambias el
+          ritmo. Con «Sal cada hora» se añade una pastilla de sal cada hora, en la toma que cae entonces. En
+          los últimos 10 minutos no se pone ninguna.
+        </p>
         <h2 className="label-caps mb-2 text-sm text-ink">El tiempo</h2>
         <p className="mb-4 leading-relaxed">
           Sale de Open-Meteo para la hora a la que pasas por cada punto: previsión si la carrera es en los

@@ -1,3 +1,7 @@
+import { IntakeMarks } from './elevation/IntakeMarks'
+import { CommitInput } from './CommitInput'
+import { useIntakes } from '../lib/useIntakes'
+import { INTAKE_EVERY_OPTIONS, parseCarbsPerHour, type Intake } from '../lib/nutrition'
 import { useMemo, useRef, useState } from 'react'
 import { formatElevation, formatPace } from '../lib/pace'
 import { formatClock } from '../lib/plan'
@@ -226,6 +230,7 @@ export function Timeline() {
         {view === 'plan' ? (
           <>
             <SplitSelector value={split} onChange={setSplit} />
+            <NutritionControl />
             {!wide && <PlanActions split={split} />}
             <div className={wide ? 'ml-auto' : ''}>
               <ShortcutsHelp />
@@ -350,6 +355,7 @@ export function Timeline() {
                 scales={scales}
                 eleAt={(d) => track.points[findNearestIndexByDistance(track.points, d)].ele}
               />
+              <IntakeMarks scales={scales} />
               <MarkerPins scales={scales} />
               <HoverCrosshair
                 points={track.points}
@@ -594,6 +600,77 @@ function SplitSelector({
       <span aria-hidden="true">km</span>
     </fieldset>
   )
+}
+
+/** The carbohydrate strategy: grams per hour and how often to take them. The takes then
+ * appear in the sheet, the profile, the printouts and the Garmin file, following the clock. */
+function NutritionControl() {
+  const { state, dispatch } = useTrackContext()
+  const { carbsPerHour, everyMin, saltEveryHour } = state.settings.nutrition
+  const takes = useIntakes()
+  return (
+    <fieldset className="label-caps flex items-center gap-1.5 text-[11px] sm:border-l sm:border-gray-200 sm:pl-3 text-gray-600">
+      <legend className="sr-only">Estrategia de hidratos</legend>
+      <label htmlFor="carbs-per-hour">Hidratos</label>
+      <CommitInput
+        id="carbs-per-hour"
+        fit
+        variant="field"
+        inputMode="numeric"
+        placeholder="60"
+        title="Gramos de hidratos por hora; las tomas se añaden al plan según tu reloj"
+        value={carbsPerHour}
+        format={(v) => (v === null ? '' : String(v))}
+        parse={parseCarbsPerHour}
+        invalidMessage="Escribe los gramos por hora, como 60"
+        onCommit={(v) => dispatch({ type: 'SET_NUTRITION', patch: { carbsPerHour: v } })}
+      />
+      <span aria-hidden="true" className="normal-case tracking-normal">
+        g/h · cada
+      </span>
+      <div className="flex">
+        {INTAKE_EVERY_OPTIONS.map((m) => {
+          const active = m === everyMin
+          return (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={active}
+              aria-label={`Una toma cada ${m} minutos`}
+              onClick={() => dispatch({ type: 'SET_NUTRITION', patch: { everyMin: m } })}
+              className={`${segmentClass(active)} px-2 text-xs`}
+            >
+              {m}
+            </button>
+          )
+        })}
+      </div>
+      <span aria-hidden="true">min</span>
+      <label className="ml-2 flex cursor-pointer items-center gap-1.5 text-ink pointer-coarse:min-h-11">
+        <input
+          type="checkbox"
+          checked={saltEveryHour}
+          onChange={(e) => dispatch({ type: 'SET_NUTRITION', patch: { saltEveryHour: e.target.checked } })}
+          className="h-3.5 w-3.5 rounded-none border-ink accent-ink"
+        />
+        Sal cada hora
+      </label>
+      {takes.length > 0 && (
+        <span className="ml-1 normal-case tracking-normal text-gray-500" aria-live="polite">
+          {takesSummary(takes)}
+        </span>
+      )}
+    </fieldset>
+  )
+}
+
+/** "6 tomas de 30 g · 3 de sal" */
+function takesSummary(takes: Intake[]): string {
+  const carbs = takes.filter((t) => t.grams > 0)
+  const salt = takes.filter((t) => t.salt).length
+  return [carbs.length > 0 && `${carbs.length} tomas de ${carbs[0].grams} g`, salt > 0 && `${salt} de sal`]
+    .filter(Boolean)
+    .join(' · ')
 }
 
 function formatGrade(grade: number): string {

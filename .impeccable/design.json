@@ -175,11 +175,6 @@
         "displayName": "Descent Ink",
         "canonical": "#2f6db3"
       },
-      "shelter-ink": {
-        "role": "secondary",
-        "displayName": "Shelter Umber",
-        "canonical": "#7a3e12"
-      },
       "grade-steep-descent": {
         "role": "secondary",
         "displayName": "Steep Descent Blue (< −8 %)",
@@ -249,7 +244,7 @@
       },
       "figure-hero": {
         "displayName": "Figure Hero",
-        "purpose": "The finish time on its hi-vis cell only."
+        "purpose": "The finish time on the ink finish-clock panel only."
       },
       "figure": {
         "displayName": "Figure",
@@ -299,7 +294,7 @@
       {
         "name": "halo",
         "value": "drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff)",
-        "purpose": "Filter halo on summit, pass and shelter marks."
+        "purpose": "Filter halo on summit and pass marks."
       },
       {
         "name": "chrome",
@@ -386,7 +381,7 @@
       "name": "Finish Cell",
       "kind": "custom",
       "refersTo": "finish-cell",
-      "description": "Tiempo total on the hi-vis cell: the one big number.",
+      "description": "Tiempo total on the finish clock: LED-red digits on an ink panel, the one big number.",
       "html": "<div class=\"ds-finish\"><span class=\"ds-finish-dt\">Tiempo total</span><input class=\"ds-finish-field\" value=\"1:52:30\" /></div>",
       "css": ".ds-finish{display:inline-flex;flex-direction:column;justify-content:center;background:var(--color-hivis,#e4f53a);padding:4px 20px;}.ds-finish-dt{font-family:'Archivo Narrow','Archivo',ui-sans-serif,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;font-size:11px;color:var(--color-ink,#141414);}.ds-finish-field{font-family:'Archivo Narrow','Archivo',ui-sans-serif,sans-serif;font-size:24px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;width:7.5rem;background:transparent;color:var(--color-ink,#141414);border:0;border-bottom:1.5px dotted rgb(20 20 20/.7);border-radius:0;padding:0 0 2px;outline:none;}.ds-finish-field:focus{border-bottom-style:solid;border-bottom-color:var(--color-ink,#141414);}"
     },
@@ -416,7 +411,7 @@
   ],
   "narrative": {
     "northStar": "Mesa de avituallamiento",
-    "overview": "Every stop of the plan is an aid-station placard: km, passage time and what is there, legible at arm's length. The interface is the laminated board an organiser props on the table: an off-white ground, black ink, square corners, 1px ink rules, figures and labels in a condensed race-signage grotesk set in capitals. Two pieces of race kit carry all the emphasis. Barrier tape (red and white diagonal stripes) wraps whatever is selected or active, and a hi-vis vest yellow sits behind the finish time and the one primary action. Nothing else on the chrome is coloured.\n\nThe course itself is rich and saturated. A full-width topographic map, configurable from a square \"Capas\" card (relief, water, summits, shelters, wind, temperature and humidity), takes the top of the screen; the route is drawn on it in the altimeter grade colours. The bottom band switches between the editable elevation profile (Perfil) and the plan sheet (Plan), a column of placards with guide words for the stretch in view and an \"El plan\" column of take-away actions ending in the hi-vis \"Exportar a Garmin\". All the colour that is not tape or hi-vis belongs to data: grade, pace against target, wind, feeds and points of interest.\n\nThe chrome is one neutral ramp of eleven warm greys (Tailwind's gray scale is replaced by it), so no stray grey can appear. Editable values are not boxes but figures written on a dotted rule, like a filled-in form. Removed things don't vanish: the undo notice shows them struck through. The app is light only. Confirmed rejections: grey panels, rounded input boxes and a single blue accent (the category default this world replaced), fitness-app marketing styling, and decoration.",
+    "overview": "Every stop of the plan is an aid-station placard: km, passage time and what is there, legible at arm's length. The interface is the laminated board an organiser props on the table: an off-white ground, black ink, square corners, 1px ink rules, figures and labels in a condensed race-signage grotesk set in capitals. Two pieces of race kit carry all the emphasis. Barrier tape (red and white diagonal stripes) wraps whatever is selected or active, and a hi-vis vest yellow sits behind the one primary action, and the finish time reads off a finish clock (LED-red digits on an ink panel). Nothing else on the chrome is coloured.\n\nThe course itself is rich and saturated. A full-width topographic map, configurable from a square \"Capas\" card (relief, water, summits, wind, temperature and humidity), takes the top of the screen; the route is drawn on it in the altimeter grade colours. The bottom band switches between the editable elevation profile (Perfil) and the plan sheet (Plan), a column of placards with guide words for the stretch in view and an \"El plan\" column of take-away actions ending in the hi-vis \"Exportar a Garmin\". All the colour that is not tape or hi-vis belongs to data: grade, pace against target, wind, feeds and points of interest.\n\nThe chrome is one neutral ramp of eleven warm greys (Tailwind's gray scale is replaced by it), so no stray grey can appear. Editable values are not boxes but figures written on a dotted rule, like a filled-in form. Removed things don't vanish: the undo notice shows them struck through. The app is light only. Confirmed rejections: grey panels, rounded input boxes and a single blue accent (the category default this world replaced), fitness-app marketing styling, and decoration.",
     "keyCharacteristics": [
       "Laminated-board ground (#fbfaf7), ink (#141414) and one 11-step warm neutral ramp; no other greys on chrome.",
       "Archivo Narrow in capitals for every figure, label, title and button; Archivo for running text.",

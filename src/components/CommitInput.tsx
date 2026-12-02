@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type InputHTMLAttributes } from 'react'
-import { fieldClass, type FieldVariant } from './fieldStyles'
+import { FIELD_VARIANT, fieldClass, type FieldVariant } from './fieldStyles'
 
 /** Text input bound to a store value that the user can edit freely: while focused it shows
  * the raw draft, and only on blur/Enter is the draft parsed and committed. When not focused
@@ -17,6 +17,8 @@ export function CommitInput<T>({
   onCommit,
   invalidMessage = 'Valor no válido',
   variant = 'figure',
+  fit = false,
+  display,
   className = '',
   ...inputProps
 }: {
@@ -29,6 +31,12 @@ export function CommitInput<T>({
    * A function gets the typed text, for messages that depend on it. */
   invalidMessage?: string | ((text: string) => string)
   variant?: FieldVariant
+  /** Size the field to what it holds (or its placeholder), so the dotted rule runs only as far
+   * as the figure written on it. */
+  fit?: boolean
+  /** Drawn instead of the text while the field isn't being edited (the finish clock's LED
+   * digits); the field itself stays on top, invisible, to be clicked or tabbed into. */
+  display?: (text: string) => React.ReactNode
   /** Classes for the wrapper (width, placement). */
   className?: string
 } & Omit<
@@ -59,17 +67,44 @@ export function CommitInput<T>({
     setInvalid(false)
   }
 
+  const shown = draft ?? format(value)
+  const showDisplay = Boolean(display) && draft === null && !invalid
+
   return (
-    <span className={`relative block ${className}`}>
+    <span className={`relative ${fit ? 'inline-grid' : 'block'} ${className}`}>
+      {/* A fitted field takes its width from an invisible copy of its text in the same type, so
+          the dotted rule runs exactly as far as the figure (or the placeholder when empty). */}
+      {showDisplay && display && (
+        <span
+          aria-hidden="true"
+          className={`col-start-1 row-start-1 border-b-[1.5px] border-dotted pb-0.5 ${
+            variant === 'clock' ? 'border-clock/70 text-clock' : 'border-ink/70 text-ink'
+          } ${FIELD_VARIANT[variant]}`}
+        >
+          {display(shown)}
+        </span>
+      )}
+      {fit && !showDisplay && (
+        <span
+          aria-hidden="true"
+          className={`invisible col-start-1 row-start-1 pr-1 whitespace-pre ${FIELD_VARIANT[variant]}`}
+        >
+          {shown || inputProps.placeholder || ' '}
+        </span>
+      )}
       <input
         type="text"
         autoComplete="off"
         spellCheck={false}
         {...inputProps}
-        className={fieldClass(variant, invalid)}
+        // A fitted field must not push the column wider than its text (inputs default to ~20ch).
+        size={fit ? 1 : inputProps.size}
+        className={`${fieldClass(variant, invalid)} ${fit ? 'col-start-1 row-start-1' : ''} ${
+          showDisplay ? 'opacity-0' : ''
+        }`}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? messageId : undefined}
-        value={draft ?? format(value)}
+        value={shown}
         onFocus={(e) => {
           if (!invalid) setDraft(format(value))
           e.currentTarget.select()

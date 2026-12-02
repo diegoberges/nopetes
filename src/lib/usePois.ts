@@ -83,7 +83,7 @@ export interface PoisState {
   retry: () => void
 }
 
-/** Water sources, summits, passes and shelters along the current route (OpenStreetMap). Water
+/** Water sources, summits and passes along the current route (OpenStreetMap). Water
  * already covered by a planned drink is left out. Retries on its own a couple of times, since
  * the public servers are often full, and then reports the failure. */
 export function usePois(): PoisState {

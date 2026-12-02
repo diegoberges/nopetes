@@ -6,6 +6,7 @@ import { formatClock } from '../lib/plan'
 import { formatRowKm, milestoneText, passageText, planToText } from '../lib/planSheet'
 import { buildTcxCourse, courseFileName, courseStart } from '../lib/tcx'
 import { segmentGrades } from '../lib/terrain'
+import { useIntakes } from '../lib/useIntakes'
 import { usePlan } from '../lib/usePlan'
 import { usePlanSheet, type PlanSheet } from '../lib/usePlanSheet'
 import { useTrackContext } from '../state/TrackContext'
@@ -37,6 +38,7 @@ export function PlanActions({
   const [printMode, setPrintMode] = useState<PrintMode | null>(null)
   const [copied, setCopied] = useState<'ok' | 'error' | null>(null)
   const plan = usePlan()
+  const intakes = useIntakes()
   const phone = useMediaQuery('(max-width: 639px)')
 
   // Render the print document first, then open the dialog; drop it once printing is done.
@@ -88,6 +90,7 @@ export function PlanActions({
       points: track.points,
       zones: state.zones,
       markers: state.markers,
+      intakes,
       etaAt: plan.etaAt,
       start: courseStart(sheet.raceStart),
     })
@@ -363,6 +366,7 @@ function PrintBand({ sheet, track }: Readonly<{ sheet: PlanSheet; track: Track }
           {rows.map((row, i) => {
             const feed = row.milestones.find((m) => m.kind === 'feed')
             const zone = row.milestones.find((m) => m.kind === 'zone-start')
+            const take = row.milestones.find((m) => m.kind === 'intake')
             return (
               <tr key={`${row.distance}-${i}`} className="break-inside-avoid border-b border-gray-300">
                 <td className="py-0.5 pl-2 text-right text-[10pt]">{formatRowKm(row.distance)}</td>
@@ -375,6 +379,9 @@ function PrintBand({ sheet, track }: Readonly<{ sheet: PlanSheet; track: Track }
                 <td className="py-0.5 pr-2 font-sans text-[8pt] leading-tight">
                   {feed && feed.kind === 'feed' && FEED_MARKER_STYLE[feed.feedType].label}
                   {zone && zone.kind === 'zone-start' && ` Z ${formatPace(zone.pace)}`}
+                  {take &&
+                    take.kind === 'intake' &&
+                    ` ${[take.grams > 0 && `${take.grams} g`, take.salt && 'sal'].filter(Boolean).join(' + ')}`}
                   {row.milestones.some((m) => m.kind === 'finish') && 'Meta'}
                 </td>
               </tr>

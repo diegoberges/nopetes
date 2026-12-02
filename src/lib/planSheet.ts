@@ -1,3 +1,4 @@
+import { intakeLabel } from './nutrition'
 import type { FeedMarker, FeedMarkerType, PaceZone, TrackPoint } from '../types/track'
 import { formatPace } from './pace'
 import { formatClock } from './plan'
@@ -10,6 +11,8 @@ export type PlanMilestone =
   | { kind: 'feed'; id: string; feedType: FeedMarkerType; note?: string }
   | { kind: 'zone-start'; id: string; pace: number; note?: string }
   | { kind: 'zone-end'; id: string }
+  /** A carbohydrate take from the nutrition strategy, placed by the plan's clock. */
+  | { kind: 'intake'; index: number; grams: number; salt: boolean }
   /** A drinking-water source near the route (OpenStreetMap), not part of the plan itself. */
   | { kind: 'water-source'; id: string; name?: string; offset: number }
 
@@ -36,6 +39,8 @@ export interface PlanSheetInput {
   markers: FeedMarker[]
   etaAt: (distance: number) => number | null
   /** Water sources near the route, listed as their own rows. */
+  /** Carbohydrate takes (see nutrition.ts), each a row of its own. */
+  intakes?: { index: number; distance: number; seconds: number; grams: number; salt: boolean }[]
   waterSources?: { id: string; distance: number; name?: string; offset: number }[]
   /** Plain split interval (default: defaultSplitMeters(total)). */
   splitEveryMeters?: number
@@ -85,6 +90,7 @@ export function buildPlanRows({
   markers,
   etaAt,
   waterSources = [],
+  intakes = [],
   splitEveryMeters = defaultSplitMeters(total),
   mergeWithinMeters = defaultMergeMeters(splitEveryMeters),
 }: PlanSheetInput): PlanRow[] {
@@ -121,7 +127,7 @@ export function buildPlanRows({
   }
   // Group stops at the same spot (within a metre) into one row.
   stops.sort((a, b) => a.distance - b.distance)
-  const grouped: { distance: number; milestones: PlanMilestone[] }[] = []
+  const grouped: StopGroup[] = []
   for (const s of stops) {
     const last = grouped.at(-1)
     if (last && Math.abs(last.distance - s.distance) < 1) {
@@ -130,6 +136,7 @@ export function buildPlanRows({
       grouped.push({ distance: s.distance, milestones: s.milestone ? [s.milestone] : [] })
     }
   }
+  placeIntakes(grouped, intakes, etaAt, total)
   for (const g of grouped) g.milestones.sort((a, b) => MILESTONE_ORDER[a.kind] - MILESTONE_ORDER[b.kind])
 
   // Legs run between plan rows only: a row that just marks nearby water is not a stop of the
@@ -139,8 +146,8 @@ export function buildPlanRows({
   let prev: PlanRow | undefined
   for (const g of grouped) {
     const eta = etaAt(g.distance)
-    const waterOnly = g.milestones.length > 0 && g.milestones.every((m) => m.kind === 'water-source')
-    if (waterOnly) {
+    // Takes and fountains mark a moment or a place along a leg; they are not stops of the plan.
+    if (g.annotation ?? isAnnotationRow(g.milestones)) {
       rows.push({
         distance: g.distance,
         milestones: g.milestones,
@@ -169,14 +176,62 @@ export function buildPlanRows({
   return rows
 }
 
+/** Stops at one spot. `annotation`: only takes or nearby water, so no leg of its own. */
+interface StopGroup {
+  distance: number
+  milestones: PlanMilestone[]
+  annotation?: boolean
+}
+
+/** A take within this many seconds of a row of the plan is written on that row. */
+export const INTAKE_SNAP_SECONDS = 5 * 60
+
+/** Each take goes on the plan row (split, feed, zone boundary) nearest to it in time, when one
+ * is within ±5 min, so the sheet doesn't grow a line per take; otherwise it gets a row of its
+ * own at its place on the route. Rows that only list nearby water never take one. */
+function placeIntakes(
+  grouped: StopGroup[],
+  intakes: NonNullable<PlanSheetInput['intakes']>,
+  etaAt: (d: number) => number | null,
+  total: number,
+): void {
+  // Fix which rows are annotations before any take lands on them: a split that gets a take
+  // keeps its leg.
+  for (const g of grouped) g.annotation = isAnnotationRow(g.milestones)
+  const planRows = grouped.filter((g) => !g.annotation).map((g) => ({ g, eta: etaAt(g.distance) }))
+  for (const t of intakes) {
+    let best: { g: (typeof grouped)[number]; gap: number } | null = null
+    for (const { g, eta } of planRows) {
+      if (eta === null) continue
+      const gap = Math.abs(eta - t.seconds)
+      if (gap <= INTAKE_SNAP_SECONDS && (!best || gap < best.gap)) best = { g, gap }
+    }
+    const milestone: PlanMilestone = { kind: 'intake', index: t.index, grams: t.grams, salt: t.salt }
+    if (best) best.g.milestones.push(milestone)
+    else grouped.push({ distance: clamp(t.distance, 0, total), milestones: [milestone], annotation: true })
+  }
+  grouped.sort((a, b) => a.distance - b.distance)
+}
+
 /** Within a row: the end of one zone reads before the start of the next, feeds in between. */
 const MILESTONE_ORDER: Record<PlanMilestone['kind'], number> = {
   start: 0,
   'zone-end': 1,
   feed: 2,
-  'water-source': 3,
-  'zone-start': 4,
-  finish: 5,
+  intake: 3,
+  'water-source': 4,
+  'zone-start': 5,
+  finish: 6,
+}
+
+/** A row holding only takes and nearby water: it shows no leg and never ends one. */
+export function isAnnotationRow(milestones: PlanMilestone[]): boolean {
+  return milestones.length > 0 && milestones.every((m) => m.kind === 'water-source' || m.kind === 'intake')
+}
+
+/** "Toma 2 · 30 g de hidratos + sal" or "Pastilla de sal". */
+export function intakeText(m: { index: number; grams: number; salt: boolean }): string {
+  return intakeLabel(m)
 }
 
 function clamp(v: number, lo: number, hi: number): number {
@@ -202,6 +257,8 @@ export function milestoneText(m: PlanMilestone): string {
       return 'Fin de zona'
     case 'water-source':
       return waterSourceText(m)
+    case 'intake':
+      return intakeText(m)
   }
 }
 

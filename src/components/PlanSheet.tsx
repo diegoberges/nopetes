@@ -458,6 +458,19 @@ function MilestoneMark({
   if (m.kind === 'water-source') {
     return <WaterSourceIcon className="h-3 w-3 shrink-0 text-sky-700" />
   }
+  if (m.kind === 'intake' && m.grams <= 0) {
+    // A salt tablet: a small white pill with an ink edge.
+    return <span className="h-2 w-3 shrink-0 rounded-full border-[1.5px] border-gray-700 bg-board" />
+  }
+  if (m.kind === 'intake') {
+    // A gel sachet in the food colour: a take from the strategy, not a feed station.
+    return (
+      <span
+        className="h-3 w-2 shrink-0 border-[1.5px]"
+        style={{ borderColor: FEED_MARKER_STYLE.food.ink, background: FEED_MARKER_STYLE.food.color }}
+      />
+    )
+  }
   return <span className="h-2 w-2 rounded-full bg-gray-900" />
 }
 
@@ -481,6 +494,18 @@ function MilestoneLabel({ milestone: m }: Readonly<{ milestone: PlanMilestone }>
         <span className="text-ink">
           <span className="label-caps text-[12px]">Zona {formatPace(m.pace)}</span>
           {m.note && <span className="font-sans text-xs text-gray-600"> · {m.note}</span>}
+        </span>
+      )
+    case 'intake':
+      if (m.grams <= 0) return <span className="label-caps text-[12px] text-ink">Pastilla de sal</span>
+      return (
+        <span className="text-ink">
+          <span className="label-caps text-[12px]">Toma {m.index}</span>
+          <span className="font-sans text-xs text-gray-600">
+            {' '}
+            · {m.grams} g de hidratos
+            {m.salt && <span className="text-ink"> + sal</span>}
+          </span>
         </span>
       )
     case 'water-source': {
