@@ -16,6 +16,7 @@ const LAYERS: { id: MapLayerId; label: string; group: string }[] = [
   { id: 'relief', label: 'Relieve', group: 'Terreno' },
   { id: 'fountains', label: 'Fuentes', group: 'Puntos' },
   { id: 'peaks', label: 'Cumbres y collados', group: 'Puntos' },
+  { id: 'intakes', label: 'Geles y sal', group: 'Puntos' },
   { id: 'wind', label: 'Viento', group: 'Tiempo a tu paso' },
   { id: 'weather', label: 'Temperatura y humedad', group: 'Tiempo a tu paso' },
 ]

@@ -21,6 +21,7 @@ export const DEFAULT_MAP_LAYERS: MapLayers = {
   relief: true,
   fountains: true,
   peaks: true,
+  intakes: true,
   wind: true,
   weather: true,
 }
