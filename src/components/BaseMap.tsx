@@ -14,7 +14,7 @@ export function BaseMap({ style, styleId }: Readonly<{ style: MapStyleConfig; st
 function VectorBase({ styleUrl, attribution }: Readonly<{ styleUrl: string; attribution: string }>) {
   const map = useMap()
   useEffect(() => {
-    let layer: L.Layer | null = null
+    let layer: ReturnType<typeof import('@maplibre/maplibre-gl-leaflet').maplibreGL> | null = null
     let cancelled = false
     void (async () => {
       const [{ setWorkerUrl }, { default: workerUrl }, { maplibreGL }] = await Promise.all([
@@ -31,6 +31,20 @@ function VectorBase({ styleUrl, attribution }: Readonly<{ styleUrl: string; attr
       // takes off exactly what it put on when the layer goes.
       layer = maplibreGL({ style: styleUrl, attributionControl: { customAttribution: attribution } })
       layer.addTo(map)
+      // Place names in Spanish where OpenStreetMap has them ("España", not "Spain").
+      const gl = layer.getMaplibreMap()
+      gl.once('load', () => {
+        for (const l of gl.getStyle().layers ?? []) {
+          if (l.type === 'symbol' && gl.getLayoutProperty(l.id, 'text-field') !== undefined) {
+            gl.setLayoutProperty(l.id, 'text-field', [
+              'coalesce',
+              ['get', 'name:es'],
+              ['get', 'name:latin'],
+              ['get', 'name'],
+            ])
+          }
+        }
+      })
     })()
     return () => {
       cancelled = true

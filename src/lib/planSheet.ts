@@ -252,10 +252,12 @@ function clamp(v: number, lo: number, hi: number): number {
 
 export const FEED_NAME: Record<FeedMarkerType, string> = { food: 'Comida', drink: 'Agua' }
 
-/** A row's hito as text: its milestones, led by "Parcial" when a take sits on a split. */
+/** A row's hito as text: "Parcial" for a split (followed by any take written on it), else
+ * its milestones. */
 export function rowMilestonesText(row: Pick<PlanRow, 'milestones' | 'split'>): string {
   const text = row.milestones.map(milestoneText).join(' / ')
-  return row.split && text ? `Parcial · ${text}` : text
+  if (!row.split) return text
+  return text ? `Parcial · ${text}` : 'Parcial'
 }
 
 export function milestoneText(m: PlanMilestone): string {

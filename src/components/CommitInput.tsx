@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useId, useRef, useState, type InputHTMLAttributes } from 'react'
 import { FIELD_VARIANT, fieldClass, type FieldVariant } from './fieldStyles'
 
@@ -18,7 +19,7 @@ export function CommitInput<T>({
   invalidMessage = 'Valor no válido',
   variant = 'figure',
   fit = false,
-  messageSide = 'below',
+  messageSlot,
   display,
   className = '',
   ...inputProps
@@ -35,9 +36,9 @@ export function CommitInput<T>({
   /** Size the field to what it holds (or its placeholder), so the dotted rule runs only as far
    * as the figure written on it. */
   fit?: boolean
-  /** Where the invalid message sits: under the field, or (from `sm`) to its left inside the
-   * header band, for a field on the edge of the map whose controls it would cover. */
-  messageSide?: 'below' | 'left'
+  /** Where the invalid message goes instead of floating under the field: a strip of the page
+   * that opens for it (the top bar's), so it never covers neighbouring values or the map. */
+  messageSlot?: HTMLElement | null
   /** Drawn instead of the text while the field isn't being edited (the finish clock's LED
    * digits); the field itself stays on top, invisible, to be clicked or tabbed into. */
   display?: (text: string) => React.ReactNode
@@ -55,7 +56,9 @@ export function CommitInput<T>({
   const kept = invalid ? format(value) : ''
 
   function commit() {
-    if (cancelledRef.current || draft === null) {
+    // Leaving a field untouched never commits: its text is the rounded display of the value
+    // (a pace shown as 5:28 may be 5:28.36), and re-reading it would quietly move the plan.
+    if (cancelledRef.current || draft === null || (!invalid && draft === format(value))) {
       cancelledRef.current = false
       setDraft(null)
       setInvalid(false)
@@ -72,6 +75,7 @@ export function CommitInput<T>({
   }
 
   const shown = draft ?? format(value)
+  const message = typeof invalidMessage === 'function' ? invalidMessage(draft ?? '') : invalidMessage
   const showDisplay = Boolean(display) && draft === null && !invalid
 
   return (
@@ -132,18 +136,25 @@ export function CommitInput<T>({
           }
         }}
       />
-      {invalid && (
+      {invalid && !messageSlot && (
         <span
           id={messageId}
           role="alert"
-          className={`absolute top-full left-0 z-[1200] mt-1.5 border border-tape bg-white px-1.5 py-1 text-[11px] leading-snug whitespace-nowrap text-tape ${
-            messageSide === 'left' ? 'sm:top-0 sm:right-full sm:left-auto sm:mt-0 sm:mr-3' : ''
-          }`}
+          className="absolute top-full left-0 z-[1200] mt-1.5 border border-tape bg-white px-1.5 py-1 text-[11px] leading-snug whitespace-nowrap text-tape"
         >
-          {typeof invalidMessage === 'function' ? invalidMessage(draft ?? '') : invalidMessage}
+          {message}
           {kept && <span className="block text-gray-600">Mientras tanto se usa {kept}</span>}
         </span>
       )}
+      {invalid &&
+        messageSlot &&
+        createPortal(
+          <p id={messageId} role="alert" className="text-[12px] leading-snug text-tape">
+            {message}
+            {kept && <span className="text-gray-600"> · Mientras tanto se usa {kept}</span>}
+          </p>,
+          messageSlot,
+        )}
     </span>
   )
 }

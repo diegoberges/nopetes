@@ -1,7 +1,8 @@
+import type { PaceZone } from '../../types/track'
+import { MIN_LABEL_WIDTH } from './zoneLabels'
 import { comparePace, formatPace, PACE_COMPARISON_COLORS } from '../../lib/pace'
 import { MIN_ZONE_LENGTH_METERS } from '../../lib/zones'
 import { useTrackContext } from '../../state/TrackContext'
-import type { PaceZone } from '../../types/track'
 import { startHorizontalDrag } from './drag'
 import type { ProfileScales } from './scales'
 
@@ -9,7 +10,6 @@ const HANDLE_HIT_WIDTH = 10
 /** Visible grip on each edge, shown on the selected zone and on hover, so it's clear the
  * edges can be dragged. */
 const GRIP = { width: 6, height: 22 }
-const MIN_LABEL_WIDTH = 34
 const ZONE_STRIP_HEIGHT = 6
 /** The strip and pace label as one tap target on touch. */
 const STRIP_HIT_HEIGHT = 24

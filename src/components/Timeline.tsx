@@ -621,13 +621,38 @@ function StrategySheet({
   const { state } = useTrackContext()
   const { carbsPerHour, saltEveryHour } = state.settings.nutrition
   const [open, setOpen] = useState(false)
+  const chipRef = useRef<HTMLButtonElement>(null)
+  const sheetRef = useRef<HTMLDivElement>(null)
+  // A real modal: focus moves into the sheet, Tab stays inside it, Escape closes it, and focus
+  // returns to the chip.
   useEffect(() => {
     if (!open) return
+    const chip = chipRef.current
+    const focusables = () =>
+      [...(sheetRef.current?.querySelectorAll<HTMLElement>('button, input, [tabindex="0"]') ?? [])].filter(
+        (el) => !el.hasAttribute('disabled'),
+      )
+    focusables()[1]?.focus() // the first control after the close button
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOpen(false)
+      if (e.key !== 'Tab') return
+      const list = focusables()
+      if (list.length === 0) return
+      const first = list[0]
+      const last = list[list.length - 1]
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault()
+        first.focus()
+      }
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      chip?.focus()
+    }
   }, [open])
   const summary = [
     `${split / 1000} km`,
@@ -639,8 +664,10 @@ function StrategySheet({
   return (
     <>
       <button
+        ref={chipRef}
         type="button"
         aria-expanded={open}
+        aria-haspopup="dialog"
         onClick={() => setOpen(true)}
         className="label-caps flex min-h-11 items-center gap-2 border border-gray-300 px-3 text-[11px] text-ink"
       >
@@ -660,7 +687,9 @@ function StrategySheet({
               className="fixed inset-0 z-[1190] bg-ink/10"
             />
             <div
+              ref={sheetRef}
               role="dialog"
+              aria-modal="true"
               aria-label="Estrategia"
               className="fixed inset-x-0 bottom-0 z-[1200] flex max-h-[70dvh] flex-col border-t border-ink bg-white pb-[env(safe-area-inset-bottom)]"
             >
