@@ -23,7 +23,7 @@ export function fieldClass(variant: FieldVariant, invalid = false): string {
 /** A segmented switch (Perfil | Plan, Asfalto | Trail, 1 | 2 | 5): plain caps, the active
  * segment underlined with barrier tape. */
 export function segmentClass(active: boolean): string {
-  return `label-caps relative px-2.5 py-1.5 text-[11px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink pointer-coarse:py-2 ${
+  return `label-caps relative px-2.5 py-1.5 text-[11px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:py-2 ${
     active
       ? 'text-ink after:tape after:absolute after:inset-x-1 after:-bottom-px after:h-1'
       : 'text-gray-600 hover:text-ink'

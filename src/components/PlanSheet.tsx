@@ -25,6 +25,7 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
   const pois = usePois()
   const scrollRef = useRef<HTMLDivElement>(null)
   const range = useRowsInView(scrollRef, sheet?.rows.length ?? 0)
+  useRevealSelection(scrollRef, state.ui.selection, sheet?.rows.length ?? 0)
   if (!sheet) return null
 
   const { rows, raceStart, showWeather, weatherLoading, untimed } = sheet
@@ -54,7 +55,7 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Guide words: the stretch of course in view, like the head of a dictionary page. */}
       <div className="label-caps flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 px-4 pt-2 pb-1.5 text-[11px] text-gray-600 sm:px-5">
-        <span aria-live="polite">
+        <span>
           {first && last
             ? `km ${formatRowKm(first.distance)} – ${formatRowKm(last.distance)} a la vista`
             : '\u00a0'}
@@ -121,6 +122,7 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
                   key={`${row.distance}-${i}`}
                   tabIndex={target ? 0 : undefined}
                   aria-current={selected ? 'true' : undefined}
+                  data-selected={selected || undefined}
                   onMouseEnter={() => dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: row.distance })}
                   onMouseLeave={() => dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: null })}
                   // A finger has no hover: touching a row reads that point (and the map follows it).
@@ -171,11 +173,17 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
                       {row.eta === null ? '—' : formatClock(row.eta)}
                     </Td>
                   )}
-                  <Td className="hidden text-right text-gray-700 sm:table-cell">
-                    {row.legPace === null ? '' : formatPace(row.legPace)}
+                  {/* A leg's figures belong between two placards, not on either: they sit on the
+                      rule above this row, the stretch run to get here. */}
+                  <Td className="hidden text-right align-top sm:table-cell">
+                    {row.legPace !== null && <Leg>{formatPace(row.legPace)}</Leg>}
                   </Td>
-                  <Td className="pr-4 text-right">
-                    <Climb gain={row.gain} loss={row.loss} />
+                  <Td className="pr-4 text-right align-top">
+                    {(Math.round(row.gain) !== 0 || Math.round(row.loss) !== 0) && (
+                      <Leg>
+                        <Climb gain={row.gain} loss={row.loss} />
+                      </Leg>
+                    )}
                   </Td>
                   {showWeather && (
                     <Td className="hidden pr-4 pl-6 sm:table-cell">
@@ -228,6 +236,28 @@ function useStoredFlag(key: string, initial: boolean): [boolean, (v: boolean) =>
 }
 
 /** First and last table row visible in the scroll box, for the guide words. */
+/** When something is selected (on the map, the profile, or just added), its row scrolls into
+ * view and flashes once, so the result of the click is always on screen. */
+function useRevealSelection(
+  box: React.RefObject<HTMLDivElement | null>,
+  selection: Selection | null,
+  rowCount: number,
+) {
+  const id = selection?.id ?? null
+  useEffect(() => {
+    if (!id) return
+    const frame = requestAnimationFrame(() => {
+      const row = box.current?.querySelector<HTMLTableRowElement>('tr[data-selected]')
+      if (!row) return
+      row.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      row.classList.remove('row-flash')
+      void row.offsetWidth // restart the animation
+      row.classList.add('row-flash')
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [box, id, rowCount])
+}
+
 function useRowsInView(
   box: React.RefObject<HTMLDivElement | null>,
   rowCount: number,
@@ -261,6 +291,9 @@ function useRowsInView(
     el.addEventListener('scroll', schedule, { passive: true })
     const observer = new ResizeObserver(schedule)
     observer.observe(el)
+    // Rows change height when weather lines or fountains come in: measure again then too.
+    const body = el.querySelector('tbody')
+    if (body) observer.observe(body)
     return () => {
       cancelAnimationFrame(frame)
       el.removeEventListener('scroll', schedule)
@@ -308,6 +341,16 @@ function FountainsToggle({
       />
       Fuentes cercanas ({count})
     </label>
+  )
+}
+
+/** A leg figure riding on the rule between two rows: centred on the line, with the board
+ * colour behind it so the rule breaks around it like a label on a cord. */
+function Leg({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <span className="relative z-[1] inline-block -translate-y-[calc(50%+0.5rem)] bg-board px-1.5 text-[12px] leading-none text-gray-700">
+      {children}
+    </span>
   )
 }
 

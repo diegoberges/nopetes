@@ -54,6 +54,24 @@
     #fff;
 }
 
+/* A row that just became selected from elsewhere flashes once in hi-vis, then settles. */
+@keyframes row-flash {
+  from {
+    box-shadow: inset 0 0 0 999px rgb(228 245 58 / 0.55);
+  }
+  to {
+    box-shadow: inset 0 0 0 999px rgb(228 245 58 / 0);
+  }
+}
+.row-flash > td {
+  animation: row-flash 900ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .row-flash > td {
+    animation: none;
+  }
+}
+
 /* A selected zone, start to end: tape above the first row, below the last, tint between. */
 .row-tape-top > td {
   background:

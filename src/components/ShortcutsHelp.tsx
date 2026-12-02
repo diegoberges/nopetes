@@ -1,6 +1,8 @@
 const SHORTCUTS: { keys: string[]; text: string }[] = [
   { keys: ['←', '→'], text: 'Recorrer el perfil (con Mayús, de 1 en 1 km)' },
   { keys: ['Intro'], text: 'Colocar la herramienta activa o abrir la zona o el avituallamiento' },
+  { keys: ['↑', '↓'], text: 'Recorrer las filas de la hoja (Intro abre la fila)' },
+  { keys: ['Tab'], text: 'El primero lleva a «Ir al plan»' },
   { keys: ['Supr'], text: 'Eliminar lo seleccionado' },
   { keys: ['⌘', 'Z'], text: 'Deshacer (Ctrl+Z en Windows)' },
   { keys: ['Esc'], text: 'Cancelar la herramienta o cerrar el panel' },
@@ -33,6 +35,13 @@ export function ShortcutsHelp() {
           Con <strong className="label-caps text-[11px] text-ink">Ajustar ritmo al desnivel</strong> cada
           tramo conserva su tiempo, pero se reparte según la pendiente: vas más lento subiendo y más rápido
           bajando. Una zona de ritmo es su ritmo medio.
+        </p>
+        <h2 className="label-caps mb-2 text-sm text-ink">La hoja</h2>
+        <p className="mb-4 leading-relaxed">
+          Cada fila es un punto: km, hora de paso e hito. Entre dos filas, sobre la línea, van el ritmo y el
+          desnivel del tramo que las une. Las{' '}
+          <strong className="label-caps text-[11px] text-ink">fuentes cercanas</strong> salen de
+          OpenStreetMap: no forman parte del plan ni cambian sus números hasta que las añades como agua.
         </p>
         <div className="pointer-coarse:hidden">
           <h2 className="label-caps mb-3 text-sm text-ink">Atajos de teclado</h2>
