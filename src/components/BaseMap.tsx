@@ -27,14 +27,14 @@ function VectorBase({ styleUrl, attribution }: Readonly<{ styleUrl: string; attr
       ])
       setWorkerUrl(workerUrl)
       if (cancelled) return
-      layer = maplibreGL({ style: styleUrl, attribution } as Parameters<typeof maplibreGL>[0])
+      // A fixed credit (not the one the plugin reads from the style once it loads), so Leaflet
+      // takes off exactly what it put on when the layer goes.
+      layer = maplibreGL({ style: styleUrl, attributionControl: { customAttribution: attribution } })
       layer.addTo(map)
     })()
     return () => {
       cancelled = true
       if (layer) map.removeLayer(layer)
-      // The MapLibre layer leaves its credit behind on removal: take it off by hand.
-      map.attributionControl?.removeAttribution(attribution)
     }
   }, [map, styleUrl, attribution])
   return null
