@@ -424,10 +424,11 @@ function Milestones({
   split,
   globalPace,
 }: Readonly<{ milestones: PlanMilestone[]; split: boolean; globalPace: number | null }>) {
-  if (milestones.length === 0) return null
+  if (milestones.length === 0 && !split) return null
   return (
     <ul className="flex flex-wrap items-center gap-x-4 gap-y-0.5">
-      {/* A take written on a split keeps the row's identity: it is still the split. */}
+      {/* Every split says so (a printed sheet must tell rows apart), and keeps saying so when a
+          take is written on it. */}
       {split && <li className="label-caps text-[12px] text-gray-600">Parcial</li>}
       {milestones.map((m) => (
         <li key={milestoneKey(m)} className="flex items-center gap-1.5">
@@ -503,7 +504,7 @@ function MilestoneLabel({ milestone: m }: Readonly<{ milestone: PlanMilestone }>
           <span className="label-caps text-[12px]">Toma {m.index}</span>
           <span className="font-sans text-xs text-gray-600">
             {' '}
-            · {m.grams} g de hidratos
+            · {m.grams} g<span className="max-sm:hidden"> de hidratos</span>
             {m.salt && <span className="text-ink"> + sal</span>}
           </span>
         </span>

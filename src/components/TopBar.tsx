@@ -24,6 +24,8 @@ export function TopBar() {
   const { etaAt } = usePlan()
   const totalSeconds = track ? etaAt(track.totalDistanceMeters) : null
   const [editing, setEditing] = useState(false)
+  // The line under the figures where a field's error opens (see CommitInput's messageSlot).
+  const [messageSlot, setMessageSlot] = useState<HTMLDivElement | null>(null)
   const togglePanel = () => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: !state.ui.importPanelOpen })
 
   return (
@@ -47,13 +49,18 @@ export function TopBar() {
             aria-haspopup="dialog"
             onClick={togglePanel}
             // While its panel is open the underline becomes barrier tape: the active mark.
-            className={`label-caps relative shrink-0 pb-0.5 text-[11px] text-ink pointer-coarse:py-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink ${
-              state.ui.importPanelOpen
-                ? 'after:tape after:absolute after:inset-x-0 after:-bottom-1 after:h-1'
-                : 'border-b-[1.5px] border-ink hover:border-tape'
-            }`}
+            // The underline sits on the words, not the (taller, on touch) button's edge.
+            className="group label-caps shrink-0 text-[11px] text-ink pointer-coarse:py-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
           >
-            Cambiar ruta
+            <span
+              className={`relative block pb-0.5 ${
+                state.ui.importPanelOpen
+                  ? 'after:tape after:absolute after:inset-x-0 after:-bottom-1 after:h-1'
+                  : 'border-b-[1.5px] border-ink group-hover:border-tape'
+              }`}
+            >
+              Cambiar ruta
+            </span>
           </button>
         ) : null}
         {/* Before a route the one "Importar ruta" lives in the first steps, under the map. */}
@@ -79,11 +86,12 @@ export function TopBar() {
               format={(v) => (v === null ? '' : formatPace(v))}
               parse={(text) => (text.trim() === '' ? null : parsePaceInput(text))}
               invalidMessage="Escribe min:seg por km, como 5:30 o 5,30"
+              messageSlot={messageSlot}
               onCommit={(sec) => dispatch({ type: 'SET_GLOBAL_PACE', paceSecPerKm: sec })}
             />
           </Cell>
-          <RaceStartField className={editing ? '' : 'max-sm:hidden'} />
-          <TotalTimeField totalSeconds={totalSeconds} />
+          <RaceStartField className={editing ? '' : 'max-sm:hidden'} messageSlot={messageSlot} />
+          <TotalTimeField totalSeconds={totalSeconds} messageSlot={messageSlot} />
         </dl>
       )}
 
@@ -96,6 +104,12 @@ export function TopBar() {
       >
         <StravaAccount />
       </div>
+      {/* A field's error opens its own line under the figures, so it never covers a value or
+          the map's controls; empty (and taking no room) otherwise. */}
+      <div
+        ref={setMessageSlot}
+        className="basis-full border-t border-gray-200 px-4 py-1.5 empty:hidden sm:px-6"
+      />
     </header>
   )
 }
@@ -171,7 +185,13 @@ function Figure({ value }: { value: string }) {
 
 /** The finish time, editable: typing a total sets the target pace that gives it (zones keep
  * their own pace), the same way typing a pace updates the total. */
-function TotalTimeField({ totalSeconds }: { totalSeconds: number | null }) {
+function TotalTimeField({
+  totalSeconds,
+  messageSlot,
+}: {
+  totalSeconds: number | null
+  messageSlot: HTMLElement | null
+}) {
   const { state, dispatch } = useTrackContext()
   const track = state.track
   if (!track) return null
@@ -202,7 +222,7 @@ function TotalTimeField({ totalSeconds }: { totalSeconds: number | null }) {
         <CommitInput
           id="total-time"
           variant="clock"
-          messageSide="left"
+          messageSlot={messageSlot}
           display={(text) => <SegmentDisplay text={text || '-:--:--'} />}
           title="Escribe el tiempo que quieres hacer y se calcula el ritmo objetivo"
           fit
@@ -220,7 +240,13 @@ function TotalTimeField({ totalSeconds }: { totalSeconds: number | null }) {
 
 /** Race start: date from the calendar, time typed by hand. Needed to know when you pass
  * each km, and so to look up the expected weather along the route. */
-function RaceStartField({ className = '' }: { className?: string }) {
+function RaceStartField({
+  className = '',
+  messageSlot,
+}: {
+  className?: string
+  messageSlot: HTMLElement | null
+}) {
   const { state, dispatch } = useTrackContext()
   const weather = useWeather()
   const { raceDate, raceTime } = state.settings
@@ -285,6 +311,7 @@ function RaceStartField({ className = '' }: { className?: string }) {
           format={(v) => v ?? ''}
           parse={(text) => (text.trim() === '' ? null : parseTimeOfDay(text))}
           invalidMessage="Usa HH:MM, como 08:30"
+          messageSlot={messageSlot}
           onCommit={(time) => dispatch({ type: 'SET_RACE_TIME', raceTime: time })}
         />
       </div>

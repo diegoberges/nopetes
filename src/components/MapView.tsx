@@ -310,6 +310,10 @@ function CompactAttribution() {
   const map = useMap()
   useEffect(() => {
     if (window.matchMedia('(max-width: 639px)').matches) map.attributionControl.setPrefix(false)
+    else
+      map.attributionControl.setPrefix(
+        '<a href="https://leafletjs.com" title="Librería de mapas Leaflet">Leaflet</a>',
+      )
   }, [map])
   return null
 }
