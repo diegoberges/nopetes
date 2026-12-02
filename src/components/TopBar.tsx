@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   formatDistance,
   formatElevation,
@@ -21,6 +22,7 @@ export function TopBar() {
 
   const { etaAt } = usePlan()
   const totalSeconds = track ? etaAt(track.totalDistanceMeters) : null
+  const [editing, setEditing] = useState(false)
   const togglePanel = () => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: !state.ui.importPanelOpen })
 
   return (
@@ -64,7 +66,10 @@ export function TopBar() {
           <Cell label="Desnivel +" className="hidden lg:flex">
             <Figure value={formatElevation(track.totalElevationGainMeters)} />
           </Cell>
-          <Cell label="Ritmo objetivo" htmlFor="global-pace">
+          {/* On a phone the plan is read: pace and start fold into a one-line summary next to
+              the finish time, and open to edit. */}
+          <PlanSummary open={editing} onToggle={() => setEditing(!editing)} />
+          <Cell label="Ritmo objetivo" htmlFor="global-pace" className={editing ? '' : 'max-sm:hidden'}>
             <CommitInput
               id="global-pace"
               className="w-[4.5rem]"
@@ -76,7 +81,7 @@ export function TopBar() {
               onCommit={(sec) => dispatch({ type: 'SET_GLOBAL_PACE', paceSecPerKm: sec })}
             />
           </Cell>
-          <RaceStartField />
+          <RaceStartField className={editing ? '' : 'max-sm:hidden'} />
           <TotalTimeField totalSeconds={totalSeconds} />
         </dl>
       )}
@@ -91,6 +96,37 @@ export function TopBar() {
         <StravaAccount />
       </div>
     </header>
+  )
+}
+
+/** Phone only: "6:00/km · 06/12 09:00" beside the finish time; a tap opens the pace and start
+ * fields below, another folds them again. */
+function PlanSummary({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+  const { state } = useTrackContext()
+  const { globalPaceSecPerKm: pace, raceDate, raceTime } = state.settings
+  const date = raceDate ? `${raceDate.slice(8, 10)}/${raceDate.slice(5, 7)}` : null
+  const parts = [
+    pace === null ? 'sin ritmo' : `${formatPace(pace)}/km`,
+    [date, raceTime].filter(Boolean).join(' ') || 'sin salida',
+  ]
+  return (
+    <div
+      className={`flex items-center border-l border-gray-200 px-4 sm:hidden ${open ? 'order-last' : 'flex-1'}`}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={onToggle}
+        className="label-caps flex min-h-11 w-full items-center justify-between gap-2 text-left text-[11px] text-ink"
+      >
+        {!open && (
+          <span className="font-mono text-sm font-semibold whitespace-nowrap normal-case tracking-normal">
+            {parts.join(' · ')}
+          </span>
+        )}
+        <span className="text-gray-600">{open ? 'Listo' : 'Editar'}</span>
+      </button>
+    </div>
   )
 }
 
@@ -181,7 +217,7 @@ function TotalTimeField({ totalSeconds }: { totalSeconds: number | null }) {
 
 /** Race start: date from the calendar, time typed by hand. Needed to know when you pass
  * each km, and so to look up the expected weather along the route. */
-function RaceStartField() {
+function RaceStartField({ className = '' }: { className?: string }) {
   const { state, dispatch } = useTrackContext()
   const weather = useWeather()
   const { raceDate, raceTime } = state.settings
@@ -190,6 +226,7 @@ function RaceStartField() {
 
   return (
     <Cell
+      className={className}
       label="Salida"
       htmlFor="race-date"
       extra={

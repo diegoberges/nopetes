@@ -50,6 +50,8 @@ export function MarkerPins({ scales }: { scales: ProfileScales }) {
               stroke={style.color}
               strokeWidth={1}
               strokeDasharray="3 3"
+              // Only the pin opens or drags the feed; a tap on its line reads the point.
+              className="pointer-events-none"
             />
             <circle
               cx={x}

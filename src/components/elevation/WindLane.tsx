@@ -1,5 +1,5 @@
 import type { WindPoint } from '../../lib/useWindAlongRoute'
-import { RELATIVE_WIND_HEX } from '../weatherLabels'
+import { windHex } from '../weatherLabels'
 import type { ProfileScales } from './scales'
 
 export const WIND_LANE_HEIGHT = 22
@@ -50,7 +50,7 @@ export function WindLane({
         </tspan>
       </text>
       {segments.map(({ p, x1, x2, cx, withSpeed }) => {
-        const color = RELATIVE_WIND_HEX[p.relative ?? 'unknown']
+        const color = windHex(p.relative, p.windSpeed)
         return (
           <g key={p.distance}>
             <rect

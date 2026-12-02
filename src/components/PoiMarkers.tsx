@@ -11,12 +11,16 @@ import { poiLayerOn, poiSvg } from './poiMarks'
  * summits, passes and shelters (14px) > fountains (11px on a 16px disc). */
 const SIZE: Record<PoiKind, number> = { water: 11, peak: 14, pass: 14, shelter: 14 }
 
-function poiIcon(kind: PoiKind): L.DivIcon {
+function poiIcon(kind: PoiKind, selected = false): L.DivIcon {
   const size = SIZE[kind]
-  // Water sits on a small white disc so the hollow drop reads on any map.
+  // Water sits on a small white disc so the hollow drop reads on any map; selected, it takes
+  // the tape-red ring of every selected mark.
+  const ring = selected
+    ? 'box-shadow:0 0 0 2px #fff,0 0 0 4px #d22630;'
+    : 'box-shadow:0 1px 2px rgba(0,0,0,.35);'
   const html =
     kind === 'water'
-      ? `<div class="flex h-4 w-4 items-center justify-center rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,.35)]">${poiSvg(kind, size)}</div>`
+      ? `<div style="${ring}" class="flex h-4 w-4 items-center justify-center rounded-full bg-white">${poiSvg(kind, size)}</div>`
       : `<div style="filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1px #fff)">${poiSvg(kind, size)}</div>`
   const box = kind === 'water' ? 16 : size
   return L.divIcon({ html, className: '', iconSize: [box, box], iconAnchor: [box / 2, box / 2] })
@@ -28,6 +32,8 @@ export function PoiMarkers() {
   const { pois } = usePois()
   const { state, dispatch } = useTrackContext()
   const layers = state.settings.mapLayers
+  const selectedId = state.ui.selection?.kind === 'poi' ? state.ui.selection.id : null
+  const selectedWaterIcon = useMemo(() => poiIcon('water', true), [])
   const icons = useMemo(
     () => ({
       water: poiIcon('water'),
@@ -44,7 +50,8 @@ export function PoiMarkers() {
         <Marker
           key={poi.id}
           position={[poi.lat, poi.lon]}
-          icon={icons[poi.kind]}
+          icon={poi.id === selectedId ? selectedWaterIcon : icons[poi.kind]}
+          zIndexOffset={poi.id === selectedId ? 1000 : 0}
           keyboard={false}
           // Names the point for screen readers (Leaflet sets it as the marker's title and alt).
           title={`${poiLabel(poi)}, km ${(poi.distance / 1000).toFixed(1)}`}

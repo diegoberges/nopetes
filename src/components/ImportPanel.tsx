@@ -82,6 +82,16 @@ export function ImportPanel() {
   // On a phone the map is too short for a panel, so it docks to the bottom of the screen as a
   // sheet (outside the map's stacking context, over the band).
   const docked = useMediaQuery('(max-width: 639px)')
+  // Opening the panel moves focus into it (its first source tab), so the keyboard follows.
+  useEffect(() => {
+    if (!state.ui.importPanelOpen) return
+    const frame = requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLElement>('#import-tab-gpx[tabindex="0"], #import-tab-strava[tabindex="0"]')
+        ?.focus(),
+    )
+    return () => cancelAnimationFrame(frame)
+  }, [state.ui.importPanelOpen])
   if (!state.ui.importPanelOpen) return null
 
   // Never taller than the map (which shrinks on the Plan tab): the body scrolls instead.

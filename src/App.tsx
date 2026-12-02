@@ -55,7 +55,7 @@ function PlannerLayout() {
         href="#band-tab-plan"
         onClick={(e) => {
           e.preventDefault()
-          const row = document.querySelector<HTMLElement>('tbody tr[tabindex]')
+          const row = document.querySelector<HTMLElement>('tbody tr[tabindex="0"]')
           ;(row ?? document.getElementById('band-tab-plan'))?.focus()
         }}
         className="label-caps sr-only z-[3000] bg-hivis px-3 py-2 text-xs text-ink focus:not-sr-only focus:fixed focus:top-2 focus:left-2"

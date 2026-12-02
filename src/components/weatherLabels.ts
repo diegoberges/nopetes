@@ -16,6 +16,26 @@ export const RELATIVE_WIND_COLOR: Record<RelativeWind, string> = {
   'cross-right': 'text-gray-700',
 }
 
+/** Below this speed the wind hardly costs time: it is drawn grey and called "calma", so only
+ * wind that matters takes the wind colours. */
+export const CALM_KMH = 10
+export const CALM_HEX = '#a3a29a'
+
+export function isCalm(speedKmh: number): boolean {
+  return speedKmh < CALM_KMH
+}
+
+/** The colour for wind at this speed: grey when calm, else how it hits. */
+export function windHex(relative: RelativeWind | null, speedKmh: number): string {
+  return isCalm(speedKmh) ? CALM_HEX : RELATIVE_WIND_HEX[relative ?? 'unknown']
+}
+
+/** "calma" when calm, else "de cara / a favor / lateral …" (null when unknown). */
+export function windWord(relative: RelativeWind | null, speedKmh: number): string | null {
+  if (isCalm(speedKmh)) return 'calma'
+  return relative ? RELATIVE_WIND_LABEL[relative] : null
+}
+
 /** "18° · 72 % · 9 km/h de cara": weather at a point of the plan, as one short line. */
 export function planWeatherText(w: {
   temperature: number
@@ -23,7 +43,8 @@ export function planWeatherText(w: {
   windSpeed: number
   relative: RelativeWind | null
 }): string {
-  const wind = `${Math.round(w.windSpeed)} km/h${w.relative ? ` ${RELATIVE_WIND_LABEL[w.relative]}` : ''}`
+  const word = windWord(w.relative, w.windSpeed)
+  const wind = `${Math.round(w.windSpeed)} km/h${word ? ` ${word}` : ''}`
   return `${Math.round(w.temperature)}° · ${Math.round(w.humidity)} % · ${wind}`
 }
 

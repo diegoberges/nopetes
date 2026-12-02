@@ -78,7 +78,8 @@ function Panel({
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
     return () => {
       const lost = !document.activeElement || document.activeElement === document.body
-      if (lost && opener?.isConnected) opener.focus()
+      // The map container is not a useful place to land (its name is all the map's text).
+      if (lost && opener?.isConnected && !opener.classList.contains('leaflet-container')) opener.focus()
     }
   }, [])
   // On a phone the sheet leaves the map (whose stacking context keeps Leaflet's layers in) so

@@ -1,16 +1,17 @@
 import { useWindAlongRoute } from '../lib/useWindAlongRoute'
 import { useTrackContext } from '../state/TrackContext'
-import { RELATIVE_WIND_HEX } from './weatherLabels'
+import { CALM_HEX, RELATIVE_WIND_HEX } from './weatherLabels'
 
 const ITEMS = [
   { key: 'head', label: 'de cara' },
   { key: 'tail', label: 'a favor' },
   { key: 'cross-left', label: 'lateral' },
+  { key: 'calm', label: 'calma' },
 ] as const
 
 /** A small copy of the map's wind disc: filled with the wind's colour, white arrow. */
-export function WindSwatch({ kind }: Readonly<{ kind: 'head' | 'tail' | 'cross-left' }>) {
-  const color = RELATIVE_WIND_HEX[kind]
+export function WindSwatch({ kind }: Readonly<{ kind: 'head' | 'tail' | 'cross-left' | 'calm' }>) {
+  const color = kind === 'calm' ? CALM_HEX : RELATIVE_WIND_HEX[kind]
   return (
     <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full" style={{ background: color }}>
       <svg viewBox="0 0 24 24" className="h-2.5 w-2.5" aria-hidden="true">

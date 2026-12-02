@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { usePois, type PoisStatus } from '../lib/usePois'
 import { formatClock } from '../lib/plan'
 import { formatClimb, formatRowKm, passageText, waterSourceParts, type PlanMilestone } from '../lib/planSheet'
-import { usePlanSheet, type RowWeather } from '../lib/usePlanSheet'
+import { usePlanSheet, type PlanSheetRow, type RowWeather } from '../lib/usePlanSheet'
 import { comparePace, formatPace, PACE_COMPARISON_COLORS } from '../lib/pace'
 import { useTrackContext } from '../state/TrackContext'
 import type { Selection } from '../types/track'
 import { FEED_MARKER_STYLE } from './feedMarkers'
 import { FeedIcon, WaterSourceIcon } from './icons'
 import { WindArrow } from './WeatherBits'
-import { RELATIVE_WIND_COLOR, RELATIVE_WIND_HEX, RELATIVE_WIND_LABEL } from './weatherLabels'
+import { isCalm, RELATIVE_WIND_COLOR, windHex, windWord } from './weatherLabels'
 
 /** Earth ink for climb and slate for descent: the grade colours, dark enough for text. */
 export const CLIMB_INK = '#b42318'
@@ -29,8 +29,14 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
   if (!sheet) return null
 
   const { rows, raceStart, showWeather, weatherLoading, untimed } = sheet
+  const legLayout = layoutLegs(rows)
   const hover = state.hoverDistanceMeters
   const selection = state.ui.selection
+  const selectedIndex = rows.findIndex((r) => {
+    const t = selectableOf(r.milestones)
+    return Boolean(t && selection && t.id === selection.id)
+  })
+  const focusIndex = Math.max(selectedIndex, 0)
   const hasPlanItems = state.zones.length > 0 || state.markers.length > 0
   const globalPace = state.settings.globalPaceSecPerKm
 
@@ -78,8 +84,8 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
         )}
         <table className="w-full max-w-6xl border-separate border-spacing-0 text-xs">
           <caption className="sr-only">
-            Plan de carrera por puntos. Las filas con una zona o un avituallamiento se abren con Intro para
-            editarlas.
+            Plan de carrera por puntos. Las flechas recorren las filas; las que tienen una zona, un
+            avituallamiento o una fuente se abren con Intro para editarlas.
           </caption>
           <thead className="label-caps sticky top-0 z-10 bg-board text-left text-[11px] text-gray-600">
             <tr>
@@ -112,6 +118,7 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
           </thead>
           <tbody className="font-mono tabular-nums">
             {rows.map((row, i) => {
+              const leg = legLayout[i]
               const target = selectableOf(row.milestones)
               const selected = Boolean(target && selection && target.id === selection.id)
               // A row that only marks nearby water isn't part of the plan: it reads quieter.
@@ -120,7 +127,9 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
               return (
                 <tr
                   key={`${row.distance}-${i}`}
-                  tabIndex={target ? 0 : undefined}
+                  // One Tab stop for the whole sheet (the selected row, else the first); arrow
+                  // keys walk every row, passage times included.
+                  tabIndex={i === focusIndex ? 0 : -1}
                   aria-current={selected ? 'true' : undefined}
                   data-selected={selected || undefined}
                   onMouseEnter={() => dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: row.distance })}
@@ -131,20 +140,16 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
                       dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: row.distance })
                   }}
                   onClick={target ? () => dispatch({ type: 'SELECT', selection: target }) : undefined}
-                  onKeyDown={
-                    target
-                      ? (e) => {
-                          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-                            e.preventDefault()
-                            moveRowFocus(e.currentTarget, e.key === 'ArrowDown' ? 1 : -1)
-                          } else if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault()
-                            dispatch({ type: 'SELECT', selection: target })
-                            focusInspector()
-                          }
-                        }
-                      : undefined
-                  }
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                      e.preventDefault()
+                      moveRowFocus(e.currentTarget, e.key === 'ArrowDown' ? 1 : -1)
+                    } else if (target && (e.key === 'Enter' || e.key === ' ')) {
+                      e.preventDefault()
+                      dispatch({ type: 'SELECT', selection: target })
+                      focusInspector()
+                    }
+                  }}
                   className={`${target ? 'cursor-pointer' : ''} ${
                     waterOnly ? '[&_td]:py-1 [&_td]:!font-normal [&_td]:!text-gray-500' : ''
                   } focus-visible:bg-gray-100 ${
@@ -164,7 +169,8 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
                     {showWeather && row.weather && (
                       <p className="mt-0.5 font-mono text-[11px] text-gray-600 sm:hidden">
                         {Math.round(row.weather.temperature)}° · {Math.round(row.weather.windSpeed)} km/h
-                        {row.weather.relative && ` ${RELATIVE_WIND_LABEL[row.weather.relative]}`}
+                        {windWord(row.weather.relative, row.weather.windSpeed) &&
+                          ` ${windWord(row.weather.relative, row.weather.windSpeed)}`}
                       </p>
                     )}
                   </Td>
@@ -174,17 +180,47 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
                     </Td>
                   )}
                   {/* A leg's figures belong between two placards, not on either: they sit on the
-                      rule above this row, the stretch run to get here. */}
-                  <Td className="hidden text-right align-top sm:table-cell">
-                    {row.legPace !== null && <Leg>{formatPace(row.legPace)}</Leg>}
-                  </Td>
-                  <Td className="pr-4 text-right align-top">
-                    {(Math.round(row.gain) !== 0 || Math.round(row.loss) !== 0) && (
-                      <Leg>
-                        <Climb gain={row.gain} loss={row.loss} />
-                      </Leg>
-                    )}
-                  </Td>
+                      rule above the row that ends the leg. When fountains sit inside the leg,
+                      the figures span those rows with a thin bracket, so they plainly cover the
+                      whole stretch. */}
+                  {leg.kind === 'rule' && (
+                    <>
+                      <Td className="hidden text-right align-top sm:table-cell">
+                        {row.legPace !== null && <Leg>{formatPace(row.legPace)}</Leg>}
+                      </Td>
+                      <Td className="pr-4 text-right align-top">
+                        {(Math.round(row.gain) !== 0 || Math.round(row.loss) !== 0) && (
+                          <Leg>
+                            <Climb gain={row.gain} loss={row.loss} />
+                          </Leg>
+                        )}
+                      </Td>
+                    </>
+                  )}
+                  {leg.kind === 'blank' && (
+                    <>
+                      <Td className="hidden sm:table-cell">{null}</Td>
+                      <Td className="pr-4">{null}</Td>
+                    </>
+                  )}
+                  {leg.kind === 'span' && (
+                    <>
+                      <td
+                        rowSpan={leg.rows}
+                        className="hidden border-b border-gray-200 px-2 text-right align-middle shadow-[inset_1.5px_0_0_var(--color-gray-400)] sm:table-cell"
+                      >
+                        {leg.end.legPace !== null && <SpanLeg>{formatPace(leg.end.legPace)}</SpanLeg>}
+                      </td>
+                      <td
+                        rowSpan={leg.rows}
+                        className="border-b border-gray-200 pr-4 pl-2 text-right align-middle"
+                      >
+                        <SpanLeg>
+                          <Climb gain={leg.end.gain} loss={leg.end.loss} />
+                        </SpanLeg>
+                      </td>
+                    </>
+                  )}
                   {showWeather && (
                     <Td className="hidden pr-4 pl-6 sm:table-cell">
                       <WeatherCell weather={row.weather} loading={weatherLoading} />
@@ -249,7 +285,7 @@ function useRevealSelection(
     const frame = requestAnimationFrame(() => {
       const row = box.current?.querySelector<HTMLTableRowElement>('tr[data-selected]')
       if (!row) return
-      row.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+      row.scrollIntoView({ block: 'center', behavior: 'smooth' })
       row.classList.remove('row-flash')
       void row.offsetWidth // restart the animation
       row.classList.add('row-flash')
@@ -346,6 +382,43 @@ function FountainsToggle({
 
 /** A leg figure riding on the rule between two rows: centred on the line, with the board
  * colour behind it so the rule breaks around it like a label on a cord. */
+/** Leg figures spanning fountain rows: centred on the whole stretch; the cells draw a thin
+ * bracket down their outer sides so the fountains read as inside it. */
+function SpanLeg({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <span className="inline-flex items-center text-[12px] leading-none text-gray-700">{children}</span>
+}
+
+/** rule: figures on the rule above · span: one cell over the fountain rows · covered: under a
+ * span, no cells · blank: the plan row ending a spanned leg, empty cells. */
+type LegCell =
+  | { kind: 'rule' }
+  | { kind: 'span'; rows: number; end: PlanSheetRow }
+  | { kind: 'covered' }
+  | { kind: 'blank' }
+
+/** Where each row's leg cells go. A plan row right after another plan row shows its leg on the
+ * rule above it; fountain rows inside a leg get one cell spanning them all (on the first) that
+ * shows the leg ending at the next plan row, whose own cells then stay empty. */
+function layoutLegs(rows: PlanSheetRow[]): LegCell[] {
+  const isWater = (r: PlanSheetRow) =>
+    r.milestones.length > 0 && r.milestones.every((m) => m.kind === 'water-source')
+  const out: LegCell[] = []
+  for (let i = 0; i < rows.length; i++) {
+    if (!isWater(rows[i])) {
+      out.push(i > 0 && isWater(rows[i - 1]) ? { kind: 'blank' } : { kind: 'rule' })
+      continue
+    }
+    if (i > 0 && isWater(rows[i - 1])) {
+      out.push({ kind: 'covered' })
+      continue
+    }
+    let j = i
+    while (j < rows.length && isWater(rows[j])) j++
+    out.push(j < rows.length ? { kind: 'span', rows: j - i, end: rows[j] } : { kind: 'rule' })
+  }
+  return out
+}
+
 function Leg({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <span className="relative z-[1] inline-block -translate-y-[calc(50%+0.5rem)] bg-board px-1.5 text-[12px] leading-none text-gray-700">
@@ -410,14 +483,16 @@ function WeatherCell({ weather, loading }: Readonly<{ weather: RowWeather; loadi
       <span title="Humedad relativa">{Math.round(weather.humidity)} %</span>
       <span className="inline-flex items-center gap-1">
         {/* The wind's colour rides on its arrow, as on the map; the words stay in ink. */}
-        <span style={{ color: RELATIVE_WIND_HEX[weather.relative ?? 'unknown'] }}>
+        <span style={{ color: windHex(weather.relative, weather.windSpeed) }}>
           <WindArrow from={weather.windFrom} className="h-3 w-3" />
         </span>
         {Math.round(weather.windSpeed)} km/h
       </span>
-      {weather.relative && (
-        <span className={`font-sans ${RELATIVE_WIND_COLOR[weather.relative]}`}>
-          {RELATIVE_WIND_LABEL[weather.relative]}
+      {windWord(weather.relative, weather.windSpeed) && (
+        <span
+          className={`font-sans ${weather.relative && !isCalm(weather.windSpeed) ? RELATIVE_WIND_COLOR[weather.relative] : 'text-gray-600'}`}
+        >
+          {windWord(weather.relative, weather.windSpeed)}
         </span>
       )}
     </span>
@@ -503,7 +578,7 @@ function MilestoneLabel({ milestone: m }: Readonly<{ milestone: PlanMilestone }>
 
 /** Arrow keys walk the openable rows of the sheet, like a list. */
 function moveRowFocus(row: HTMLTableRowElement, step: 1 | -1) {
-  const rows = [...(row.closest('tbody')?.querySelectorAll<HTMLTableRowElement>('tr[tabindex]') ?? [])]
+  const rows = [...(row.closest('tbody')?.querySelectorAll<HTMLTableRowElement>('tr') ?? [])]
   rows[rows.indexOf(row) + step]?.focus()
 }
 
