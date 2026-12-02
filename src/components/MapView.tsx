@@ -26,6 +26,7 @@ import { WindLegend } from './WindLegend'
 import { usePointInfo } from '../lib/usePointInfo'
 import { Inspector } from './Inspector'
 import { MapLayersCard } from './MapLayersCard'
+import { BaseMap } from './BaseMap'
 
 function feedIcon(type: FeedMarker['type'], selected: boolean): L.DivIcon {
   const { color } = FEED_MARKER_STYLE[type]
@@ -329,16 +330,7 @@ export function MapView() {
         <CompactAttribution />
         <InvalidateOnResize />
         <FollowHoverPoint />
-        <TileLayer
-          key={state.settings.mapStyle}
-          url={style.url}
-          attribution={style.attribution}
-          maxZoom={style.maxZoom}
-          maxNativeZoom={style.maxNativeZoom}
-          // Leaflet breaks on an explicit `subdomains: undefined`.
-          {...(style.subdomains ? { subdomains: style.subdomains } : {})}
-          className={style.className}
-        />
+        <BaseMap style={style} styleId={state.settings.mapStyle} />
         {state.settings.mapLayers.relief && (
           <TileLayer
             key={`${state.settings.mapStyle}-relief`}

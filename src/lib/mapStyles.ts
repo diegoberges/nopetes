@@ -13,6 +13,21 @@ export interface TileSource {
 
 export interface MapStyleConfig extends TileSource {
   label: string
+  /** A vector style (MapLibre) drawn instead of the raster `url`. */
+  vectorStyle?: string
+  /** Raster tiles to fall back to when the main ones keep failing (e.g. a provider that
+   * refuses the domain). */
+  fallback?: TileSource
+}
+
+/** OpenTopoMap: no key, the trail map's fallback. */
+const OPEN_TOPO_MAP: TileSource = {
+  url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+  attribution:
+    'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)',
+  maxZoom: 17,
+  maxNativeZoom: 17,
+  subdomains: 'abc',
 }
 
 /** Esri's world hillshade, multiplied over any base map to bring out the relief (the "Relieve"
@@ -26,25 +41,28 @@ export const RELIEF_OVERLAY: TileSource = {
   opacity: 0.45,
 }
 
-/** Free, no-API-key raster tile sources, for low-volume personal use, not a production CDN.
- * If this app ever grows beyond personal use, switch to a paid provider (MapTiler,
- * Thunderforest, Stadia Maps). */
+/** The base maps.
+ * - Asfalto: OpenFreeMap Liberty, vector, free with no key and no limits.
+ * - Trail: Stadia Maps Outdoors (trails, summits), free for non-commercial use; on a public
+ *   domain Stadia needs that domain registered in a Stadia account (no key in the code). If
+ *   its tiles keep failing, OpenTopoMap takes over. */
 export const MAP_STYLES: Record<MapStyleId, MapStyleConfig> = {
   road: {
     label: 'Asfalto',
-    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    url: '',
+    vectorStyle: 'https://tiles.openfreemap.org/styles/liberty',
+    attribution:
+      '<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     maxZoom: 19,
-    subdomains: 'abc',
   },
   trail: {
     label: 'Trail',
-    url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+    url: 'https://tiles.stadiamaps.com/tiles/outdoors/{z}/{x}/{y}{r}.png',
     attribution:
-      'Map data: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM | Map style: &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA</a>)',
-    maxZoom: 17,
-    maxNativeZoom: 17,
-    subdomains: 'abc',
+      '&copy; <a href="https://stadiamaps.com/">Stadia Maps</a> &copy; <a href="https://openmaptiles.org/">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    maxZoom: 19,
+    maxNativeZoom: 20,
+    fallback: OPEN_TOPO_MAP,
   },
 }
 
