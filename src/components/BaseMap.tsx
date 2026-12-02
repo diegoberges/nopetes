@@ -33,6 +33,8 @@ function VectorBase({ styleUrl, attribution }: Readonly<{ styleUrl: string; attr
     return () => {
       cancelled = true
       if (layer) map.removeLayer(layer)
+      // The MapLibre layer leaves its credit behind on removal: take it off by hand.
+      map.attributionControl?.removeAttribution(attribution)
     }
   }, [map, styleUrl, attribution])
   return null
