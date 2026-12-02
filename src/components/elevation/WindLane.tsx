@@ -32,6 +32,8 @@ export function WindLane({
     return { p, x1, x2, cx: scales.x(p.distance), withSpeed: x2 - x1 >= MIN_SPEED_WIDTH }
   })
 
+  const anySpeed = segments.some((s) => s.withSpeed)
+
   return (
     <g className="pointer-events-none">
       <text
@@ -42,12 +44,15 @@ export function WindLane({
         className="fill-gray-500 text-[10px]"
       >
         {/* The figures in the segments are km/h; the unit sits once, under the label. */}
-        <tspan x={scales.left - 6} dy="-0.45em">
+        <tspan x={scales.left - 6} dy={anySpeed ? '-0.45em' : '0'}>
           viento
         </tspan>
-        <tspan x={scales.left - 6} dy="1.05em" className="text-[10px]">
-          km/h
-        </tspan>
+        {/* The unit only where figures are shown (a narrow lane keeps the arrows only). */}
+        {anySpeed && (
+          <tspan x={scales.left - 6} dy="1.05em" className="text-[10px]">
+            km/h
+          </tspan>
+        )}
       </text>
       {segments.map(({ p, x1, x2, cx, withSpeed }) => {
         const color = windHex(p.relative, p.windSpeed)

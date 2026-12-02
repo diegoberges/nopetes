@@ -519,7 +519,11 @@ function FirstSteps() {
         </ol>
         {!state.ui.importPanelOpen && (
           <div className="mt-4 pl-6">
-            <ToolButton primary onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: true })}>
+            <ToolButton
+              primary
+              data-import-opener
+              onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: true })}
+            >
               Importar ruta
             </ToolButton>
           </div>
@@ -785,15 +789,14 @@ function formatGrade(grade: number): string {
   return `${rounded > 0 ? '+' : ''}${rounded} %`
 }
 
-/** Key for the profile's grade colours; sits where the tool hint goes when no tool is armed. */
 /** Key for the grade colours: every band labelled on wide screens; on narrow ones a compact
  * strip read from "bajada" to "subida" (each swatch still names its range on hover and to
  * screen readers), so the colours are never left without a key. */
 export function GradeLegend() {
   return (
     <>
-      <div className="ml-1 hidden items-center gap-2 text-[11px] text-gray-500 lg:flex">
-        <span>Pendiente</span>
+      <div className="ml-1 hidden items-center gap-2 text-[11px] text-gray-500 xl:flex">
+        <span className="label-caps">Pendiente</span>
         <ul className="flex items-center gap-1.5">
           {GRADE_BANDS.map((band) => (
             <li key={band.label} className="flex items-center gap-1">
@@ -806,7 +809,7 @@ export function GradeLegend() {
           ))}
         </ul>
       </div>
-      <div className="flex items-center gap-1.5 text-[11px] text-gray-600 max-sm:hidden lg:hidden">
+      <div className="flex items-center gap-1.5 text-[11px] text-gray-600 max-sm:hidden xl:hidden">
         <span>bajada</span>
         <ul className="flex overflow-hidden rounded-sm ring-1 ring-black/5" aria-label="Pendiente">
           {GRADE_BANDS.map((band) => (

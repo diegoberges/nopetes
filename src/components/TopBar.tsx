@@ -36,7 +36,7 @@ export function TopBar() {
         className={`flex min-h-16 min-w-0 flex-1 items-center gap-4 px-4 sm:px-6 ${track ? 'max-sm:basis-full' : ''}`}
       >
         <h1
-          className="label-caps min-w-0 truncate text-base leading-tight tracking-[0.04em] text-ink sm:text-xl"
+          className="label-caps line-clamp-2 min-w-0 text-base leading-tight tracking-[0.04em] text-balance text-ink sm:text-xl"
           title={track?.name}
         >
           {track ? track.name : 'Run Planification'}
@@ -48,6 +48,7 @@ export function TopBar() {
             aria-expanded={state.ui.importPanelOpen}
             aria-haspopup="dialog"
             onClick={togglePanel}
+            data-import-opener
             // While its panel is open the underline becomes barrier tape: the active mark.
             // The underline sits on the words, not the (taller, on touch) button's edge.
             className="group label-caps shrink-0 text-[11px] text-ink pointer-coarse:py-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
@@ -68,10 +69,10 @@ export function TopBar() {
 
       {track && (
         <dl className="flex flex-wrap items-stretch max-sm:w-full max-sm:border-t max-sm:border-gray-200">
-          <Cell label="Distancia" className="hidden lg:flex">
+          <Cell label="Distancia" className="hidden xl:flex">
             <Figure value={formatDistance(track.totalDistanceMeters)} />
           </Cell>
-          <Cell label="Desnivel +" className="hidden lg:flex">
+          <Cell label="Desnivel +" className="hidden xl:flex">
             <Figure value={formatElevation(track.totalElevationGainMeters)} />
           </Cell>
           {/* On a phone the plan is read: pace and start fold into a one-line summary next to
@@ -87,6 +88,7 @@ export function TopBar() {
               parse={(text) => (text.trim() === '' ? null : parsePaceInput(text))}
               invalidMessage="Escribe min:seg por km, como 5:30 o 5,30"
               messageSlot={messageSlot}
+              messageLabel="Ritmo objetivo"
               onCommit={(sec) => dispatch({ type: 'SET_GLOBAL_PACE', paceSecPerKm: sec })}
             />
           </Cell>
@@ -223,6 +225,7 @@ function TotalTimeField({
           id="total-time"
           variant="clock"
           messageSlot={messageSlot}
+          messageLabel="Tiempo total"
           display={(text) => <SegmentDisplay text={text || '-:--:--'} />}
           title="Escribe el tiempo que quieres hacer y se calcula el ritmo objetivo"
           fit
@@ -312,6 +315,7 @@ function RaceStartField({
           parse={(text) => (text.trim() === '' ? null : parseTimeOfDay(text))}
           invalidMessage="Usa HH:MM, como 08:30"
           messageSlot={messageSlot}
+          messageLabel="Hora de salida"
           onCommit={(time) => dispatch({ type: 'SET_RACE_TIME', raceTime: time })}
         />
       </div>

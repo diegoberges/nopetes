@@ -193,11 +193,12 @@ interface StopGroup {
 }
 
 /** A take within this many seconds of a row of the plan is written on that row. */
-export const INTAKE_SNAP_SECONDS = 5 * 60
+export const INTAKE_SNAP_SECONDS = 90
 
-/** Each take goes on the plan row (split, feed, zone boundary) nearest to it in time, when one
- * is within ±5 min, so the sheet doesn't grow a line per take; otherwise it gets a row of its
- * own at its place on the route. Rows that only list nearby water never take one. */
+/** Each take goes on the plan row (split, feed, zone boundary) nearest to it in time when one
+ * is within ±90 s, close enough that the sheet, the map and the watch agree on where it is;
+ * otherwise it gets a row of its own at its place on the route. Rows that only list nearby
+ * water never take one. */
 function placeIntakes(
   grouped: StopGroup[],
   intakes: NonNullable<PlanSheetInput['intakes']>,

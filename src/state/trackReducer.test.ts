@@ -195,6 +195,21 @@ describe('trackReducer', () => {
       expect(s.markers[0].distanceMeters).toBe(1000)
     })
 
+    it('undoes pace, start and nutrition changes, and says when the pace changed', () => {
+      let s = trackReducer(withTrack, { type: 'SET_GLOBAL_PACE', paceSecPerKm: 360 })
+      expect(s.ui.notice).toBeNull()
+      s = trackReducer(s, { type: 'SET_GLOBAL_PACE', paceSecPerKm: 328 })
+      expect(s.ui.notice).toMatchObject({ struck: 'Ritmo 6:00', text: '→ 5:28/km' })
+      s = trackReducer(s, { type: 'SET_RACE_TIME', raceTime: '08:30' })
+      s = trackReducer(s, { type: 'SET_NUTRITION', patch: { carbsPerHour: 60 } })
+      s = trackReducer(s, { type: 'UNDO' })
+      expect(s.settings.nutrition.carbsPerHour).toBeNull()
+      s = trackReducer(s, { type: 'UNDO' })
+      expect(s.settings.raceTime).toBeNull()
+      s = trackReducer(s, { type: 'UNDO' })
+      expect(s.settings.globalPaceSecPerKm).toBe(360)
+    })
+
     it('restores a cleared route and its plan', () => {
       let s = trackReducer(withTrack, { type: 'ADD_ZONE', zone: zone('a', 0, 1000) })
       s = trackReducer(s, { type: 'CLEAR_TRACK' })

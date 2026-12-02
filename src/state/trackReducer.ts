@@ -77,12 +77,26 @@ function clearSelectionIf(state: AppState, kind: Selection['kind'], id: string):
   return sel && sel.kind === kind && sel.id === id ? { ...state.ui, selection: null } : state.ui
 }
 
+function planOf(settings: AppState['settings']): PlanSnapshot['plan'] {
+  const { globalPaceSecPerKm, raceDate, raceTime, nutrition } = settings
+  return { globalPaceSecPerKm, raceDate, raceTime, nutrition }
+}
+
 function sameSnapshot(a: PlanSnapshot, state: AppState): boolean {
-  return a.track === state.track && a.zones === state.zones && a.markers === state.markers
+  const s = state.settings
+  return (
+    a.track === state.track &&
+    a.zones === state.zones &&
+    a.markers === state.markers &&
+    a.plan.globalPaceSecPerKm === s.globalPaceSecPerKm &&
+    a.plan.raceDate === s.raceDate &&
+    a.plan.raceTime === s.raceTime &&
+    a.plan.nutrition === s.nutrition
+  )
 }
 
 function snapshotOf(state: AppState): PlanSnapshot {
-  return { track: state.track, zones: state.zones, markers: state.markers }
+  return { track: state.track, zones: state.zones, markers: state.markers, plan: planOf(state.settings) }
 }
 
 /** The state with the current route and plan saved as an undo step. */
@@ -176,9 +190,11 @@ export function trackReducer(state: AppState, action: Action): AppState {
           : sel.kind === 'marker'
             ? previous.markers.some((m) => m.id === sel.id)
             : true)
+      const { plan, ...route } = previous
       return {
         ...state,
-        ...previous,
+        ...route,
+        settings: { ...state.settings, ...plan },
         history: history.slice(0, -1),
         hoverDistanceMeters: null,
         ui: { ...state.ui, tool: null, selection: stillThere ? sel : null, notice: notice('Deshecho') },
@@ -200,22 +216,45 @@ export function trackReducer(state: AppState, action: Action): AppState {
         },
       }
 
-    case 'SET_GLOBAL_PACE':
-      return { ...state, settings: { ...state.settings, globalPaceSecPerKm: action.paceSecPerKm } }
+    // The plan's settings are undoable steps too; a new pace (typed, or from a finish time)
+    // says so, since it moves every passage time.
+    case 'SET_GLOBAL_PACE': {
+      const before = state.settings.globalPaceSecPerKm
+      if (before === action.paceSecPerKm) return state
+      return {
+        ...withCheckpoint(state),
+        settings: { ...state.settings, globalPaceSecPerKm: action.paceSecPerKm },
+        // The first pace set needs no notice; a changed one shows what it replaced.
+        ui:
+          before === null
+            ? state.ui
+            : {
+                ...state.ui,
+                notice: notice(
+                  action.paceSecPerKm === null
+                    ? 'sin ritmo objetivo'
+                    : `→ ${formatPace(action.paceSecPerKm)}/km`,
+                  `Ritmo ${formatPace(before)}`,
+                ),
+              },
+      }
+    }
 
     case 'SET_NUTRITION':
       return {
-        ...state,
+        ...withCheckpoint(state),
         settings: { ...state.settings, nutrition: { ...state.settings.nutrition, ...action.patch } },
       }
     case 'SET_TERRAIN_ADJUST':
       return { ...state, settings: { ...state.settings, terrainAdjust: action.enabled } }
 
     case 'SET_RACE_DATE':
-      return { ...state, settings: { ...state.settings, raceDate: action.raceDate } }
+      if (state.settings.raceDate === action.raceDate) return state
+      return { ...withCheckpoint(state), settings: { ...state.settings, raceDate: action.raceDate } }
 
     case 'SET_RACE_TIME':
-      return { ...state, settings: { ...state.settings, raceTime: action.raceTime } }
+      if (state.settings.raceTime === action.raceTime) return state
+      return { ...withCheckpoint(state), settings: { ...state.settings, raceTime: action.raceTime } }
 
     case 'ADD_ZONE':
       return {
