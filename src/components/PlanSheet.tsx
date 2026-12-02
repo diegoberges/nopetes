@@ -1,3 +1,4 @@
+import { SachetIcon, SaltIcon } from './intakeMarks'
 import { useEffect, useRef, useState } from 'react'
 import { usePois, type PoisStatus } from '../lib/usePois'
 import { formatClock } from '../lib/plan'
@@ -162,7 +163,7 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
                     {passageText(row.eta, raceStart)}
                   </Td>
                   <Td wrap className="min-w-28 pl-4 font-sans sm:pl-6">
-                    <Milestones milestones={row.milestones} globalPace={globalPace} />
+                    <Milestones milestones={row.milestones} split={row.split} globalPace={globalPace} />
                     {/* On a phone the Meteo column is gone: its line sits quietly under the hito. */}
                     {showWeather && row.weather && (
                       <p className="mt-0.5 font-mono text-[11px] text-gray-600 sm:hidden">
@@ -420,11 +421,14 @@ function WeatherCell({ weather, loading }: Readonly<{ weather: RowWeather; loadi
 
 function Milestones({
   milestones,
+  split,
   globalPace,
-}: Readonly<{ milestones: PlanMilestone[]; globalPace: number | null }>) {
+}: Readonly<{ milestones: PlanMilestone[]; split: boolean; globalPace: number | null }>) {
   if (milestones.length === 0) return null
   return (
     <ul className="flex flex-wrap items-center gap-x-4 gap-y-0.5">
+      {/* A take written on a split keeps the row's identity: it is still the split. */}
+      {split && <li className="label-caps text-[12px] text-gray-600">Parcial</li>}
       {milestones.map((m) => (
         <li key={milestoneKey(m)} className="flex items-center gap-1.5">
           <MilestoneMark milestone={m} globalPace={globalPace} />
@@ -458,17 +462,13 @@ function MilestoneMark({
   if (m.kind === 'water-source') {
     return <WaterSourceIcon className="h-3 w-3 shrink-0 text-sky-700" />
   }
-  if (m.kind === 'intake' && m.grams <= 0) {
-    // A salt tablet: a small white pill with an ink edge.
-    return <span className="h-2 w-3 shrink-0 rounded-full border-[1.5px] border-gray-700 bg-board" />
-  }
   if (m.kind === 'intake') {
-    // A gel sachet in the food colour: a take from the strategy, not a feed station.
+    // A gel sachet (crimped top, never a zone's square) and/or a salt pill.
     return (
-      <span
-        className="h-3 w-2 shrink-0 border-[1.5px]"
-        style={{ borderColor: FEED_MARKER_STYLE.food.ink, background: FEED_MARKER_STYLE.food.color }}
-      />
+      <span className="flex shrink-0 items-center gap-0.5">
+        {m.grams > 0 && <SachetIcon className="h-4 w-3" />}
+        {m.salt && <SaltIcon className="h-2 w-3.5" />}
+      </span>
     )
   }
   return <span className="h-2 w-2 rounded-full bg-gray-900" />

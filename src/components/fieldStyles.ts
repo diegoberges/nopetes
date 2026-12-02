@@ -24,12 +24,14 @@ export function fieldClass(variant: FieldVariant, invalid = false): string {
   } ${ink} ${FIELD_VARIANT[variant]}`
 }
 
-/** A segmented switch (Perfil | Plan, Asfalto | Trail, 1 | 2 | 5): plain caps, the active
- * segment underlined with barrier tape. */
-export function segmentClass(active: boolean): string {
+/** A segmented switch (Asfalto | Trail, 1 | 2 | 5, 30 | 60): plain caps, the active segment
+ * underlined in ink. Barrier tape is kept for what matters most: the band's Perfil | Plan tabs
+ * (`tape`) and the selected item, so tape never marks five things at once. */
+export function segmentClass(active: boolean, { tape = false }: { tape?: boolean } = {}): string {
+  const mark = tape
+    ? 'after:tape after:absolute after:inset-x-1 after:-bottom-px after:h-1'
+    : 'after:absolute after:inset-x-1.5 after:-bottom-px after:h-0.5 after:bg-ink'
   return `label-caps relative px-2.5 py-1.5 text-[11px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:py-2 ${
-    active
-      ? 'text-ink after:tape after:absolute after:inset-x-1 after:-bottom-px after:h-1'
-      : 'text-gray-600 hover:text-ink'
+    active ? `text-ink ${mark}` : 'text-gray-600 hover:text-ink'
   }`
 }

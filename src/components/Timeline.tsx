@@ -1,8 +1,10 @@
+import { CloseButton } from './icons'
+import { createPortal } from 'react-dom'
 import { IntakeMarks } from './elevation/IntakeMarks'
 import { CommitInput } from './CommitInput'
 import { useIntakes } from '../lib/useIntakes'
 import { INTAKE_EVERY_OPTIONS, parseCarbsPerHour, type Intake } from '../lib/nutrition'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { formatElevation, formatPace } from '../lib/pace'
 import { formatClock } from '../lib/plan'
 import { usePlan } from '../lib/usePlan'
@@ -82,6 +84,7 @@ export function Timeline() {
   const [view, setView] = useState<BandView>(readBandView)
   const [split, setSplit] = useSplitInterval(track)
   const wide = useMediaQuery('(min-width: 1024px)')
+  const phone = useMediaQuery('(max-width: 639px)')
 
   const wind = useWindAlongRoute()
   const plan = usePlan()
@@ -223,14 +226,23 @@ export function Timeline() {
           height; the Plan toolbar wraps, so "Exportar a Garmin" is always in view. */}
       <div
         className={`flex min-h-12 items-center gap-2 border-b border-gray-200 px-3 py-1.5 sm:flex-wrap sm:px-5 ${
-          view === 'plan' ? 'flex-wrap' : 'max-sm:overflow-x-auto max-sm:whitespace-nowrap'
+          view === 'plan'
+            ? 'flex-wrap'
+            : // The fade at the right edge says the row scrolls on.
+              'max-sm:overflow-x-auto max-sm:whitespace-nowrap max-sm:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent)] max-sm:pr-8'
         }`}
       >
         <BandTabs view={view} onChange={showView} />
         {view === 'plan' ? (
           <>
-            <SplitSelector value={split} onChange={setSplit} />
-            <NutritionControl />
+            {phone ? (
+              <StrategySheet split={split} onSplit={setSplit} />
+            ) : (
+              <>
+                <SplitSelector value={split} onChange={setSplit} />
+                <NutritionControl />
+              </>
+            )}
             {!wide && <PlanActions split={split} />}
             <div className={wide ? 'ml-auto' : ''}>
               <ShortcutsHelp />
@@ -559,7 +571,7 @@ function BandTabs({ view, onChange }: Readonly<{ view: BandView; onChange: (v: B
             aria-controls={`band-panel-${v.id}`}
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(v.id)}
-            className={`${segmentClass(active)} text-sm`}
+            className={`${segmentClass(active, { tape: true })} text-sm`}
           >
             {v.label}
           </button>
@@ -577,9 +589,7 @@ function SplitSelector({
   return (
     <fieldset className="label-caps flex items-center gap-1 text-[11px] text-gray-600">
       <legend className="sr-only">Intervalo de parciales</legend>
-      <span aria-hidden="true">
-        <span className="max-sm:hidden">Parciales </span>cada
-      </span>
+      <span aria-hidden="true">Parciales cada</span>
       <div className="flex">
         {SPLIT_OPTIONS.map((m) => {
           const active = m === value
@@ -602,6 +612,74 @@ function SplitSelector({
   )
 }
 
+/** Phone only: splits and the nutrition strategy fold into one summary chip ("5 km · 60 g/h ·
+ * sal") that opens a bottom sheet; on a phone the plan is read, and the strategy is set once. */
+function StrategySheet({
+  split,
+  onSplit,
+}: Readonly<{ split: SplitMeters; onSplit: (v: SplitMeters) => void }>) {
+  const { state } = useTrackContext()
+  const { carbsPerHour, saltEveryHour } = state.settings.nutrition
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+  const summary = [
+    `${split / 1000} km`,
+    carbsPerHour !== null && `${carbsPerHour} g/h`,
+    saltEveryHour && 'sal',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+        className="label-caps flex min-h-11 items-center gap-2 border border-gray-300 px-3 text-[11px] text-ink"
+      >
+        Estrategia
+        <span className="font-mono text-xs font-semibold tracking-normal normal-case text-gray-700">
+          {summary}
+        </span>
+      </button>
+      {open &&
+        createPortal(
+          <>
+            <button
+              type="button"
+              aria-label="Cerrar estrategia"
+              tabIndex={-1}
+              onClick={() => setOpen(false)}
+              className="fixed inset-0 z-[1190] bg-ink/10"
+            />
+            <div
+              role="dialog"
+              aria-label="Estrategia"
+              className="fixed inset-x-0 bottom-0 z-[1200] flex max-h-[70dvh] flex-col border-t border-ink bg-white pb-[env(safe-area-inset-bottom)]"
+            >
+              <div className="flex shrink-0 items-center justify-between border-b border-ink px-4 py-2">
+                <h2 className="label-caps text-sm text-ink">Estrategia</h2>
+                <CloseButton label="Cerrar estrategia" onClick={() => setOpen(false)} />
+              </div>
+              <div className="flex flex-col items-start gap-4 overflow-y-auto px-4 py-4">
+                <SplitSelector value={split} onChange={onSplit} />
+                <NutritionControl />
+              </div>
+            </div>
+          </>,
+          document.body,
+        )}
+    </>
+  )
+}
+
 /** The carbohydrate strategy: grams per hour and how often to take them. The takes then
  * appear in the sheet, the profile, the printouts and the Garmin file, following the clock. */
 function NutritionControl() {
@@ -609,7 +687,7 @@ function NutritionControl() {
   const { carbsPerHour, everyMin, saltEveryHour } = state.settings.nutrition
   const takes = useIntakes()
   return (
-    <fieldset className="label-caps flex items-center gap-1.5 text-[11px] sm:border-l sm:border-gray-200 sm:pl-3 text-gray-600">
+    <fieldset className="label-caps flex flex-wrap items-center gap-x-1.5 gap-y-2 text-[11px] sm:border-l sm:border-gray-200 sm:pl-3 text-gray-600">
       <legend className="sr-only">Estrategia de hidratos</legend>
       <label htmlFor="carbs-per-hour">Hidratos</label>
       <CommitInput
@@ -646,7 +724,7 @@ function NutritionControl() {
         })}
       </div>
       <span aria-hidden="true">min</span>
-      <label className="ml-2 flex cursor-pointer items-center gap-1.5 text-ink pointer-coarse:min-h-11">
+      <label className="ml-2 flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-ink pointer-coarse:min-h-11">
         <input
           type="checkbox"
           checked={saltEveryHour}

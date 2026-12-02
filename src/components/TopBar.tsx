@@ -202,6 +202,7 @@ function TotalTimeField({ totalSeconds }: { totalSeconds: number | null }) {
         <CommitInput
           id="total-time"
           variant="clock"
+          messageSide="left"
           display={(text) => <SegmentDisplay text={text || '-:--:--'} />}
           title="Escribe el tiempo que quieres hacer y se calcula el ritmo objetivo"
           fit

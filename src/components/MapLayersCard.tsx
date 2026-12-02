@@ -51,6 +51,14 @@ export function MapLayersCard() {
   }
   const toggleOpen = () => setOpenRemembered(!open)
 
+  // Turning into a phone (rotation, a narrowed window) folds the card: there it is a sheet
+  // over the plan, opened on purpose.
+  const [wasPhone, setWasPhone] = useState(phone)
+  if (phone !== wasPhone) {
+    setWasPhone(phone)
+    if (phone) setOpen(false)
+  }
+
   // The phone sheet closes with Escape.
   useEffect(() => {
     if (!(open && phone)) return

@@ -21,6 +21,8 @@ export interface PlanRow {
   distance: number
   /** Milestones at this distance; empty for a plain split. */
   milestones: PlanMilestone[]
+  /** The row is a split (a round km), even if a take was written on it. */
+  split: boolean
   /** Elapsed seconds at this distance, null when the plan can't be timed. */
   eta: number | null
   /** Seconds since the previous row, null on the first row or without timing. */
@@ -133,7 +135,11 @@ export function buildPlanRows({
     if (last && Math.abs(last.distance - s.distance) < 1) {
       if (s.milestone) last.milestones.push(s.milestone)
     } else {
-      grouped.push({ distance: s.distance, milestones: s.milestone ? [s.milestone] : [] })
+      grouped.push({
+        distance: s.distance,
+        milestones: s.milestone ? [s.milestone] : [],
+        split: !s.milestone,
+      })
     }
   }
   placeIntakes(grouped, intakes, etaAt, total)
@@ -151,6 +157,7 @@ export function buildPlanRows({
       rows.push({
         distance: g.distance,
         milestones: g.milestones,
+        split: Boolean(g.split),
         eta,
         legSeconds: null,
         legPace: null,
@@ -165,6 +172,7 @@ export function buildPlanRows({
     rows.push({
       distance: g.distance,
       milestones: g.milestones,
+      split: Boolean(g.split),
       eta,
       legSeconds,
       legPace: legSeconds !== null && legMeters > 0 ? legSeconds / (legMeters / 1000) : null,
@@ -181,6 +189,7 @@ interface StopGroup {
   distance: number
   milestones: PlanMilestone[]
   annotation?: boolean
+  split?: boolean
 }
 
 /** A take within this many seconds of a row of the plan is written on that row. */
@@ -242,6 +251,12 @@ function clamp(v: number, lo: number, hi: number): number {
 // Labels shared by the screen table, the print views and the text export
 
 export const FEED_NAME: Record<FeedMarkerType, string> = { food: 'Comida', drink: 'Agua' }
+
+/** A row's hito as text: its milestones, led by "Parcial" when a take sits on a split. */
+export function rowMilestonesText(row: Pick<PlanRow, 'milestones' | 'split'>): string {
+  const text = row.milestones.map(milestoneText).join(' / ')
+  return row.split && text ? `Parcial · ${text}` : text
+}
 
 export function milestoneText(m: PlanMilestone): string {
   switch (m.kind) {
@@ -327,7 +342,7 @@ export function planToText({
     r.legPace === null ? '' : formatPace(r.legPace),
     formatClimb(r.gain, r.loss),
     ...(withMeteo ? [meteo[i]] : []),
-    r.milestones.map(milestoneText).join(' / '),
+    rowMilestonesText(r),
   ])
   const table = [header, ...body]
   const widths = header.map((_, c) => Math.max(...table.map((row) => row[c].length)))
