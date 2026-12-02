@@ -4,7 +4,7 @@ import { Marker, useMapEvents } from 'react-leaflet'
 import { formatClock } from '../lib/plan'
 import { useWindAlongRoute, type WindPoint } from '../lib/useWindAlongRoute'
 import { useTrackContext } from '../state/TrackContext'
-import { RELATIVE_WIND_HEX, RELATIVE_WIND_LABEL, windText } from './weatherLabels'
+import { windHex, windText, windWord } from './weatherLabels'
 
 /** Minimum on-screen distance between two arrows, so they never pile up when zoomed out. */
 const MIN_SPACING_PX = 72
@@ -18,7 +18,7 @@ const SIDE_OFFSET_PX = 16
  * wind hits reads at a glance from the colour and where it blows from the arrow. With the
  * weather layer on, chosen marks carry a "3° · 81 %" tag. */
 function arrowIcon(p: WindPoint, withTag: boolean): L.DivIcon {
-  const color = RELATIVE_WIND_HEX[p.relative ?? 'unknown']
+  const color = windHex(p.relative, p.windSpeed)
   // Bigger arrow for stronger wind (10-15 px between calm and ~40 km/h) on an 18 px disc.
   const arrow = Math.round(10 + Math.min(p.windSpeed, 40) * 0.12)
   const disc = 18
@@ -55,7 +55,8 @@ function tagged(p: WindPoint, feeds: number[]): boolean {
 }
 
 function arrowTitle(p: WindPoint): string {
-  const relative = p.relative ? ` (${RELATIVE_WIND_LABEL[p.relative]})` : ''
+  const word = windWord(p.relative, p.windSpeed)
+  const relative = word ? ` (${word})` : ''
   return `km ${(p.distance / 1000).toFixed(0)} · paso ${formatClock(p.eta)} · ${windText(p.windSpeed, p.windFrom)}${relative}`
 }
 

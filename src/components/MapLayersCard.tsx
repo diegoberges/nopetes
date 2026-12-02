@@ -107,16 +107,22 @@ export function MapLayersCard() {
                 className="h-3.5 w-3.5 rounded-none border-ink accent-ink"
               />
               {l.label}
-              {phone && l.id === 'relief' && <GradeKey />}
               {/* On a phone the map has no room for the wind legend: its key sits here. */}
               {phone && l.id === 'wind' && (
                 <span className="ml-auto flex items-center gap-2 text-[11px] font-normal tracking-normal normal-case text-gray-600">
-                  <WindSwatch kind="head" /> cara <WindSwatch kind="tail" /> favor{' '}
-                  <WindSwatch kind="cross-left" /> lado
+                  <WindSwatch kind="head" /> de cara <WindSwatch kind="tail" /> a favor{' '}
+                  <WindSwatch kind="cross-left" /> lateral <WindSwatch kind="calm" /> calma
                 </span>
               )}
             </label>
           ))}
+          {/* The route's own colours, keyed where the terrain layers live (a phone has no room
+              for the grade legend in the profile toolbar). */}
+          {phone && group === 'Terreno' && (
+            <p className="label-caps mt-1 flex items-center gap-2 text-[11px] text-gray-600">
+              Colores de la ruta <GradeKey />
+            </p>
+          )}
         </fieldset>
       ))}
     </div>

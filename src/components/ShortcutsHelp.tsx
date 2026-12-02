@@ -43,6 +43,12 @@ export function ShortcutsHelp() {
           <strong className="label-caps text-[11px] text-ink">fuentes cercanas</strong> salen de
           OpenStreetMap: no forman parte del plan ni cambian sus números hasta que las añades como agua.
         </p>
+        <h2 className="label-caps mb-2 text-sm text-ink">El tiempo</h2>
+        <p className="mb-4 leading-relaxed">
+          Sale de Open-Meteo para la hora a la que pasas por cada punto: previsión si la carrera es en los
+          próximos días, la media de años anteriores si es más adelante. Por debajo de 10 km/h el viento se
+          marca como <strong className="label-caps text-[11px] text-ink">calma</strong>.
+        </p>
         <div className="pointer-coarse:hidden">
           <h2 className="label-caps mb-3 text-sm text-ink">Atajos de teclado</h2>
           <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-2">

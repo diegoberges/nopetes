@@ -5,7 +5,7 @@ import { useTrackContext } from '../state/TrackContext'
 import { raceStartOf } from '../state/trackReducer'
 import { useWeather, type WeatherStatus } from '../state/WeatherContext'
 import { WindArrow } from './WeatherBits'
-import { RELATIVE_WIND_COLOR, RELATIVE_WIND_LABEL, windText } from './weatherLabels'
+import { RELATIVE_WIND_COLOR, isCalm, windWord, windText } from './weatherLabels'
 
 /** Compact card shown on the map while hovering the route. */
 export function PointCard({ info }: Readonly<{ info: PointInfo }>) {
@@ -46,9 +46,11 @@ export function PointCard({ info }: Readonly<{ info: PointInfo }>) {
           <div className="flex items-center gap-1.5">
             <WindArrow from={w.windFrom} />
             <span className="font-mono tabular-nums">{windText(w.windSpeed, w.windFrom)}</span>
-            {w.relative && (
-              <span className={`ml-auto font-medium ${RELATIVE_WIND_COLOR[w.relative]}`}>
-                {RELATIVE_WIND_LABEL[w.relative]}
+            {windWord(w.relative, w.windSpeed) && (
+              <span
+                className={`ml-auto font-medium ${w.relative && !isCalm(w.windSpeed) ? RELATIVE_WIND_COLOR[w.relative] : 'text-gray-600'}`}
+              >
+                {windWord(w.relative, w.windSpeed)}
               </span>
             )}
           </div>

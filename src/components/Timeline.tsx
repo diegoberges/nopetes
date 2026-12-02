@@ -32,7 +32,7 @@ import { ShortcutsHelp } from './ShortcutsHelp'
 import { segmentClass } from './fieldStyles'
 import { ToolButton } from './ui'
 import { WindArrow } from './WeatherBits'
-import { RELATIVE_WIND_COLOR, RELATIVE_WIND_LABEL } from './weatherLabels'
+import { RELATIVE_WIND_COLOR, isCalm, windWord } from './weatherLabels'
 
 /** 6:00/km, used for new zones until the user sets a target pace. */
 const FALLBACK_ZONE_PACE_SEC_PER_KM = 360
@@ -444,9 +444,11 @@ function PointReadout({ info, grades }: Readonly<{ info: PointInfo; grades: numb
             <WindArrow from={w.windFrom} className="h-3 w-3" />
             <dd>
               {Math.round(w.windSpeed)} km/h
-              {w.relative && (
-                <span className={`ml-1 font-sans ${RELATIVE_WIND_COLOR[w.relative]}`}>
-                  {RELATIVE_WIND_LABEL[w.relative]}
+              {windWord(w.relative, w.windSpeed) && (
+                <span
+                  className={`ml-1 font-sans ${w.relative && !isCalm(w.windSpeed) ? RELATIVE_WIND_COLOR[w.relative] : 'text-gray-600'}`}
+                >
+                  {windWord(w.relative, w.windSpeed)}
                 </span>
               )}
             </dd>
@@ -457,10 +459,12 @@ function PointReadout({ info, grades }: Readonly<{ info: PointInfo; grades: numb
   )
 }
 
-const FIRST_STEPS: { title: string; text: string }[] = [
+const FIRST_STEPS: { title: string; text: string; pointerText?: string }[] = [
   {
     title: 'Carga la ruta',
-    text: 'Una ruta de Strava o un archivo .gpx: puedes soltarlo en cualquier parte de la página.',
+    text: 'Una ruta de Strava o un archivo .gpx.',
+    // Dropping a file only makes sense with a mouse.
+    pointerText: ' Puedes soltarlo en cualquier parte de la página.',
   },
   {
     title: 'Pon tu ritmo o tu tiempo',
@@ -487,7 +491,10 @@ function FirstSteps() {
               <span className="font-mono text-2xl leading-none font-bold text-ink">{i + 1}</span>
               <div>
                 <h2 className="label-caps text-sm text-ink">{step.title}</h2>
-                <p className="mt-0.5 text-xs leading-relaxed text-pretty text-gray-600">{step.text}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-pretty text-gray-600">
+                  {step.text}
+                  {step.pointerText && <span className="pointer-coarse:hidden">{step.pointerText}</span>}
+                </p>
               </div>
             </li>
           ))}
@@ -564,8 +571,8 @@ function SplitSelector({
   return (
     <fieldset className="label-caps flex items-center gap-1 text-[11px] text-gray-600">
       <legend className="sr-only">Intervalo de parciales</legend>
-      <span aria-hidden="true" className="max-sm:hidden">
-        Parciales cada
+      <span aria-hidden="true">
+        <span className="max-sm:hidden">Parciales </span>cada
       </span>
       <div className="flex">
         {SPLIT_OPTIONS.map((m) => {
