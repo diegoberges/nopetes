@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { formatElevation, formatPace, comparePace, PACE_COMPARISON_COLORS } from '../lib/pace'
 import { formatClock } from '../lib/plan'
-import { formatRowKm, milestoneText, passageText, planToText } from '../lib/planSheet'
+import { formatRowKm, passageText, planToText, rowMilestonesText } from '../lib/planSheet'
 import { buildTcxCourse, courseFileName, courseStart } from '../lib/tcx'
 import { segmentGrades } from '../lib/terrain'
 import { useIntakes } from '../lib/useIntakes'
@@ -290,7 +290,7 @@ function PrintSheet({ sheet, track }: Readonly<{ sheet: PlanSheet; track: Track 
                   {row.weather ? planWeatherText(row.weather) : '—'}
                 </td>
               )}
-              <td className="py-1 pl-2 font-sans">{row.milestones.map(milestoneText).join(' / ')}</td>
+              <td className="py-1 pl-2 font-sans">{rowMilestonesText(row)}</td>
             </tr>
           ))}
         </tbody>

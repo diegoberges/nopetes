@@ -6,6 +6,7 @@ import {
   defaultSplitMeters,
   formatClimb,
   milestoneText,
+  rowMilestonesText,
   planToText,
   waterSourceParts,
   waterSourceText,
@@ -248,5 +249,7 @@ describe('carbohydrate takes', () => {
     const km5 = rows.find((r) => r.distance === 5000)!
     expect(km5.milestones.map((m) => m.kind)).toEqual(['intake'])
     expect(km5.legPace).not.toBeNull()
+    expect(km5.split).toBe(true)
+    expect(rowMilestonesText(km5)).toBe('Parcial · Toma 1 · 30 g de hidratos')
   })
 })

@@ -314,6 +314,33 @@ function CompactAttribution() {
   return null
 }
 
+/** Keyboard and screen-reader tidying for Leaflet's own chrome: the map is one named stop, the
+ * zoom buttons speak Spanish, and the tile credits (links that change with the base map) are
+ * skipped by Tab, so the keyboard goes from the header to the feeds and the layers card. */
+function MapA11y() {
+  const map = useMap()
+  useEffect(() => {
+    const container = map.getContainer()
+    container.setAttribute('aria-label', 'Mapa de la ruta')
+    for (const [cls, label] of [
+      ['.leaflet-control-zoom-in', 'Acercar'],
+      ['.leaflet-control-zoom-out', 'Alejar'],
+    ]) {
+      const button = container.querySelector(cls)
+      button?.setAttribute('title', label)
+      button?.setAttribute('aria-label', label)
+    }
+    const credits = container.querySelector('.leaflet-control-attribution')
+    if (!credits) return
+    const skip = () => credits.querySelectorAll('a').forEach((a) => a.setAttribute('tabindex', '-1'))
+    skip()
+    const observer = new MutationObserver(skip)
+    observer.observe(credits, { childList: true, subtree: true })
+    return () => observer.disconnect()
+  }, [map])
+  return null
+}
+
 /** Before a route is loaded the map frames the Iberian Peninsula, where this app's races are. */
 const EMPTY_MAP_BOUNDS: [[number, number], [number, number]] = [
   [36.0, -9.4],
@@ -328,6 +355,7 @@ export function MapView() {
     <div className="relative isolate z-0 min-h-0 flex-1">
       <MapContainer bounds={EMPTY_MAP_BOUNDS} className="h-full w-full" scrollWheelZoom>
         <CompactAttribution />
+        <MapA11y />
         <InvalidateOnResize />
         <FollowHoverPoint />
         <BaseMap style={style} styleId={state.settings.mapStyle} />

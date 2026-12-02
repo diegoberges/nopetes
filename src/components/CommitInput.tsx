@@ -18,6 +18,7 @@ export function CommitInput<T>({
   invalidMessage = 'Valor no válido',
   variant = 'figure',
   fit = false,
+  messageSide = 'below',
   display,
   className = '',
   ...inputProps
@@ -34,6 +35,9 @@ export function CommitInput<T>({
   /** Size the field to what it holds (or its placeholder), so the dotted rule runs only as far
    * as the figure written on it. */
   fit?: boolean
+  /** Where the invalid message sits: under the field, or (from `sm`) to its left inside the
+   * header band, for a field on the edge of the map whose controls it would cover. */
+  messageSide?: 'below' | 'left'
   /** Drawn instead of the text while the field isn't being edited (the finish clock's LED
    * digits); the field itself stays on top, invisible, to be clicked or tabbed into. */
   display?: (text: string) => React.ReactNode
@@ -112,7 +116,15 @@ export function CommitInput<T>({
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') e.currentTarget.blur()
+          if (e.key === 'Enter') {
+            // An unreadable value keeps the focus, so it can be fixed (or Escape) right there.
+            if (draft !== null && parse(draft) === undefined) {
+              e.preventDefault()
+              setInvalid(true)
+              return
+            }
+            e.currentTarget.blur()
+          }
           if (e.key === 'Escape') {
             e.stopPropagation()
             cancelledRef.current = true
@@ -124,7 +136,9 @@ export function CommitInput<T>({
         <span
           id={messageId}
           role="alert"
-          className="absolute top-full left-0 z-[1200] mt-1.5 border border-tape bg-white px-1.5 py-1 text-[11px] leading-snug whitespace-nowrap text-tape"
+          className={`absolute top-full left-0 z-[1200] mt-1.5 border border-tape bg-white px-1.5 py-1 text-[11px] leading-snug whitespace-nowrap text-tape ${
+            messageSide === 'left' ? 'sm:top-0 sm:right-full sm:left-auto sm:mt-0 sm:mr-3' : ''
+          }`}
         >
           {typeof invalidMessage === 'function' ? invalidMessage(draft ?? '') : invalidMessage}
           {kept && <span className="block text-gray-600">Mientras tanto se usa {kept}</span>}
