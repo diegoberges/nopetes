@@ -80,7 +80,7 @@ describe('trackReducer', () => {
     s = trackReducer(s, { type: 'SET_NUTRITION', patch: { everyMin: 60 } })
     expect(s.settings).toEqual({
       mapStyle: 'trail',
-      mapLayers: { relief: true, fountains: false, peaks: true, wind: true, weather: true },
+      mapLayers: { relief: true, fountains: false, peaks: true, intakes: true, wind: true, weather: true },
       globalPaceSecPerKm: 330,
       terrainAdjust: false,
       raceDate: '2026-12-06',

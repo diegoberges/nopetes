@@ -68,6 +68,8 @@ export interface MapLayers {
   relief: boolean
   fountains: boolean
   peaks: boolean
+  /** The nutrition takes (gels and salt) along the route. */
+  intakes: boolean
   wind: boolean
   /** Temperature and humidity next to each wind arrow. */
   weather: boolean

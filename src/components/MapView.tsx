@@ -21,6 +21,7 @@ import { ImportPanel } from './ImportPanel'
 import { UndoToast } from './UndoToast'
 import { PointCard } from './PointCard'
 import { PoiMarkers } from './PoiMarkers'
+import { IntakeMarkers } from './IntakeMarkers'
 import { WindArrows } from './WindArrows'
 import { WindLegend } from './WindLegend'
 import { usePointInfo } from '../lib/usePointInfo'
@@ -379,6 +380,7 @@ export function MapView() {
         <RoutePolyline />
         <WindArrows />
         <PoiMarkers />
+        <IntakeMarkers />
         <HoverPositionMarker />
         <FeedMarkerPins />
       </MapContainer>
