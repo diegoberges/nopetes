@@ -6,6 +6,7 @@ import { usePois, type PoisStatus } from '../lib/usePois'
 import { useTrackContext } from '../state/TrackContext'
 import type { MapLayerId, MapStyleId } from '../types/track'
 import { segmentClass } from './fieldStyles'
+import { GRADE_BANDS } from './gradeColors'
 import { CloseButton } from './icons'
 import { WindSwatch } from './WindLegend'
 
@@ -106,6 +107,7 @@ export function MapLayersCard() {
                 className="h-3.5 w-3.5 rounded-none border-ink accent-ink"
               />
               {l.label}
+              {phone && l.id === 'relief' && <GradeKey />}
               {/* On a phone the map has no room for the wind legend: its key sits here. */}
               {phone && l.id === 'wind' && (
                 <span className="ml-auto flex items-center gap-2 text-[11px] font-normal tracking-normal normal-case text-gray-600">
@@ -194,4 +196,24 @@ function PoisStatusNote({ status, onRetry }: Readonly<{ status: PoisStatus; onRe
     )
   }
   return null
+}
+
+/** On a phone the profile toolbar has no room for the grade legend: its key sits here. */
+function GradeKey() {
+  return (
+    <span className="ml-auto flex items-center gap-1.5 text-[11px] font-normal tracking-normal normal-case text-gray-600">
+      bajada
+      <span className="flex overflow-hidden ring-1 ring-black/5" aria-label="Pendiente">
+        {GRADE_BANDS.map((band) => (
+          <span
+            key={band.label}
+            title={band.label}
+            className="h-2.5 w-3"
+            style={{ background: band.color }}
+          />
+        ))}
+      </span>
+      subida
+    </span>
+  )
 }

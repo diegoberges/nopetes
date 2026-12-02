@@ -105,18 +105,20 @@ export function buildPlanRows({
     })
     stops.push({ distance: clamp(z.endDistanceMeters, 0, total), milestone: { kind: 'zone-end', id: z.id } })
   }
-  for (const w of waterSources) {
-    stops.push({
-      distance: clamp(w.distance, 0, total),
-      milestone: { kind: 'water-source', id: w.id, name: w.name, offset: w.offset },
-    })
-  }
+  // Splits make way only for the plan's own milestones: a nearby fountain never absorbs a
+  // split, so showing fountains leaves every plan row (and its leg) as it was.
   const milestoneDistances = stops.map((s) => s.distance)
   for (let d = splitEveryMeters; d < total; d += splitEveryMeters) {
     if (milestoneDistances.some((m) => Math.abs(m - d) < mergeWithinMeters)) continue
     stops.push({ distance: d, milestone: null })
   }
 
+  for (const w of waterSources) {
+    stops.push({
+      distance: clamp(w.distance, 0, total),
+      milestone: { kind: 'water-source', id: w.id, name: w.name, offset: w.offset },
+    })
+  }
   // Group stops at the same spot (within a metre) into one row.
   stops.sort((a, b) => a.distance - b.distance)
   const grouped: { distance: number; milestones: PlanMilestone[] }[] = []

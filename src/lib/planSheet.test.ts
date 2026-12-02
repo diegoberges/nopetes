@@ -205,3 +205,16 @@ describe('legs ignore water rows', () => {
     expect([water.legPace, water.gain, water.loss]).toEqual([null, 0, 0])
   })
 })
+
+describe('fountains never reshape the plan', () => {
+  it('keeps the split rows a fountain sits next to', () => {
+    const base = { points: track(12000), total: 12000, zones: [], markers: [], etaAt, splitEveryMeters: 5000 }
+    const plan = (rows: ReturnType<typeof buildPlanRows>) =>
+      rows.filter((r) => !r.milestones.every((m) => m.kind === 'water-source') || r.milestones.length === 0)
+    const without = buildPlanRows(base)
+    const withWater = buildPlanRows({ ...base, waterSources: [{ id: 'w', distance: 5080, offset: 40 }] })
+    expect(plan(withWater).map((r) => [r.distance, r.legPace, r.gain])).toEqual(
+      without.map((r) => [r.distance, r.legPace, r.gain]),
+    )
+  })
+})

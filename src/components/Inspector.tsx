@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom'
 import { useMediaQuery } from '../lib/useMediaQuery'
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import {
   comparePace,
   formatKm,
@@ -10,7 +10,7 @@ import {
   parsePaceInput,
 } from '../lib/pace'
 import { formatClock } from '../lib/plan'
-import { passageText } from '../lib/planSheet'
+import { formatRowKm, passageText, waterSourceParts } from '../lib/planSheet'
 import { poiLabel } from '../lib/pois'
 import { usePlan } from '../lib/usePlan'
 import { usePois } from '../lib/usePois'
@@ -72,6 +72,15 @@ function Panel({
   children: ReactNode
 }) {
   const { dispatch } = useTrackContext()
+  // Focus goes back where it came from (the plan row or pin that opened the panel) when the
+  // panel closes and would otherwise drop focus on the page.
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    return () => {
+      const lost = !document.activeElement || document.activeElement === document.body
+      if (lost && opener?.isConnected) opener.focus()
+    }
+  }, [])
   // On a phone the sheet leaves the map (whose stacking context keeps Leaflet's layers in) so
   // it can sit over the band below.
   const docked = useMediaQuery('(max-width: 639px)')
@@ -355,7 +364,7 @@ function WaterSourceInspector({ id }: Readonly<{ id: string }>) {
       <dl className="grid grid-cols-2 gap-3">
         <div>
           <dt className="label-caps text-[11px] text-gray-600">Km</dt>
-          <dd className="font-mono text-base font-semibold text-ink">{formatKm(poi.distance / 1000)}</dd>
+          <dd className="font-mono text-base font-semibold text-ink">{formatRowKm(poi.distance)}</dd>
         </div>
         <div>
           <dt className="label-caps text-[11px] text-gray-600">
@@ -365,7 +374,10 @@ function WaterSourceInspector({ id }: Readonly<{ id: string }>) {
         </div>
       </dl>
       <p className="text-xs text-gray-600">
-        A {poi.offset} m de la ruta. Según OpenStreetMap: comprueba que corre antes de contar con ella.
+        {waterSourceParts(poi).where
+          ? `${capitalize(waterSourceParts(poi).where.slice(1, -1))} de la ruta.`
+          : 'En la ruta.'}{' '}
+        Según OpenStreetMap: comprueba que corre antes de contar con ella.
       </p>
       <button
         type="button"
@@ -386,4 +398,8 @@ function WaterSourceInspector({ id }: Readonly<{ id: string }>) {
       </button>
     </Panel>
   )
+}
+
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
 }

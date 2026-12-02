@@ -43,7 +43,7 @@ const SECTION_CLASS = 'flex shrink-0 flex-col border-t border-ink bg-board'
  * built, the Plan tab leaves the map a strip that follows the row you touch. */
 const BAND_HEIGHT = {
   profile: 'h-[clamp(260px,46dvh,420px)] sm:h-[clamp(220px,34vh,340px)]',
-  plan: 'h-[clamp(300px,calc(100dvh-280px),760px)] sm:h-[clamp(260px,40vh,440px)]',
+  plan: 'h-[clamp(300px,calc(100dvh-330px),760px)] sm:h-[clamp(260px,40vh,440px)]',
 }
 
 /** Grade colours at rest on the profile: soft enough that the pace zones lead. */
@@ -215,7 +215,13 @@ export function Timeline() {
 
   return (
     <section className={`${SECTION_CLASS} ${BAND_HEIGHT[view]}`}>
-      <div className="flex min-h-12 flex-wrap items-center gap-2 border-b border-gray-200 px-3 py-1.5 sm:px-5">
+      {/* On a phone the Perfil toolbar is one row that scrolls sideways, so the profile keeps its
+          height; the Plan toolbar wraps, so "Exportar a Garmin" is always in view. */}
+      <div
+        className={`flex min-h-12 items-center gap-2 border-b border-gray-200 px-3 py-1.5 sm:flex-wrap sm:px-5 ${
+          view === 'plan' ? 'flex-wrap' : 'max-sm:overflow-x-auto max-sm:whitespace-nowrap'
+        }`}
+      >
         <BandTabs view={view} onChange={showView} />
         {view === 'plan' ? (
           <>
@@ -558,7 +564,9 @@ function SplitSelector({
   return (
     <fieldset className="label-caps flex items-center gap-1 text-[11px] text-gray-600">
       <legend className="sr-only">Intervalo de parciales</legend>
-      <span aria-hidden="true">Parciales cada</span>
+      <span aria-hidden="true" className="max-sm:hidden">
+        Parciales cada
+      </span>
       <div className="flex">
         {SPLIT_OPTIONS.map((m) => {
           const active = m === value
@@ -590,7 +598,7 @@ function formatGrade(grade: number): string {
 /** Key for the grade colours: every band labelled on wide screens; on narrow ones a compact
  * strip read from "bajada" to "subida" (each swatch still names its range on hover and to
  * screen readers), so the colours are never left without a key. */
-function GradeLegend() {
+export function GradeLegend() {
   return (
     <>
       <div className="ml-1 hidden items-center gap-2 text-[11px] text-gray-500 lg:flex">
@@ -607,7 +615,7 @@ function GradeLegend() {
           ))}
         </ul>
       </div>
-      <div className="flex items-center gap-1.5 text-[11px] text-gray-600 lg:hidden">
+      <div className="flex items-center gap-1.5 text-[11px] text-gray-600 max-sm:hidden lg:hidden">
         <span>bajada</span>
         <ul className="flex overflow-hidden rounded-sm ring-1 ring-black/5" aria-label="Pendiente">
           {GRADE_BANDS.map((band) => (
