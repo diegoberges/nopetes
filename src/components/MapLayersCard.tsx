@@ -16,7 +16,6 @@ const LAYERS: { id: MapLayerId; label: string; group: string }[] = [
   { id: 'relief', label: 'Relieve', group: 'Terreno' },
   { id: 'fountains', label: 'Fuentes', group: 'Puntos' },
   { id: 'peaks', label: 'Cumbres y collados', group: 'Puntos' },
-  { id: 'shelters', label: 'Refugios', group: 'Puntos' },
   { id: 'wind', label: 'Viento', group: 'Tiempo a tu paso' },
   { id: 'weather', label: 'Temperatura y humedad', group: 'Tiempo a tu paso' },
 ]
@@ -186,7 +185,7 @@ export function MapLayersCard() {
   )
 }
 
-/** Water, summits and shelters come from OpenStreetMap's public servers, which can take a
+/** Water and summits come from OpenStreetMap's public servers, which can take a
  * while or be full: the card says so instead of leaving the map silently empty. */
 function PoisStatusNote({ status, onRetry }: Readonly<{ status: PoisStatus; onRetry: () => void }>) {
   if (status === 'loading') return <span className="normal-case tracking-normal">buscando…</span>

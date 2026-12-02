@@ -3,7 +3,7 @@ import { haversineMeters } from './geo'
 
 /** Points of interest along the route, from OpenStreetMap: where to drink, and the summits and
  * passes you cross. */
-export type PoiKind = 'water' | 'peak' | 'pass' | 'shelter'
+export type PoiKind = 'water' | 'peak' | 'pass'
 
 export interface Poi {
   id: string
@@ -20,7 +20,7 @@ export interface Poi {
 }
 
 /** How far from the route each kind still counts as "on the way". */
-export const POI_MAX_OFFSET: Record<PoiKind, number> = { water: 150, peak: 250, pass: 150, shelter: 300 }
+export const POI_MAX_OFFSET: Record<PoiKind, number> = { water: 150, peak: 250, pass: 150 }
 
 /** Water sources this close to a planned drink are already covered by it. */
 const WATER_NEAR_FEED_METERS = 100
@@ -56,9 +56,6 @@ export function overpassQuery(points: TrackPoint[], marginDeg = 0.004): string {
     '["natural"="peak"]',
     '["natural"="saddle"]',
     '["mountain_pass"="yes"]',
-    '["tourism"="alpine_hut"]',
-    '["tourism"="wilderness_hut"]',
-    '["amenity"="shelter"]',
   ]
   return `[out:json][timeout:25];(${filters.map((f) => `node${f}(${bbox});`).join('')});out body;`
 }
@@ -75,9 +72,6 @@ function kindOf(tags: Record<string, string>): PoiKind | null {
   }
   if (tags.natural === 'peak') return 'peak'
   if (tags.natural === 'saddle' || tags.mountain_pass === 'yes') return 'pass'
-  if (tags.tourism === 'alpine_hut' || tags.tourism === 'wilderness_hut' || tags.amenity === 'shelter') {
-    return 'shelter'
-  }
   return null
 }
 
@@ -135,5 +129,5 @@ function nearestPoint(points: TrackPoint[], lat: number, lon: number): { index: 
 /** "Fuente del Pino", "Fuente", "Manantial"... the label for a POI. */
 export function poiLabel(poi: Poi): string {
   if (poi.name) return poi.name
-  return { water: 'Fuente', peak: 'Cumbre', pass: 'Collado', shelter: 'Refugio' }[poi.kind]
+  return { water: 'Fuente', peak: 'Cumbre', pass: 'Collado' }[poi.kind]
 }

@@ -76,13 +76,16 @@ describe('trackReducer', () => {
     s = trackReducer(s, { type: 'SET_RACE_TIME', raceTime: '08:30' })
     s = trackReducer(s, { type: 'SET_TERRAIN_ADJUST', enabled: false })
     s = trackReducer(s, { type: 'SET_MAP_LAYER', layer: 'fountains', on: false })
+    s = trackReducer(s, { type: 'SET_NUTRITION', patch: { carbsPerHour: 60 } })
+    s = trackReducer(s, { type: 'SET_NUTRITION', patch: { everyMin: 60 } })
     expect(s.settings).toEqual({
       mapStyle: 'trail',
-      mapLayers: { relief: true, fountains: false, peaks: true, shelters: true, wind: true, weather: true },
+      mapLayers: { relief: true, fountains: false, peaks: true, wind: true, weather: true },
       globalPaceSecPerKm: 330,
       terrainAdjust: false,
       raceDate: '2026-12-06',
       raceTime: '08:30',
+      nutrition: { carbsPerHour: 60, everyMin: 60, saltEveryHour: false },
     })
     expect(raceStartOf(s.settings)).toBe('2026-12-06T08:30')
   })

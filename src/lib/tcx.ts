@@ -13,6 +13,8 @@ export interface TcxInput {
   points: TrackPoint[]
   zones: PaceZone[]
   markers: FeedMarker[]
+  /** Carbohydrate takes, sent as Food course points ("Toma 30g"). */
+  intakes?: { distance: number; grams: number; salt: boolean }[]
   /** Planned elapsed seconds at a distance; must be defined for the whole course. */
   etaAt: (distance: number) => number | null
   /** Start of the race as a Date (timestamps only matter relative to it on the watch). */
@@ -29,7 +31,15 @@ interface CoursePoint {
 /** A Garmin TCX course: the route with a planned time at every point (so the watch can race
  * against the plan) and course points for each feed and the start and end of each pace zone.
  * Returns null when the plan can't be timed (no target pace). */
-export function buildTcxCourse({ name, points, zones, markers, etaAt, start }: TcxInput): string | null {
+export function buildTcxCourse({
+  name,
+  points,
+  zones,
+  markers,
+  intakes = [],
+  etaAt,
+  start,
+}: TcxInput): string | null {
   if (points.length < 2) return null
   const total = points[points.length - 1].distance
   const totalSeconds = etaAt(total)
@@ -59,6 +69,15 @@ export function buildTcxCourse({ name, points, zones, markers, etaAt, start }: T
       type: m.type === 'food' ? 'Food' : 'Water',
       notes: m.label ? (m.type === 'food' ? 'Comida' : 'Agua') : undefined,
     })),
+    ...intakes.map((t): CoursePoint => {
+      const what = [t.grams > 0 && `${t.grams} g de hidratos`, t.salt && '1 pastilla de sal'].filter(Boolean)
+      return {
+        distance: t.distance,
+        name: t.grams > 0 ? `Toma ${t.grams}g${t.salt ? '+S' : ''}` : 'Sal',
+        type: 'Food',
+        notes: what.join(' + '),
+      }
+    }),
     ...zones.flatMap((z): CoursePoint[] => [
       {
         distance: z.startDistanceMeters,

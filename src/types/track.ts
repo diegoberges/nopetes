@@ -1,3 +1,5 @@
+import type { NutritionPlan } from '../lib/nutrition'
+
 /** A single point of a track, after it has gone through the shared build pipeline
  * (haversine distance + elevation smoothing) — see `src/lib/geo.ts`. */
 export interface TrackPoint {
@@ -56,6 +58,8 @@ export interface AppSettings {
   mapStyle: MapStyleId
   /** What the map shows on top of the base tiles. */
   mapLayers: MapLayers
+  /** Carbohydrate strategy: the takes follow the plan's clock. */
+  nutrition: NutritionPlan
 }
 
 /** Map overlays the runner can switch on and off from the map's layers card. */
@@ -64,7 +68,6 @@ export interface MapLayers {
   relief: boolean
   fountains: boolean
   peaks: boolean
-  shelters: boolean
   wind: boolean
   /** Temperature and humidity next to each wind arrow. */
   weather: boolean

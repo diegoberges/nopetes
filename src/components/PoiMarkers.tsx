@@ -8,8 +8,8 @@ import { useTrackContext } from '../state/TrackContext'
 import { poiLayerOn, poiSvg } from './poiMarks'
 
 /** Fixed size scale, the same on map and profile: planned feeds (22-30px, FeedMarkerPins) >
- * summits, passes and shelters (14px) > fountains (11px on a 16px disc). */
-const SIZE: Record<PoiKind, number> = { water: 11, peak: 14, pass: 14, shelter: 14 }
+ * summits and passes (14px) > fountains (11px on a 16px disc). */
+const SIZE: Record<PoiKind, number> = { water: 11, peak: 14, pass: 14 }
 
 function poiIcon(kind: PoiKind, selected = false): L.DivIcon {
   const size = SIZE[kind]
@@ -26,7 +26,7 @@ function poiIcon(kind: PoiKind, selected = false): L.DivIcon {
   return L.divIcon({ html, className: '', iconSize: [box, box], iconAnchor: [box / 2, box / 2] })
 }
 
-/** Water sources, summits, passes and shelters along the route, from OpenStreetMap. Hover for
+/** Water sources, summits and passes along the route, from OpenStreetMap. Hover for
  * the name; a water source opens in the inspector, which can add it to the plan as a drink. */
 export function PoiMarkers() {
   const { pois } = usePois()
@@ -39,7 +39,6 @@ export function PoiMarkers() {
       water: poiIcon('water'),
       peak: poiIcon('peak'),
       pass: poiIcon('pass'),
-      shelter: poiIcon('shelter'),
     }),
     [],
   )
