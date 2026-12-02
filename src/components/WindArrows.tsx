@@ -1,6 +1,8 @@
 import L from 'leaflet'
 import { useMemo, useState } from 'react'
-import { Marker, useMapEvents } from 'react-leaflet'
+import { Marker, Polyline, useMapEvents } from 'react-leaflet'
+import { interpolateAtDistance } from '../lib/geo'
+import type { TrackPoint } from '../types/track'
 import { formatClock } from '../lib/plan'
 import { useWindAlongRoute, type WindPoint } from '../lib/useWindAlongRoute'
 import { useTrackContext } from '../state/TrackContext'
@@ -62,7 +64,8 @@ function arrowTitle(p: WindPoint): string {
 
 /** One arrow per km along the route showing the wind the runner will meet there, at their
  * expected passage time: pointing where it blows, colored by how it hits (head/tail/cross)
- * and sized by its strength. */
+ * and sized by its strength. Hovering (or tapping) a disc paints, under the route and in its
+ * colour, the stretch its figures stand for. */
 export function WindArrows() {
   const points = useWindAlongRoute()
   const { state } = useTrackContext()
@@ -82,21 +85,64 @@ export function WindArrows() {
     return kept.map((k) => k.p)
   }, [points, zoom, map])
   const feeds = state.markers.map((m) => m.distanceMeters)
+  // The disc under the pointer (by its distance) and the stretch its sample stands for: half way
+  // to the samples before and after it, the same split the profile's wind lane uses.
+  const [hovered, setHovered] = useState<number | null>(null)
+  const span = useMemo(() => {
+    const track = state.track
+    if (hovered === null || !track) return null
+    const i = points.findIndex((q) => q.distance === hovered)
+    if (i < 0) return null
+    const p = points[i]
+    const from = i === 0 ? 0 : (points[i - 1].distance + p.distance) / 2
+    const to = i === points.length - 1 ? track.totalDistanceMeters : (p.distance + points[i + 1].distance) / 2
+    return { positions: routeBetween(track.points, from, to), color: windHex(p.relative, p.windSpeed) }
+  }, [hovered, points, state.track])
 
   if (!wind) return null
 
   return (
     <>
+      {/* The stretch the hovered disc's figures stand for, painted in its wind colour under
+          the route (sent to the back of the overlay layer as soon as it is added). */}
+      {span && (
+        <Polyline
+          key={`${span.color}-${span.positions.length}-${span.positions[0]?.join()}`}
+          positions={span.positions}
+          pathOptions={{ color: span.color, weight: 20, opacity: 0.55, lineCap: 'round', lineJoin: 'round' }}
+          interactive={false}
+          eventHandlers={{ add: (e) => (e.target as L.Polyline).bringToBack() }}
+        />
+      )}
       {visible.map((p) => (
         <Marker
           key={p.distance}
           position={[p.lat, p.lon]}
           icon={arrowIcon(p, weather && tagged(p, feeds))}
-          interactive={false}
           keyboard={false}
           title={arrowTitle(p)}
+          eventHandlers={{
+            mouseover: () => setHovered(p.distance),
+            mouseout: () => setHovered(null),
+            // On touch there is no hover: a tap shows the stretch, another tap hides it.
+            click: () => setHovered((d) => (d === p.distance ? null : p.distance)),
+          }}
         />
       ))}
     </>
   )
+}
+
+/** The route between two distances, as map positions (ends interpolated). */
+function routeBetween(points: TrackPoint[], from: number, to: number): [number, number][] {
+  const start = interpolateAtDistance(points, from)
+  const end = interpolateAtDistance(points, to)
+  const inner = points
+    .filter((q) => q.distance > from && q.distance < to)
+    .map((q): [number, number] => [q.lat, q.lon])
+  return [
+    ...(start ? [[start.lat, start.lon] as [number, number]] : []),
+    ...inner,
+    ...(end ? [[end.lat, end.lon] as [number, number]] : []),
+  ]
 }
