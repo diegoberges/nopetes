@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { usePois, type PoisStatus } from '../lib/usePois'
 import { formatClock } from '../lib/plan'
 import { formatClimb, formatRowKm, passageText, waterSourceParts, type PlanMilestone } from '../lib/planSheet'
-import { usePlanSheet, type PlanSheetRow, type RowWeather } from '../lib/usePlanSheet'
+import { usePlanSheet, type RowWeather } from '../lib/usePlanSheet'
 import { comparePace, formatPace, PACE_COMPARISON_COLORS } from '../lib/pace'
 import { useTrackContext } from '../state/TrackContext'
 import type { Selection } from '../types/track'
@@ -29,7 +29,6 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
   if (!sheet) return null
 
   const { rows, raceStart, showWeather, weatherLoading, untimed } = sheet
-  const legLayout = layoutLegs(rows)
   const hover = state.hoverDistanceMeters
   const selection = state.ui.selection
   const selectedIndex = rows.findIndex((r) => {
@@ -118,7 +117,6 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
           </thead>
           <tbody className="font-mono tabular-nums">
             {rows.map((row, i) => {
-              const leg = legLayout[i]
               const target = selectableOf(row.milestones)
               const selected = Boolean(target && selection && target.id === selection.id)
               // A row that only marks nearby water isn't part of the plan: it reads quieter.
@@ -179,48 +177,16 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
                       {row.eta === null ? '—' : formatClock(row.eta)}
                     </Td>
                   )}
-                  {/* A leg's figures belong between two placards, not on either: they sit on the
-                      rule above the row that ends the leg. When fountains sit inside the leg,
-                      the figures span those rows with a thin bracket, so they plainly cover the
-                      whole stretch. */}
-                  {leg.kind === 'rule' && (
-                    <>
-                      <Td className="hidden text-right align-top sm:table-cell">
-                        {row.legPace !== null && <Leg>{formatPace(row.legPace)}</Leg>}
-                      </Td>
-                      <Td className="pr-4 text-right align-top">
-                        {(Math.round(row.gain) !== 0 || Math.round(row.loss) !== 0) && (
-                          <Leg>
-                            <Climb gain={row.gain} loss={row.loss} />
-                          </Leg>
-                        )}
-                      </Td>
-                    </>
-                  )}
-                  {leg.kind === 'blank' && (
-                    <>
-                      <Td className="hidden sm:table-cell">{null}</Td>
-                      <Td className="pr-4">{null}</Td>
-                    </>
-                  )}
-                  {leg.kind === 'span' && (
-                    <>
-                      <td
-                        rowSpan={leg.rows}
-                        className="hidden border-b border-gray-200 px-2 text-right align-middle shadow-[inset_1.5px_0_0_var(--color-gray-400)] sm:table-cell"
-                      >
-                        {leg.end.legPace !== null && <SpanLeg>{formatPace(leg.end.legPace)}</SpanLeg>}
-                      </td>
-                      <td
-                        rowSpan={leg.rows}
-                        className="border-b border-gray-200 pr-4 pl-2 text-right align-middle"
-                      >
-                        <SpanLeg>
-                          <Climb gain={leg.end.gain} loss={leg.end.loss} />
-                        </SpanLeg>
-                      </td>
-                    </>
-                  )}
+                  {/* Like a splits table: each row shows the leg that ends at it, the stretch
+                      run to get here. Fountain rows have no leg of their own. */}
+                  <Td className="hidden text-right text-gray-700 sm:table-cell">
+                    {row.legPace !== null && formatPace(row.legPace)}
+                  </Td>
+                  <Td className="pr-4 text-right">
+                    {(Math.round(row.gain) !== 0 || Math.round(row.loss) !== 0) && (
+                      <Climb gain={row.gain} loss={row.loss} />
+                    )}
+                  </Td>
                   {showWeather && (
                     <Td className="hidden pr-4 pl-6 sm:table-cell">
                       <WeatherCell weather={row.weather} loading={weatherLoading} />
@@ -377,53 +343,6 @@ function FountainsToggle({
       />
       Fuentes cercanas ({count})
     </label>
-  )
-}
-
-/** A leg figure riding on the rule between two rows: centred on the line, with the board
- * colour behind it so the rule breaks around it like a label on a cord. */
-/** Leg figures spanning fountain rows: centred on the whole stretch; the cells draw a thin
- * bracket down their outer sides so the fountains read as inside it. */
-function SpanLeg({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <span className="inline-flex items-center text-[12px] leading-none text-gray-700">{children}</span>
-}
-
-/** rule: figures on the rule above · span: one cell over the fountain rows · covered: under a
- * span, no cells · blank: the plan row ending a spanned leg, empty cells. */
-type LegCell =
-  | { kind: 'rule' }
-  | { kind: 'span'; rows: number; end: PlanSheetRow }
-  | { kind: 'covered' }
-  | { kind: 'blank' }
-
-/** Where each row's leg cells go. A plan row right after another plan row shows its leg on the
- * rule above it; fountain rows inside a leg get one cell spanning them all (on the first) that
- * shows the leg ending at the next plan row, whose own cells then stay empty. */
-function layoutLegs(rows: PlanSheetRow[]): LegCell[] {
-  const isWater = (r: PlanSheetRow) =>
-    r.milestones.length > 0 && r.milestones.every((m) => m.kind === 'water-source')
-  const out: LegCell[] = []
-  for (let i = 0; i < rows.length; i++) {
-    if (!isWater(rows[i])) {
-      out.push(i > 0 && isWater(rows[i - 1]) ? { kind: 'blank' } : { kind: 'rule' })
-      continue
-    }
-    if (i > 0 && isWater(rows[i - 1])) {
-      out.push({ kind: 'covered' })
-      continue
-    }
-    let j = i
-    while (j < rows.length && isWater(rows[j])) j++
-    out.push(j < rows.length ? { kind: 'span', rows: j - i, end: rows[j] } : { kind: 'rule' })
-  }
-  return out
-}
-
-function Leg({ children }: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <span className="relative z-[1] inline-block -translate-y-[calc(50%+0.5rem)] bg-board px-1.5 text-[12px] leading-none text-gray-700">
-      {children}
-    </span>
   )
 }
 

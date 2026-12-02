@@ -38,8 +38,8 @@ export function ShortcutsHelp() {
         </p>
         <h2 className="label-caps mb-2 text-sm text-ink">La hoja</h2>
         <p className="mb-4 leading-relaxed">
-          Cada fila es un punto: km, hora de paso e hito. Entre dos filas, sobre la línea, van el ritmo y el
-          desnivel del tramo que las une. Las{' '}
+          Cada fila es un punto: km, hora de paso e hito, con el ritmo y el desnivel del tramo que lleva hasta
+          él desde la fila anterior. Las{' '}
           <strong className="label-caps text-[11px] text-ink">fuentes cercanas</strong> salen de
           OpenStreetMap: no forman parte del plan ni cambian sus números hasta que las añades como agua.
         </p>
