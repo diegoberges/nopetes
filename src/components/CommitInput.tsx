@@ -82,17 +82,20 @@ export function CommitInput<T>({
     <span className={`relative ${fit ? 'inline-grid' : 'block'} ${className}`}>
       {/* A fitted field takes its width from an invisible copy of its text in the same type, so
           the dotted rule runs exactly as far as the figure (or the placeholder when empty). */}
-      {showDisplay && display && (
+      {/* A field with a readout (the finish clock) keeps the readout's box while it is edited
+          (the readout just turns invisible and the field takes its place inside it), so the
+          cell never jumps between the two. */}
+      {display && (
         <span
           aria-hidden="true"
           className={`col-start-1 row-start-1 border-b-[1.5px] border-dotted pb-0.5 ${
             variant === 'clock' ? 'border-clock/70 text-clock' : 'border-ink/70 text-ink'
-          } ${FIELD_VARIANT[variant]}`}
+          } ${FIELD_VARIANT[variant]} ${showDisplay ? '' : 'invisible'}`}
         >
-          {display(shown)}
+          {display(format(value))}
         </span>
       )}
-      {fit && !showDisplay && (
+      {fit && !display && (
         <span
           aria-hidden="true"
           className={`invisible col-start-1 row-start-1 pr-1 whitespace-pre ${FIELD_VARIANT[variant]}`}
@@ -107,9 +110,9 @@ export function CommitInput<T>({
         {...inputProps}
         // A fitted field must not push the column wider than its text (inputs default to ~20ch).
         size={fit ? 1 : inputProps.size}
-        className={`${fieldClass(variant, invalid)} ${fit ? 'col-start-1 row-start-1' : ''} ${
-          showDisplay ? 'opacity-0' : ''
-        }`}
+        className={`${fieldClass(variant, invalid)} ${
+          display ? 'absolute inset-0 h-full' : fit ? 'col-start-1 row-start-1' : ''
+        } ${showDisplay ? 'opacity-0' : ''}`}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? messageId : undefined}
         value={shown}
