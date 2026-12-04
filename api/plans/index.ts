@@ -8,9 +8,11 @@ import {
   validateCreatePlanBody,
   type PlanRow,
 } from '../_lib/plans.js'
+import { rejectCrossSiteRequest } from '../_lib/session.js'
 import { getSupabaseAdmin } from '../_lib/supabase.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (rejectCrossSiteRequest(req, res)) return
   const userId = await requireAuthenticatedUser(req, res)
   if (!userId) return
 

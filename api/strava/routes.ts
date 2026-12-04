@@ -1,7 +1,9 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
+import { rejectCrossSiteRequest } from '../_lib/session.js'
 import { fetchAthlete, fetchAthleteRoutes, getValidSession } from '../_lib/strava.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (rejectCrossSiteRequest(req, res)) return
   const session = await getValidSession(req, res)
   if (!session) {
     res.status(401).json({ error: 'not_connected' })

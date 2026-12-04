@@ -15,9 +15,25 @@ export interface StravaSession {
   scope?: string
 }
 
-const SESSION_COOKIE_NAME = 'app_session'
+const HOST_SESSION_COOKIE_NAME = '__Host-app_session'
+const LEGACY_SESSION_COOKIE_NAME = 'app_session'
 const CONNECTED_FLAG_COOKIE_NAME = 'strava_connected'
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30 // 30 days
+
+function sessionCookieName(isProd: boolean): string {
+  // __Host- requires Secure + Path=/ + no Domain; use it in production and fall back in HTTP dev.
+  return isProd ? HOST_SESSION_COOKIE_NAME : LEGACY_SESSION_COOKIE_NAME
+}
+
+/** Rejects cross-site requests to internal API endpoints using Fetch Metadata before auth/DB. */
+export function rejectCrossSiteRequest(req: VercelRequest, res: VercelResponse): boolean {
+  res.setHeader('Vary', 'Sec-Fetch-Dest, Sec-Fetch-Mode, Sec-Fetch-Site')
+  const raw = req.headers['sec-fetch-site']
+  const site = Array.isArray(raw) ? raw[0] : raw
+  if (!site || site === 'same-origin' || site === 'none') return false
+  res.status(403).json({ error: 'forbidden_cross_site' })
+  return true
+}
 
 function sessionPassword(): string {
   const secret = process.env.SESSION_SECRET
@@ -31,7 +47,7 @@ function sessionPassword(): string {
 
 export async function readSession(req: VercelRequest): Promise<StravaSession | null> {
   const cookies = parseCookie(req.headers.cookie ?? '')
-  const seal = cookies[SESSION_COOKIE_NAME]
+  const seal = cookies[HOST_SESSION_COOKIE_NAME] ?? cookies[LEGACY_SESSION_COOKIE_NAME]
   if (!seal) return null
   try {
     const data = await unsealData<StravaSession>(seal, { password: sessionPassword() })
@@ -48,7 +64,7 @@ export async function writeSession(res: VercelResponse, session: StravaSession):
   appendSetCookie(
     res,
     stringifySetCookie({
-      name: SESSION_COOKIE_NAME,
+      name: sessionCookieName(isProd),
       value: seal,
       httpOnly: true,
       secure: isProd,
@@ -57,6 +73,21 @@ export async function writeSession(res: VercelResponse, session: StravaSession):
       maxAge: SESSION_MAX_AGE_SECONDS,
     }),
   )
+  if (isProd) {
+    // Expire any pre-migration cookie name once upgraded to __Host-app_session.
+    appendSetCookie(
+      res,
+      stringifySetCookie({
+        name: LEGACY_SESSION_COOKIE_NAME,
+        value: '',
+        httpOnly: true,
+        secure: true,
+        sameSite: 'lax',
+        path: '/',
+        maxAge: 0,
+      }),
+    )
+  }
   // Non-sensitive flag so client-side JS can show "connected" UI without ever reading the
   // actual token/session cookie (which stays httpOnly).
   appendSetCookie(
@@ -75,12 +106,35 @@ export async function writeSession(res: VercelResponse, session: StravaSession):
 
 export function clearSession(res: VercelResponse): void {
   const isProd = process.env.NODE_ENV === 'production'
-  for (const name of [SESSION_COOKIE_NAME, CONNECTED_FLAG_COOKIE_NAME]) {
+  const sessionNames = isProd
+    ? [HOST_SESSION_COOKIE_NAME, LEGACY_SESSION_COOKIE_NAME]
+    : [LEGACY_SESSION_COOKIE_NAME]
+  for (const name of sessionNames) {
     appendSetCookie(
       res,
-      stringifySetCookie({ name, value: '', path: '/', maxAge: 0, secure: isProd, sameSite: 'lax' }),
+      stringifySetCookie({
+        name,
+        value: '',
+        httpOnly: true,
+        path: '/',
+        maxAge: 0,
+        secure: isProd,
+        sameSite: 'lax',
+      }),
     )
   }
+  appendSetCookie(
+    res,
+    stringifySetCookie({
+      name: CONNECTED_FLAG_COOKIE_NAME,
+      value: '',
+      httpOnly: false,
+      path: '/',
+      maxAge: 0,
+      secure: isProd,
+      sameSite: 'lax',
+    }),
+  )
 }
 
 /** Sets a short-lived cookie carrying the OAuth `state` CSRF token. */
@@ -111,6 +165,7 @@ export function clearOAuthStateCookie(res: VercelResponse): void {
     stringifySetCookie({
       name: 'strava_oauth_state',
       value: '',
+      httpOnly: true,
       path: '/',
       maxAge: 0,
       secure: isProd,

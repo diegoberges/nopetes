@@ -1,7 +1,9 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
+import { rejectCrossSiteRequest } from '../../../_lib/session.js'
 import { fetchRouteStreams, getValidSession } from '../../../_lib/strava.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (rejectCrossSiteRequest(req, res)) return
   // Route ids are 64-bit and must stay strings (they don't fit in a JS number).
   const routeId = String(req.query.id)
   if (!/^\d{1,20}$/.test(routeId)) {

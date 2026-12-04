@@ -1,10 +1,11 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { writeSession } from '../_lib/session.js'
+import { rejectCrossSiteRequest, writeSession } from '../_lib/session.js'
 import { fetchAthlete, getValidSession } from '../_lib/strava.js'
 import { isSupabaseConfigured } from '../_lib/supabase.js'
 import { upsertStravaUser } from '../_lib/users.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (rejectCrossSiteRequest(req, res)) return
   const session = await getValidSession(req, res)
   if (!session) {
     res.status(401).json({ error: 'not_connected' })

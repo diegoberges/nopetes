@@ -79,7 +79,7 @@ export async function importStravaRouteAsTrack(route: StravaRouteSummary): Promi
 }
 
 export async function disconnectStrava(): Promise<void> {
-  await fetch('/api/strava/logout', { credentials: 'include' })
+  await fetch('/api/strava/logout', { method: 'POST', credentials: 'include' })
 }
 
 /** Target pace (sec/km) implied by Strava's estimated time for a route, or null. */

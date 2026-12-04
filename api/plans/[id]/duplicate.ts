@@ -6,9 +6,11 @@ import {
   requireAuthenticatedUser,
   type PlanRow,
 } from '../../_lib/plans.js'
+import { rejectCrossSiteRequest } from '../../_lib/session.js'
 import { getSupabaseAdmin } from '../../_lib/supabase.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (rejectCrossSiteRequest(req, res)) return
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST')
     res.status(405).json({ error: 'method_not_allowed' })
