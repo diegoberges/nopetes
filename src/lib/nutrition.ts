@@ -1,3 +1,5 @@
+import { t } from '../i18n'
+
 /** Carbohydrate strategy: grams per hour, taken every 30 or 60 minutes. The takes are not
  * stored: they follow the plan's clock, so a change of pace moves them along the route. */
 
@@ -73,16 +75,16 @@ export function intakesAlong(
 }
 
 /** "Toma 2 · 30 g de hidratos + sal", "Toma 1 · 30 g de hidratos" or "Pastilla de sal". */
-export function intakeLabel(t: { index: number; grams: number; salt: boolean }): string {
-  if (t.grams <= 0) return 'Pastilla de sal'
-  return `Toma ${t.index} · ${t.grams} g de hidratos${t.salt ? ' + sal' : ''}`
+export function intakeLabel(take: { index: number; grams: number; salt: boolean }): string {
+  if (take.grams <= 0) return t('Pastilla de sal')
+  return `${t('Toma {n}', { n: take.index })} · ${take.grams} g ${t('de hidratos')}${take.salt ? ` + ${t('sal')}` : ''}`
 }
 
 /** Reads "60", " 75 g" or "" (no strategy). Undefined when it isn't a sensible amount. */
 export function parseCarbsPerHour(text: string): number | null | undefined {
-  const t = text.trim().replace(/\s*g(\/h)?$/i, '')
-  if (t === '') return null
-  if (!/^\d{1,3}$/.test(t)) return undefined
-  const n = Number(t)
+  const clean = text.trim().replace(/\s*g(\/h)?$/i, '')
+  if (clean === '') return null
+  if (!/^\d{1,3}$/.test(clean)) return undefined
+  const n = Number(clean)
   return n > 0 && n <= 200 ? n : undefined
 }

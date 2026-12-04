@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useStrava } from '../state/StravaContext'
+import { t } from '../i18n'
 
 const STRAVA_ORANGE = '#FC4C02'
 
@@ -27,7 +28,7 @@ export function StravaConnectButton() {
       onClick={connect}
       className="label-caps inline-flex items-center gap-1.5 border border-ink bg-white px-2.5 py-1.5 text-[11px] text-ink hover:bg-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink pointer-coarse:py-2"
     >
-      <StravaLogo className="h-3.5 w-3.5" style={{ color: STRAVA_ORANGE }} /> Conectar con Strava
+      <StravaLogo className="h-3.5 w-3.5" style={{ color: STRAVA_ORANGE }} /> {t('Conectar con Strava')}
     </button>
   )
 }
@@ -57,7 +58,7 @@ export function StravaAccount() {
 
   if (status === 'disconnected') return <StravaConnectButton />
   if (status === 'loading') {
-    return <div className="h-8 w-8 animate-pulse bg-gray-200" aria-label="Cargando" />
+    return <div className="h-8 w-8 animate-pulse bg-gray-200" aria-label={t('Cargando')} />
   }
 
   const name = athlete ? `${athlete.firstName} ${athlete.lastName}`.trim() : 'Strava'
@@ -99,7 +100,7 @@ export function StravaAccount() {
         >
           <div className="border-b border-gray-200 px-3 py-2">
             <p className="label-caps truncate text-sm text-ink">{name}</p>
-            <p className="text-xs text-gray-500">Conectado con Strava</p>
+            <p className="text-xs text-gray-500">{t('Conectado con Strava')}</p>
           </div>
           {athlete && (
             <a
@@ -109,7 +110,7 @@ export function StravaAccount() {
               rel="noreferrer"
               className="block px-3 py-2 text-sm text-ink hover:bg-gray-100"
             >
-              Ver perfil en Strava
+              {t('Ver perfil en Strava')}
             </a>
           )}
           <button
@@ -121,7 +122,7 @@ export function StravaAccount() {
             }}
             className="block w-full px-3 py-2 text-left text-sm text-tape hover:bg-gray-100"
           >
-            Desconectar
+            {t('Desconectar')}
           </button>
         </div>
       )}

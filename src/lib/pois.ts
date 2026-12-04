@@ -1,5 +1,6 @@
 import type { TrackPoint } from '../types/track'
 import { haversineMeters } from './geo'
+import { t } from '../i18n'
 
 /** Points of interest along the route, from OpenStreetMap: where to drink, and the summits and
  * passes you cross. */
@@ -129,5 +130,5 @@ function nearestPoint(points: TrackPoint[], lat: number, lon: number): { index: 
 /** "Fuente del Pino", "Fuente", "Manantial"... the label for a POI. */
 export function poiLabel(poi: Poi): string {
   if (poi.name) return poi.name
-  return { water: 'Fuente', peak: 'Cumbre', pass: 'Collado' }[poi.kind]
+  return { water: t('Fuente'), peak: t('Cumbre'), pass: t('Collado') }[poi.kind]
 }

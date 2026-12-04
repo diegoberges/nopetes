@@ -2,6 +2,7 @@
   "name": "Run Planification",
   "short_name": "Run Plan",
   "lang": "es",
+  "description": "Race pacing planner / Planificador de ritmo para carreras",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fbfaf7",

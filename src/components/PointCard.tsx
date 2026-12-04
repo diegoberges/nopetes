@@ -6,6 +6,7 @@ import { raceStartOf } from '../state/trackReducer'
 import { useWeather, type WeatherStatus } from '../state/WeatherContext'
 import { WindArrow } from './WeatherBits'
 import { RELATIVE_WIND_COLOR, isCalm, windWord, windText } from './weatherLabels'
+import { t } from '../i18n'
 
 /** Compact card shown on the map while hovering the route. */
 export function PointCard({ info }: Readonly<{ info: PointInfo }>) {
@@ -20,26 +21,26 @@ export function PointCard({ info }: Readonly<{ info: PointInfo }>) {
         <span className="text-gray-500">{formatElevation(info.elevation)}</span>
       </div>
       <div className="grid grid-cols-2 gap-x-3 font-mono tabular-nums">
-        <span className="font-sans text-gray-500">Tiempo</span>
+        <span className="font-sans text-gray-500">{t('Tiempo')}</span>
         <span className="text-right">{info.eta !== null ? formatClock(info.eta) : '—'}</span>
         {info.clock && (
           <>
-            <span className="font-sans text-gray-500">Hora</span>
+            <span className="font-sans text-gray-500">{t('Hora')}</span>
             <span className="text-right">{info.clock}</span>
           </>
         )}
-        <span className="font-sans text-gray-500">Ritmo aquí</span>
+        <span className="font-sans text-gray-500">{t('Ritmo aquí')}</span>
         <span className="text-right">{info.pace !== null ? `${formatPace(info.pace)}/km` : '—'}</span>
       </div>
       {w ? (
         <div className="space-y-1 border-t border-gray-100 pt-1.5">
           <div className="flex items-center justify-between gap-3">
             <span>
-              <span className="text-gray-500">temp</span>{' '}
+              <span className="text-gray-500">{t('temp')}</span>{' '}
               <span className="font-mono tabular-nums">{Math.round(w.temperature)}°C</span>
             </span>
             <span>
-              <span className="text-gray-500">hum</span>{' '}
+              <span className="text-gray-500">{t('hum')}</span>{' '}
               <span className="font-mono tabular-nums">{Math.round(w.humidity)}%</span>
             </span>
           </div>
@@ -66,9 +67,9 @@ export function PointCard({ info }: Readonly<{ info: PointInfo }>) {
 
 /** Why the card has no weather to show, in order of what the user should fix first. */
 function missingWeatherReason(hasRaceStart: boolean, hasEta: boolean, status: WeatherStatus): string {
-  if (!hasRaceStart) return 'Indica fecha y hora de salida para ver el tiempo'
-  if (!hasEta) return 'Indica un ritmo para estimar el tiempo'
-  if (status === 'loading') return 'Cargando tiempo…'
-  if (status === 'error') return 'Tiempo no disponible'
-  return 'Sin datos para esta hora'
+  if (!hasRaceStart) return t('Indica fecha y hora de salida para ver el tiempo')
+  if (!hasEta) return t('Indica un ritmo para estimar el tiempo')
+  if (status === 'loading') return t('Cargando tiempo…')
+  if (status === 'error') return t('Tiempo no disponible')
+  return t('Sin datos para esta hora')
 }

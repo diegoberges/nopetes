@@ -28,6 +28,7 @@ import { usePointInfo } from '../lib/usePointInfo'
 import { Inspector } from './Inspector'
 import { MapLayersCard } from './MapLayersCard'
 import { BaseMap } from './BaseMap'
+import { t } from '../i18n'
 
 function feedIcon(type: FeedMarker['type'], selected: boolean): L.DivIcon {
   const { color } = FEED_MARKER_STYLE[type]
@@ -313,7 +314,7 @@ function CompactAttribution() {
     if (window.matchMedia('(max-width: 639px)').matches) map.attributionControl.setPrefix(false)
     else
       map.attributionControl.setPrefix(
-        '<a href="https://leafletjs.com" title="Librería de mapas Leaflet">Leaflet</a>',
+        `<a href="https://leafletjs.com" title="${t('Librería de mapas Leaflet')}">Leaflet</a>`,
       )
   }, [map])
   return null
@@ -326,10 +327,10 @@ function MapA11y() {
   const map = useMap()
   useEffect(() => {
     const container = map.getContainer()
-    container.setAttribute('aria-label', 'Mapa de la ruta')
+    container.setAttribute('aria-label', t('Mapa de la ruta'))
     for (const [cls, label] of [
-      ['.leaflet-control-zoom-in', 'Acercar'],
-      ['.leaflet-control-zoom-out', 'Alejar'],
+      ['.leaflet-control-zoom-in', t('Acercar')],
+      ['.leaflet-control-zoom-out', t('Alejar')],
     ]) {
       const button = container.querySelector(cls)
       button?.setAttribute('title', label)

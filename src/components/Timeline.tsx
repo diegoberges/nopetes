@@ -39,6 +39,7 @@ import { segmentClass } from './fieldStyles'
 import { ToolButton } from './ui'
 import { WindArrow } from './WeatherBits'
 import { RELATIVE_WIND_COLOR, isCalm, windWord } from './weatherLabels'
+import { rich, t } from '../i18n'
 
 /** 6:00/km, used for new zones until the user sets a target pace. */
 const FALLBACK_ZONE_PACE_SEC_PER_KM = 360
@@ -60,15 +61,15 @@ const KEYBOARD_STEP_METERS = 100
 const KEYBOARD_PICK_METERS = 250
 
 const TOUCH_TOOL_HINTS: Record<TimelineTool, string> = {
-  zone: 'Arrastra el dedo sobre el perfil para marcar la zona (o toca para 1 km)',
-  food: 'Toca el perfil donde quieras la comida',
-  drink: 'Toca el perfil donde quieras el agua',
+  zone: t('Arrastra el dedo sobre el perfil para marcar la zona (o toca para 1 km)'),
+  food: t('Toca el perfil donde quieras la comida'),
+  drink: t('Toca el perfil donde quieras el agua'),
 }
 
 const TOOL_HINTS: Record<TimelineTool, string> = {
-  zone: 'Arrastra sobre el perfil para marcar la zona (clic: 1 km; teclado: flechas e Intro)',
-  food: 'Haz clic en el perfil para colocar la comida (o flechas e Intro)',
-  drink: 'Haz clic en el perfil para colocar el agua (o flechas e Intro)',
+  zone: t('Arrastra sobre el perfil para marcar la zona (clic: 1 km; teclado: flechas e Intro)'),
+  food: t('Haz clic en el perfil para colocar la comida (o flechas e Intro)'),
+  drink: t('Haz clic en el perfil para colocar el agua (o flechas e Intro)'),
 }
 
 /** The race timeline: elevation profile with pace zones and feed markers on top. Everything
@@ -251,7 +252,7 @@ export function Timeline() {
         ) : (
           <>
             <ToolButton toggle active={tool === 'zone'} onClick={() => toggleTool('zone')}>
-              <span className="inline-block h-2.5 w-2.5 border-[1.5px] border-current" /> Zona de ritmo
+              <span className="inline-block h-2.5 w-2.5 border-[1.5px] border-current" /> {t('Zona de ritmo')}
             </ToolButton>
             {(['food', 'drink'] as const).map((type) => (
               <ToolButton key={type} toggle active={tool === type} onClick={() => toggleTool(type)}>
@@ -263,7 +264,9 @@ export function Timeline() {
             ))}
             <label
               className="label-caps ml-1 flex cursor-pointer items-center gap-1.5 text-[11px] text-ink pointer-coarse:min-h-9"
-              title="Reparte el tiempo de cada tramo según la pendiente: más lento subiendo, más rápido bajando. El tiempo total no cambia."
+              title={t(
+                'Reparte el tiempo de cada tramo según la pendiente: más lento subiendo, más rápido bajando. El tiempo total no cambia.',
+              )}
             >
               <input
                 type="checkbox"
@@ -271,7 +274,7 @@ export function Timeline() {
                 checked={state.settings.terrainAdjust}
                 onChange={(e) => dispatch({ type: 'SET_TERRAIN_ADJUST', enabled: e.target.checked })}
               />
-              Ajustar ritmo al desnivel
+              {t('Ajustar ritmo al desnivel')}
             </label>
             <GradeLegend />
             {/* Help: how the plan is computed, plus the keyboard shortcuts (hidden on touch). */}
@@ -313,8 +316,8 @@ export function Timeline() {
               height={height}
               role="slider"
               tabIndex={0}
-              aria-label="Perfil de la ruta"
-              aria-roledescription="perfil"
+              aria-label={t('Perfil de la ruta')}
+              aria-roledescription={t('perfil')}
               aria-valuemin={0}
               aria-valuemax={Math.round(total)}
               aria-valuenow={Math.round(state.hoverDistanceMeters ?? 0)}
@@ -407,31 +410,27 @@ function ProfileStatus({ grades, zoneStarted }: Readonly<{ grades: number[]; zon
 function statusMessage(state: AppState, zoneStarted: boolean, touch: boolean): React.ReactNode {
   const tool = state.ui.tool
   if (tool === 'zone' && zoneStarted)
-    return 'Mueve con las flechas y pulsa Intro para cerrar la zona · Esc para cancelar'
-  if (tool) return touch ? TOUCH_TOOL_HINTS[tool] : `${TOOL_HINTS[tool]} · Esc para cancelar`
+    return t('Mueve con las flechas y pulsa Intro para cerrar la zona · Esc para cancelar')
+  if (tool) return touch ? TOUCH_TOOL_HINTS[tool] : `${TOOL_HINTS[tool]} · ${t('Esc para cancelar')}`
   if (state.settings.globalPaceSecPerKm === null && state.zones.length === 0) {
-    return (
-      <>
-        Empieza por el <Strong>ritmo objetivo</Strong> o el <Strong>tiempo total</Strong>, arriba: así sabrás
-        a qué hora pasas por cada punto
-      </>
+    return rich(
+      'Empieza por el <b>ritmo objetivo</b> o el <b>tiempo total</b>, arriba: así sabrás a qué hora pasas por cada punto',
+      { b: strong },
     )
   }
   if (state.zones.length === 0 && state.markers.length === 0) {
-    return (
-      <>
-        Con <Strong>Zona de ritmo</Strong> arrastra sobre el perfil para correr un tramo a otro ritmo, y
-        coloca la <Strong>comida</Strong> y el <Strong>agua</Strong>. Todo aparece luego en la pestaña Plan
-      </>
+    return rich(
+      'Con <b>Zona de ritmo</b> arrastra sobre el perfil para correr un tramo a otro ritmo, y coloca la <b>comida</b> y el <b>agua</b>. Todo aparece luego en la pestaña Plan',
+      { b: strong },
     )
   }
   return touch
-    ? 'Toca el perfil para leer cada punto · una zona: toca su tira'
-    : 'Pasa el ratón por el perfil o el mapa para ver cada punto · ? muestra los atajos de teclado'
+    ? t('Toca el perfil para leer cada punto · una zona: toca su tira')
+    : t('Pasa el ratón por el perfil o el mapa para ver cada punto · ? muestra los atajos de teclado')
 }
 
-function Strong({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <span className="font-medium text-gray-800">{children}</span>
+function strong(chunk: string) {
+  return <span className="font-medium text-gray-800">{chunk}</span>
 }
 
 function PointReadout({ info, grades }: Readonly<{ info: PointInfo; grades: number[] }>) {
@@ -441,24 +440,24 @@ function PointReadout({ info, grades }: Readonly<{ info: PointInfo; grades: numb
   return (
     <dl className="ml-auto flex shrink-0 items-center gap-x-4 font-mono tabular-nums text-gray-600">
       <Readout label="km" value={(info.distance / 1000).toFixed(2)} />
-      <Readout label="alt" value={formatElevation(info.elevation)} className="max-sm:hidden" />
+      <Readout label={t('alt')} value={formatElevation(info.elevation)} className="max-sm:hidden" />
       {points && grades.length > 0 && (
         <Readout
-          label="pend"
-          title="pendiente"
+          label={t('pend')}
+          title={t('pendiente')}
           value={formatGrade(grades[findNearestIndexByDistance(points, info.distance)])}
         />
       )}
-      <Readout label="tiempo" value={info.eta !== null ? formatClock(info.eta) : '—'} />
-      {info.clock && <Readout label="hora" value={info.clock} className="max-sm:hidden" />}
-      <Readout label="ritmo aquí" value={info.pace !== null ? `${formatPace(info.pace)}/km` : '—'} />
+      <Readout label={t('tiempo')} value={info.eta !== null ? formatClock(info.eta) : '—'} />
+      {info.clock && <Readout label={t('hora')} value={info.clock} className="max-sm:hidden" />}
+      <Readout label={t('ritmo aquí')} value={info.pace !== null ? `${formatPace(info.pace)}/km` : '—'} />
       {/* On a phone the line keeps km, grade, passage and pace; the map card has the rest. */}
       {w && (
         <div className="contents max-sm:hidden">
-          <Readout label="temp" value={`${Math.round(w.temperature)}°C`} />
-          <Readout label="hum" title="humedad" value={`${Math.round(w.humidity)}%`} />
+          <Readout label={t('temp')} value={`${Math.round(w.temperature)}°C`} />
+          <Readout label={t('hum')} title={t('humedad')} value={`${Math.round(w.humidity)}%`} />
           <div className="flex items-center gap-1">
-            <dt className="sr-only">viento</dt>
+            <dt className="sr-only">{t('viento')}</dt>
             <WindArrow from={w.windFrom} className="h-3 w-3" />
             <dd>
               {Math.round(w.windSpeed)} km/h
@@ -479,18 +478,18 @@ function PointReadout({ info, grades }: Readonly<{ info: PointInfo; grades: numb
 
 const FIRST_STEPS: { title: string; text: string; pointerText?: string }[] = [
   {
-    title: 'Carga la ruta',
-    text: 'Una ruta de Strava o un archivo .gpx.',
+    title: t('Carga la ruta'),
+    text: t('Una ruta de Strava o un archivo .gpx.'),
     // Dropping a file only makes sense with a mouse.
-    pointerText: ' Puedes soltarlo en cualquier parte de la página.',
+    pointerText: ` ${t('Puedes soltarlo en cualquier parte de la página.')}`,
   },
   {
-    title: 'Pon tu ritmo o tu tiempo',
-    text: 'Verás a qué hora pasas por cada punto y el tiempo que se espera allí.',
+    title: t('Pon tu ritmo o tu tiempo'),
+    text: t('Verás a qué hora pasas por cada punto y el tiempo que se espera allí.'),
   },
   {
-    title: 'Marca zonas y avituallamientos',
-    text: 'Sobre el perfil. Luego imprime la hoja, cópiala o pásala a tu Garmin.',
+    title: t('Marca zonas y avituallamientos'),
+    text: t('Sobre el perfil. Luego imprime la hoja, cópiala o pásala a tu Garmin.'),
   },
 ]
 
@@ -524,7 +523,7 @@ function FirstSteps() {
               data-import-opener
               onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: true })}
             >
-              Importar ruta
+              {t('Importar ruta')}
             </ToolButton>
           </div>
         )}
@@ -547,8 +546,8 @@ function readBandView(): BandView {
 }
 
 const BAND_VIEWS: { id: BandView; label: string }[] = [
-  { id: 'profile', label: 'Perfil' },
-  { id: 'plan', label: 'Plan' },
+  { id: 'profile', label: t('Perfil') },
+  { id: 'plan', label: t('Plan') },
 ]
 
 /** Perfil | Plan: the same band shows the editable profile or the plan as a table. A view
@@ -562,7 +561,12 @@ function BandTabs({ view, onChange }: Readonly<{ view: BandView; onChange: (v: B
     document.getElementById(`band-tab-${next}`)?.focus()
   }
   return (
-    <div role="tablist" aria-label="Vista de la banda inferior" onKeyDown={onKeyDown} className="mr-3 flex">
+    <div
+      role="tablist"
+      aria-label={t('Vista de la banda inferior')}
+      onKeyDown={onKeyDown}
+      className="mr-3 flex"
+    >
       {BAND_VIEWS.map((v) => {
         const active = v.id === view
         return (
@@ -592,8 +596,8 @@ function SplitSelector({
 }: Readonly<{ value: SplitMeters; onChange: (v: SplitMeters) => void }>) {
   return (
     <fieldset className="label-caps flex items-center gap-1 text-[11px] text-gray-600">
-      <legend className="sr-only">Intervalo de parciales</legend>
-      <span aria-hidden="true">Parciales cada</span>
+      <legend className="sr-only">{t('Intervalo de parciales')}</legend>
+      <span aria-hidden="true">{t('Parciales cada')}</span>
       <div className="flex">
         {SPLIT_OPTIONS.map((m) => {
           const active = m === value
@@ -602,7 +606,7 @@ function SplitSelector({
               key={m}
               type="button"
               aria-pressed={active}
-              aria-label={`Parciales cada ${m / 1000} km`}
+              aria-label={t('Parciales cada {n} km', { n: m / 1000 })}
               onClick={() => onChange(m)}
               className={`${segmentClass(active)} px-2 text-xs`}
             >
@@ -661,7 +665,7 @@ function StrategySheet({
   const summary = [
     `${split / 1000} km`,
     carbsPerHour !== null && `${carbsPerHour} g/h`,
-    saltEveryHour && 'sal',
+    saltEveryHour && t('sal'),
   ]
     .filter(Boolean)
     .join(' · ')
@@ -675,7 +679,7 @@ function StrategySheet({
         onClick={() => setOpen(true)}
         className="label-caps flex min-h-11 items-center gap-2 border border-gray-300 px-3 text-[11px] text-ink"
       >
-        Estrategia
+        {t('Estrategia')}
         <span className="font-mono text-xs font-semibold tracking-normal normal-case text-gray-700">
           {summary}
         </span>
@@ -685,7 +689,7 @@ function StrategySheet({
           <>
             <button
               type="button"
-              aria-label="Cerrar estrategia"
+              aria-label={t('Cerrar estrategia')}
               tabIndex={-1}
               onClick={() => setOpen(false)}
               className="fixed inset-0 z-[1190] bg-ink/10"
@@ -694,12 +698,12 @@ function StrategySheet({
               ref={sheetRef}
               role="dialog"
               aria-modal="true"
-              aria-label="Estrategia"
+              aria-label={t('Estrategia')}
               className="fixed inset-x-0 bottom-0 z-[1200] flex max-h-[70dvh] flex-col border-t border-ink bg-white pb-[env(safe-area-inset-bottom)]"
             >
               <div className="flex shrink-0 items-center justify-between border-b border-ink px-4 py-2">
-                <h2 className="label-caps text-sm text-ink">Estrategia</h2>
-                <CloseButton label="Cerrar estrategia" onClick={() => setOpen(false)} />
+                <h2 className="label-caps text-sm text-ink">{t('Estrategia')}</h2>
+                <CloseButton label={t('Cerrar estrategia')} onClick={() => setOpen(false)} />
               </div>
               <div className="flex flex-col items-start gap-4 overflow-y-auto px-4 py-4">
                 <SplitSelector value={split} onChange={onSplit} />
@@ -721,23 +725,23 @@ function NutritionControl() {
   const takes = useIntakes()
   return (
     <fieldset className="label-caps flex flex-wrap items-center gap-x-1.5 gap-y-2 text-[11px] sm:border-l sm:border-gray-200 sm:pl-3 text-gray-600">
-      <legend className="sr-only">Estrategia de hidratos</legend>
-      <label htmlFor="carbs-per-hour">Hidratos</label>
+      <legend className="sr-only">{t('Estrategia de hidratos')}</legend>
+      <label htmlFor="carbs-per-hour">{t('Hidratos')}</label>
       <CommitInput
         id="carbs-per-hour"
         fit
         variant="field"
         inputMode="numeric"
         placeholder="60"
-        title="Gramos de hidratos por hora; las tomas se añaden al plan según tu reloj"
+        title={t('Gramos de hidratos por hora; las tomas se añaden al plan según tu reloj')}
         value={carbsPerHour}
         format={(v) => (v === null ? '' : String(v))}
         parse={parseCarbsPerHour}
-        invalidMessage="Escribe los gramos por hora, como 60"
+        invalidMessage={t('Escribe los gramos por hora, como 60')}
         onCommit={(v) => dispatch({ type: 'SET_NUTRITION', patch: { carbsPerHour: v } })}
       />
       <span aria-hidden="true" className="normal-case tracking-normal">
-        g/h · cada
+        {t('g/h · cada')}
       </span>
       <div className="flex">
         {INTAKE_EVERY_OPTIONS.map((m) => {
@@ -747,7 +751,7 @@ function NutritionControl() {
               key={m}
               type="button"
               aria-pressed={active}
-              aria-label={`Una toma cada ${m} minutos`}
+              aria-label={t('Una toma cada {n} minutos', { n: m })}
               onClick={() => dispatch({ type: 'SET_NUTRITION', patch: { everyMin: m } })}
               className={`${segmentClass(active)} px-2 text-xs`}
             >
@@ -764,7 +768,7 @@ function NutritionControl() {
           onChange={(e) => dispatch({ type: 'SET_NUTRITION', patch: { saltEveryHour: e.target.checked } })}
           className="h-3.5 w-3.5 rounded-none border-ink accent-ink"
         />
-        Sal cada hora
+        {t('Sal cada hora')}
       </label>
       {takes.length > 0 && (
         <span className="ml-1 normal-case tracking-normal text-gray-500" aria-live="polite">
@@ -777,9 +781,16 @@ function NutritionControl() {
 
 /** "6 tomas de 30 g · 3 de sal" */
 function takesSummary(takes: Intake[]): string {
-  const carbs = takes.filter((t) => t.grams > 0)
-  const salt = takes.filter((t) => t.salt).length
-  return [carbs.length > 0 && `${carbs.length} tomas de ${carbs[0].grams} g`, salt > 0 && `${salt} de sal`]
+  const carbs = takes.filter((take) => take.grams > 0)
+  const salt = takes.filter((take) => take.salt).length
+  return [
+    carbs.length > 0 &&
+      t(carbs.length === 1 ? '{n} toma de {g} g' : '{n} tomas de {g} g', {
+        n: carbs.length,
+        g: carbs[0].grams,
+      }),
+    salt > 0 && t('{n} de sal', { n: salt }),
+  ]
     .filter(Boolean)
     .join(' · ')
 }
@@ -796,7 +807,7 @@ export function GradeLegend() {
   return (
     <>
       <div className="ml-1 hidden items-center gap-2 text-[11px] text-gray-500 xl:flex">
-        <span className="label-caps">Pendiente</span>
+        <span className="label-caps">{t('Pendiente')}</span>
         <ul className="flex items-center gap-1.5">
           {GRADE_BANDS.map((band) => (
             <li key={band.label} className="flex items-center gap-1">
@@ -810,8 +821,8 @@ export function GradeLegend() {
         </ul>
       </div>
       <div className="flex items-center gap-1.5 text-[11px] text-gray-600 max-sm:hidden xl:hidden">
-        <span>bajada</span>
-        <ul className="flex overflow-hidden rounded-sm ring-1 ring-black/5" aria-label="Pendiente">
+        <span>{t('bajada')}</span>
+        <ul className="flex overflow-hidden rounded-sm ring-1 ring-black/5" aria-label={t('Pendiente')}>
           {GRADE_BANDS.map((band) => (
             <li
               key={band.label}
@@ -823,7 +834,7 @@ export function GradeLegend() {
             </li>
           ))}
         </ul>
-        <span>subida</span>
+        <span>{t('subida')}</span>
       </div>
     </>
   )

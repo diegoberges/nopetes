@@ -18,6 +18,7 @@ import { GRADE_COLOR_WINDOW_METERS } from './gradeColors'
 import { Climb } from './PlanSheet'
 import { ToolButton } from './ui'
 import { planWeatherText } from './weatherLabels'
+import { t } from '../i18n'
 
 type PrintMode = 'sheet' | 'band'
 
@@ -55,8 +56,8 @@ export function PlanActions({
 
   useEffect(() => {
     if (!copied) return
-    const t = window.setTimeout(() => setCopied(null), 2000)
-    return () => window.clearTimeout(t)
+    const timer = window.setTimeout(() => setCopied(null), 2000)
+    return () => window.clearTimeout(timer)
   }, [copied])
 
   const track = state.track
@@ -106,27 +107,27 @@ export function PlanActions({
 
   const status = (
     <span role="status" className={`text-xs ${copied === 'error' ? 'text-tape' : 'text-ink'}`}>
-      {copied === 'ok' && 'Plan copiado: pégalo en un chat o en notas'}
-      {copied === 'error' && 'No se pudo copiar: el navegador no dio permiso'}
+      {copied === 'ok' && t('Plan copiado: pégalo en un chat o en notas')}
+      {copied === 'error' && t('No se pudo copiar: el navegador no dio permiso')}
     </span>
   )
   const secondary: { label: string; hint: string; title: string; onClick: () => void }[] = [
     {
-      label: 'Copiar texto',
-      hint: 'chat o notas',
-      title: 'Copia la tabla como texto para pegarla en un chat o en notas',
+      label: t('Copiar texto'),
+      hint: t('chat o notas'),
+      title: t('Copia la tabla como texto para pegarla en un chat o en notas'),
       onClick: copy,
     },
     {
-      label: 'Imprimir hoja',
+      label: t('Imprimir hoja'),
       hint: 'A4',
-      title: 'Imprime o guarda en PDF la hoja completa (A4)',
+      title: t('Imprime o guarda en PDF la hoja completa (A4)'),
       onClick: () => setPrintMode('sheet'),
     },
     {
-      label: 'Imprimir pace band',
-      hint: 'muñeca',
-      title: 'Tira estrecha con km y hora de paso para recortar y llevar en la muñeca',
+      label: t('Imprimir pace band'),
+      hint: t('muñeca'),
+      title: t('Tira estrecha con km y hora de paso para recortar y llevar en la muñeca'),
       onClick: () => setPrintMode('band'),
     },
   ]
@@ -139,14 +140,14 @@ export function PlanActions({
           : 'ml-auto flex flex-wrap items-center justify-end gap-2'
       }
     >
-      {column && <h2 className="label-caps mb-2 text-[11px] text-gray-600">El plan</h2>}
+      {column && <h2 className="label-caps mb-2 text-[11px] text-gray-600">{t('El plan')}</h2>}
       {!column && status}
       {/* On a phone the take-away actions fold into one "Más" menu, so the sheet starts right
           under the toolbar; the export to the watch stays in view. */}
       {phone && !column && (
         <>
           <ToolButton popoverTarget={MORE_MENU_ID} aria-haspopup="menu">
-            Copiar / Imprimir
+            {t('Copiar / Imprimir')}
           </ToolButton>
           <div
             id={MORE_MENU_ID}
@@ -154,7 +155,7 @@ export function PlanActions({
             role="menu"
             className="fixed inset-x-0 top-auto bottom-0 m-0 w-full border-t border-ink bg-white px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]"
           >
-            <p className="label-caps py-2 text-[11px] text-gray-600">El plan</p>
+            <p className="label-caps py-2 text-[11px] text-gray-600">{t('El plan')}</p>
             {secondary.map((a) => (
               <button
                 key={a.label}
@@ -199,11 +200,13 @@ export function PlanActions({
         disabled={sheet.untimed}
         title={
           sheet.untimed
-            ? 'Pon un ritmo objetivo para exportar el recorrido con horas de paso'
-            : 'Descarga un recorrido .tcx con avituallamientos y zonas como puntos y tu ritmo previsto, para importarlo en Garmin Connect'
+            ? t('Pon un ritmo objetivo para exportar el recorrido con horas de paso')
+            : t(
+                'Descarga un recorrido .tcx con avituallamientos y zonas como puntos y tu ritmo previsto, para importarlo en Garmin Connect',
+              )
         }
       >
-        Exportar a Garmin
+        {t('Exportar a Garmin')}
         {column && (
           <svg viewBox="0 0 16 16" aria-hidden="true" className="h-3.5 w-3.5">
             <path
@@ -235,7 +238,7 @@ function raceStartLabel(raceStart: string | null): string | null {
   if (!raceStart) return null
   const [date, time] = raceStart.split('T')
   const [y, m, d] = date.split('-')
-  return `${d}/${m}/${y} · salida ${time}`
+  return `${d}/${m}/${y} · ${t('salida {time}', { time })}`
 }
 
 function PrintSheet({ sheet, track }: Readonly<{ sheet: PlanSheet; track: Track }>) {
@@ -247,9 +250,9 @@ function PrintSheet({ sheet, track }: Readonly<{ sheet: PlanSheet; track: Track 
     raceStartLabel(raceStart),
     `${totalKm.toFixed(2)} km`,
     `+${formatElevation(track.totalElevationGainMeters)}`,
-    total === null ? null : `Tiempo estimado ${formatClock(total)}`,
-    total === null ? null : `Ritmo medio ${formatPace(total / totalKm)}/km`,
-    state.settings.terrainAdjust ? 'Ajustado por desnivel' : null,
+    total === null ? null : t('Tiempo estimado {time}', { time: formatClock(total) }),
+    total === null ? null : t('Ritmo medio {pace}/km', { pace: formatPace(total / totalKm) }),
+    state.settings.terrainAdjust ? t('Ajustado por desnivel') : null,
   ].filter(Boolean)
 
   return (
@@ -263,12 +266,12 @@ function PrintSheet({ sheet, track }: Readonly<{ sheet: PlanSheet; track: Track 
         <thead className="text-left text-[8pt] text-gray-600">
           <tr className="border-b border-gray-400">
             <th className="py-1 pr-2 text-right font-normal">km</th>
-            <th className="px-2 py-1 text-right font-normal">{raceStart ? 'Hora' : 'Tiempo'}</th>
-            {raceStart && <th className="px-2 py-1 text-right font-normal">Acum.</th>}
-            <th className="px-2 py-1 text-right font-normal">Ritmo</th>
-            <th className="px-2 py-1 text-right font-normal">Desnivel</th>
-            {showWeather && <th className="px-2 py-1 font-normal">Meteo</th>}
-            <th className="py-1 pl-2 font-normal">Hito</th>
+            <th className="px-2 py-1 text-right font-normal">{raceStart ? t('Hora') : t('Tiempo')}</th>
+            {raceStart && <th className="px-2 py-1 text-right font-normal">{t('Acum.')}</th>}
+            <th className="px-2 py-1 text-right font-normal">{t('Ritmo')}</th>
+            <th className="px-2 py-1 text-right font-normal">{t('Desnivel')}</th>
+            {showWeather && <th className="px-2 py-1 font-normal">{t('Meteo')}</th>}
+            <th className="py-1 pl-2 font-normal">{t('Hito')}</th>
           </tr>
         </thead>
         <tbody className="font-mono tabular-nums">
@@ -343,9 +346,9 @@ function PrintProfile({ track }: Readonly<{ track: Track }>) {
           strokeDasharray="3 2"
         />
       ))}
-      {kmTicks.map((t) => (
-        <text key={t} x={scales.x(t)} y={PROFILE_H - 6} textAnchor="middle" fontSize={9} fill="#6f6e68">
-          {(t / 1000).toFixed(0)} km
+      {kmTicks.map((tick) => (
+        <text key={tick} x={scales.x(tick)} y={PROFILE_H - 6} textAnchor="middle" fontSize={9} fill="#6f6e68">
+          {(tick / 1000).toFixed(0)} km
         </text>
       ))}
     </svg>
@@ -381,8 +384,8 @@ function PrintBand({ sheet, track }: Readonly<{ sheet: PlanSheet; track: Track }
                   {zone && zone.kind === 'zone-start' && ` Z ${formatPace(zone.pace)}`}
                   {take &&
                     take.kind === 'intake' &&
-                    ` ${[take.grams > 0 && `${take.grams} g`, take.salt && 'sal'].filter(Boolean).join(' + ')}`}
-                  {row.milestones.some((m) => m.kind === 'finish') && 'Meta'}
+                    ` ${[take.grams > 0 && `${take.grams} g`, take.salt && t('sal')].filter(Boolean).join(' + ')}`}
+                  {row.milestones.some((m) => m.kind === 'finish') && t('Meta')}
                 </td>
               </tr>
             )

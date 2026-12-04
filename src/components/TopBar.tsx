@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { t } from '../i18n'
 import {
   formatDistance,
   formatElevation,
@@ -14,6 +15,7 @@ import { useWeather, type WeatherContextValue } from '../state/WeatherContext'
 import { CommitInput } from './CommitInput'
 import { SegmentDisplay } from './SegmentDisplay'
 import { FIELD_VARIANT, fieldClass } from './fieldStyles'
+import { LanguageSwitch } from './LanguageSwitch'
 import { StravaAccount } from './StravaAccount'
 
 export function TopBar() {
@@ -60,7 +62,7 @@ export function TopBar() {
                   : 'border-b-[1.5px] border-ink group-hover:border-tape'
               }`}
             >
-              Cambiar ruta
+              {t('Cambiar ruta')}
             </span>
           </button>
         ) : null}
@@ -69,16 +71,16 @@ export function TopBar() {
 
       {track && (
         <dl className="flex flex-wrap items-stretch max-sm:w-full max-sm:border-t max-sm:border-gray-200">
-          <Cell label="Distancia" className="hidden xl:flex">
+          <Cell label={t('Distancia')} className="hidden xl:flex">
             <Figure value={formatDistance(track.totalDistanceMeters)} />
           </Cell>
-          <Cell label="Desnivel +" className="hidden xl:flex">
+          <Cell label={t('Desnivel +')} className="hidden xl:flex">
             <Figure value={formatElevation(track.totalElevationGainMeters)} />
           </Cell>
           {/* On a phone the plan is read: pace and start fold into a one-line summary next to
               the finish time, and open to edit. */}
           <PlanSummary open={editing} onToggle={() => setEditing(!editing)} />
-          <Cell label="Ritmo objetivo" htmlFor="global-pace" className={editing ? '' : 'max-sm:hidden'}>
+          <Cell label={t('Ritmo objetivo')} htmlFor="global-pace" className={editing ? '' : 'max-sm:hidden'}>
             <CommitInput
               id="global-pace"
               fit
@@ -86,9 +88,9 @@ export function TopBar() {
               value={globalPace}
               format={(v) => (v === null ? '' : formatPace(v))}
               parse={(text) => (text.trim() === '' ? null : parsePaceInput(text))}
-              invalidMessage="Escribe min:seg por km, como 5:30 o 5,30"
+              invalidMessage={t('Escribe min:seg por km, como 5:30 o 5,30')}
               messageSlot={messageSlot}
-              messageLabel="Ritmo objetivo"
+              messageLabel={t('Ritmo objetivo')}
               onCommit={(sec) => dispatch({ type: 'SET_GLOBAL_PACE', paceSecPerKm: sec })}
             />
           </Cell>
@@ -100,10 +102,11 @@ export function TopBar() {
       {/* With a route, Strava steps back (hidden on a phone); with the import panel open and no
           route yet, it hides so the panel is the only place asking. */}
       <div
-        className={`flex items-center px-4 sm:border-l sm:border-gray-200 sm:px-6 ${
+        className={`flex items-center gap-4 px-4 sm:border-l sm:border-gray-200 sm:px-6 ${
           track ? 'max-sm:hidden' : state.ui.importPanelOpen ? 'hidden' : ''
         }`}
       >
+        <LanguageSwitch />
         <StravaAccount />
       </div>
       {/* A field's error opens its own line under the figures, so it never covers a value or
@@ -123,8 +126,8 @@ function PlanSummary({ open, onToggle }: { open: boolean; onToggle: () => void }
   const { globalPaceSecPerKm: pace, raceDate, raceTime } = state.settings
   const date = raceDate ? `${raceDate.slice(8, 10)}/${raceDate.slice(5, 7)}` : null
   const parts = [
-    pace === null ? 'sin ritmo' : `${formatPace(pace)}/km`,
-    [date, raceTime].filter(Boolean).join(' ') || 'sin salida',
+    pace === null ? t('sin ritmo') : `${formatPace(pace)}/km`,
+    [date, raceTime].filter(Boolean).join(' ') || t('sin salida'),
   ]
   return (
     <div
@@ -141,7 +144,7 @@ function PlanSummary({ open, onToggle }: { open: boolean; onToggle: () => void }
             {parts.join(' · ')}
           </span>
         )}
-        <span className="text-gray-600">{open ? 'Listo' : 'Editar'}</span>
+        <span className="text-gray-600">{open ? t('Listo') : t('Editar')}</span>
       </button>
     </div>
   )
@@ -208,26 +211,26 @@ function TotalTimeField({
 
   function invalidMessage(text: string): string {
     const seconds = parseDuration(text, total)
-    if (seconds === undefined) return 'Escribe h:mm:ss, como 1:45:00, o los minutos, como 95'
+    if (seconds === undefined) return t('Escribe h:mm:ss, como 1:45:00, o los minutos, como 95')
     return paceForTotalTime(seconds, state.zones, total) === null && state.zones.length > 0
-      ? 'Las zonas ya suman más tiempo: ajusta sus ritmos'
-      : 'Ese tiempo no es posible'
+      ? t('Las zonas ya suman más tiempo: ajusta sus ritmos')
+      : t('Ese tiempo no es posible')
   }
 
   return (
     // The finish clock: the number you came for, in LED red on an ink panel. First on a phone.
     <div className="flex flex-col justify-center bg-ink px-4 py-1 max-sm:order-first sm:px-5">
       <dt className="label-caps text-[11px] text-board/70">
-        <label htmlFor="total-time">Tiempo total</label>
+        <label htmlFor="total-time">{t('Tiempo total')}</label>
       </dt>
       <dd>
         <CommitInput
           id="total-time"
           variant="clock"
           messageSlot={messageSlot}
-          messageLabel="Tiempo total"
+          messageLabel={t('Tiempo total')}
           display={(text) => <SegmentDisplay text={text || '-:--:--'} />}
-          title="Escribe el tiempo que quieres hacer y se calcula el ritmo objetivo"
+          title={t('Escribe el tiempo que quieres hacer y se calcula el ritmo objetivo')}
           fit
           placeholder="h:mm:ss"
           value={totalSeconds}
@@ -259,7 +262,7 @@ function RaceStartField({
   return (
     <Cell
       className={className}
-      label="Salida"
+      label={t('Salida')}
       htmlFor="race-date"
       extra={
         <>
@@ -275,7 +278,7 @@ function RaceStartField({
               title={weather.error ?? undefined}
               className="normal-case underline underline-offset-2 hover:text-ink"
             >
-              reintentar
+              {t('reintentar')}
             </button>
           )}
         </>
@@ -291,12 +294,12 @@ function RaceStartField({
           >
             {raceDate
               ? `${raceDate.slice(8, 10)}/${raceDate.slice(5, 7)}/${raceDate.slice(0, 4)}`
-              : 'dd/mm/aaaa'}
+              : t('dd/mm/aaaa')}
           </span>
           <input
             id="race-date"
             type="date"
-            aria-label="Fecha de la carrera"
+            aria-label={t('Fecha de la carrera')}
             value={raceDate ?? ''}
             onChange={(e) => dispatch({ type: 'SET_RACE_DATE', raceDate: e.target.value || null })}
             // The calendar glyph is hidden (index.css): a click on the field opens the picker.
@@ -306,16 +309,16 @@ function RaceStartField({
           />
         </span>
         <CommitInput
-          aria-label="Hora de salida (HH:MM)"
+          aria-label={t('Hora de salida (HH:MM)')}
           inputMode="numeric"
           placeholder="08:30"
           fit
           value={raceTime}
           format={(v) => v ?? ''}
           parse={(text) => (text.trim() === '' ? null : parseTimeOfDay(text))}
-          invalidMessage="Usa HH:MM, como 08:30"
+          invalidMessage={t('Usa HH:MM, como 08:30')}
           messageSlot={messageSlot}
-          messageLabel="Hora de salida"
+          messageLabel={t('Hora de salida')}
           onCommit={(time) => dispatch({ type: 'SET_RACE_TIME', raceTime: time })}
         />
       </div>
@@ -331,32 +334,34 @@ interface StatusLabel {
 
 /** Short note next to "Salida" telling where the weather numbers come from (or why not). */
 function weatherStatusLabel(weather: WeatherContextValue, missingTime: boolean): StatusLabel | null {
-  if (weather.status === 'loading') return { text: 'cargando tiempo…', className: 'text-gray-500' }
+  if (weather.status === 'loading') return { text: t('cargando tiempo…'), className: 'text-gray-500' }
   if (weather.status === 'error') {
-    return { text: 'sin tiempo', title: weather.error ?? undefined, className: 'text-tape' }
+    return { text: t('sin tiempo'), title: weather.error ?? undefined, className: 'text-tape' }
   }
   if (weather.status === 'ready' && weather.data) {
     const { source, years = [] } = weather.data
     if (source === 'forecast') {
       return {
-        text: 'previsión',
-        title: 'Previsión de Open-Meteo',
+        text: t('previsión'),
+        title: t('Previsión de Open-Meteo'),
         className: 'text-ink',
       }
     }
     if (source === 'archive') {
       return {
-        text: 'tiempo real',
-        title: 'Tiempo registrado ese día (Open-Meteo)',
+        text: t('tiempo real'),
+        title: t('Tiempo registrado ese día (Open-Meteo)'),
         className: 'text-gray-500',
       }
     }
     return {
-      text: `media ${Math.min(...years)}–${Math.max(...years)}`,
-      title: 'Aún no hay previsión para esa fecha: estimación con la media del mismo día en años anteriores',
+      text: t('media {from}–{to}', { from: Math.min(...years), to: Math.max(...years) }),
+      title: t(
+        'Aún no hay previsión para esa fecha: estimación con la media del mismo día en años anteriores',
+      ),
       className: 'text-gray-600 italic',
     }
   }
-  if (missingTime) return { text: 'falta la hora', className: 'text-tape' }
+  if (missingTime) return { text: t('falta la hora'), className: 'text-tape' }
   return null
 }

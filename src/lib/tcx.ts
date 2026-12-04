@@ -1,6 +1,7 @@
 import type { FeedMarker, PaceZone, TrackPoint } from '../types/track'
 import { interpolateAtDistance } from './geo'
 import { formatPace } from './pace'
+import { t } from '../i18n'
 
 /** Garmin's TCX schema caps course names at 15 characters and course point names at 10. */
 const COURSE_NAME_MAX = 15
@@ -65,15 +66,18 @@ export function buildTcxCourse({
   const coursePoints: CoursePoint[] = [
     ...markers.map((m): CoursePoint => ({
       distance: m.distanceMeters,
-      name: m.label || (m.type === 'food' ? 'Comida' : 'Agua'),
+      name: m.label || (m.type === 'food' ? t('Comida') : t('Agua')),
       type: m.type === 'food' ? 'Food' : 'Water',
-      notes: m.label ? (m.type === 'food' ? 'Comida' : 'Agua') : undefined,
+      notes: m.label ? (m.type === 'food' ? t('Comida') : t('Agua')) : undefined,
     })),
-    ...intakes.map((t): CoursePoint => {
-      const what = [t.grams > 0 && `${t.grams} g de hidratos`, t.salt && '1 pastilla de sal'].filter(Boolean)
+    ...intakes.map((take): CoursePoint => {
+      const what = [
+        take.grams > 0 && `${take.grams} g ${t('de hidratos')}`,
+        take.salt && t('1 pastilla de sal'),
+      ].filter(Boolean)
       return {
-        distance: t.distance,
-        name: t.grams > 0 ? `Toma ${t.grams}g${t.salt ? '+S' : ''}` : 'Sal',
+        distance: take.distance,
+        name: take.grams > 0 ? `${t('Toma')} ${take.grams}g${take.salt ? '+S' : ''}` : t('Sal'),
         type: 'Food',
         notes: what.join(' + '),
       }
@@ -81,11 +85,11 @@ export function buildTcxCourse({
     ...zones.flatMap((z): CoursePoint[] => [
       {
         distance: z.startDistanceMeters,
-        name: `Ritmo ${formatPace(z.paceSecPerKm)}`,
+        name: `${t('Ritmo')} ${formatPace(z.paceSecPerKm)}`,
         type: 'Generic',
         notes: z.label || undefined,
       },
-      { distance: z.endDistanceMeters, name: 'Fin zona', type: 'Generic' },
+      { distance: z.endDistanceMeters, name: t('Fin zona'), type: 'Generic' },
     ]),
   ]
     .filter((c) => c.distance >= 0 && c.distance <= total)
@@ -133,7 +137,7 @@ export function courseFileName(name: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '')
-  return `${slug || 'recorrido'}.tcx`
+  return `${slug || t('recorrido')}.tcx`
 }
 
 function position(lat: number, lon: number): string {

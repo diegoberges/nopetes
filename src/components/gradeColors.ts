@@ -1,3 +1,5 @@
+import { t } from '../i18n'
+
 /** Grade bands in the altimeter convention every race profile uses: climbs go yellow, orange,
  * red, dark red and black as they steepen; descents are blues; the flat is a light grey. The
  * same colours draw the route on the map, so each climb can be found on the course. */
@@ -17,8 +19,8 @@ export const GRADE_COLOR_WINDOW_METERS = 250
 
 export const GRADE_BANDS: readonly GradeBand[] = [
   { min: -Infinity, color: '#4f86c6', mapColor: '#2f6db3', label: '< −8 %' },
-  { min: -8, color: '#a8c8ea', mapColor: '#6fa3dc', label: '−8 a −3 %' },
-  { min: -3, color: '#e6e4df', mapColor: '#64748b', label: 'llano' },
+  { min: -8, color: '#a8c8ea', mapColor: '#6fa3dc', label: t('−8 a −3 %') },
+  { min: -3, color: '#e6e4df', mapColor: '#64748b', label: t('llano') },
   { min: 3, color: '#f4d03f', mapColor: '#e9bd16', label: '3–6 %' },
   { min: 6, color: '#f39c34', mapColor: '#ef8a17', label: '6–9 %' },
   { min: 9, color: '#e0442c', mapColor: '#e0442c', label: '9–12 %' },

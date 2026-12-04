@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { TileLayer, useMap } from 'react-leaflet'
 import type { MapStyleConfig, TileSource } from '../lib/mapStyles'
+import { locale } from '../i18n'
 
 /** The base map under everything: a vector style through MapLibre (loaded only when one is
  * shown, it is a large library), or raster tiles that hand over to a fallback source when they
@@ -40,7 +41,7 @@ function VectorBase({ styleUrl, attribution }: Readonly<{ styleUrl: string; attr
           if (field !== undefined && JSON.stringify(field).includes('name')) {
             gl.setLayoutProperty(l.id, 'text-field', [
               'coalesce',
-              ['get', 'name:es'],
+              ['get', `name:${locale}`],
               ['get', 'name:latin'],
               ['get', 'name'],
             ])

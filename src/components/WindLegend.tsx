@@ -1,12 +1,13 @@
 import { useWindAlongRoute } from '../lib/useWindAlongRoute'
 import { useTrackContext } from '../state/TrackContext'
 import { CALM_HEX, RELATIVE_WIND_HEX } from './weatherLabels'
+import { t } from '../i18n'
 
 const ITEMS = [
-  { key: 'head', label: 'de cara' },
-  { key: 'tail', label: 'a favor' },
-  { key: 'cross-left', label: 'lateral' },
-  { key: 'calm', label: 'calma' },
+  { key: 'head', label: t('de cara') },
+  { key: 'tail', label: t('a favor') },
+  { key: 'cross-left', label: t('lateral') },
+  { key: 'calm', label: t('calma') },
 ] as const
 
 /** A small copy of the map's wind disc: filled with the wind's colour, white arrow. */
@@ -37,7 +38,7 @@ export function WindLegend() {
     <div
       className={`absolute bottom-8 left-3 z-[1000] max-sm:hidden transition-opacity ${hidden ? 'pointer-events-none opacity-0' : ''} border border-ink bg-white px-2.5 py-1.5 text-[11px] text-gray-600`}
     >
-      <p className="label-caps mb-0.5 text-[11px] text-ink">Viento a tu paso</p>
+      <p className="label-caps mb-0.5 text-[11px] text-ink">{t('Viento a tu paso')}</p>
       <ul className="flex gap-3">
         {ITEMS.map(({ key, label }) => (
           <li key={key} className="flex items-center gap-1">

@@ -1,4 +1,5 @@
 import type { MapStyleId } from '../types/track'
+import { t } from '../i18n'
 
 export interface TileSource {
   url: string
@@ -34,7 +35,7 @@ const OPEN_TOPO_MAP: TileSource = {
  * layer). Stronger over the road map, which has no relief of its own. */
 export const RELIEF_OVERLAY: TileSource = {
   url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',
-  attribution: 'Relieve: Esri, USGS, NGA, NASA',
+  attribution: `${t('Relieve')}: Esri, USGS, NGA, NASA`,
   maxZoom: 19,
   maxNativeZoom: 16,
   className: 'tiles-hillshade',
@@ -48,7 +49,7 @@ export const RELIEF_OVERLAY: TileSource = {
  *   its tiles keep failing, OpenTopoMap takes over. */
 export const MAP_STYLES: Record<MapStyleId, MapStyleConfig> = {
   road: {
-    label: 'Asfalto',
+    label: t('Asfalto'),
     url: '',
     vectorStyle: 'https://tiles.openfreemap.org/styles/liberty',
     attribution:

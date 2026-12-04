@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useTrackContext } from '../state/TrackContext'
 import { CloseButton } from './icons'
+import { t } from '../i18n'
 
 const NOTICE_MS = 6000
 
@@ -13,8 +14,8 @@ export function UndoToast() {
 
   useEffect(() => {
     if (!notice) return
-    const t = window.setTimeout(() => dispatch({ type: 'DISMISS_NOTICE' }), NOTICE_MS)
-    return () => window.clearTimeout(t)
+    const timer = window.setTimeout(() => dispatch({ type: 'DISMISS_NOTICE' }), NOTICE_MS)
+    return () => window.clearTimeout(timer)
   }, [notice, dispatch])
 
   return (
@@ -39,10 +40,10 @@ export function UndoToast() {
               onClick={() => dispatch({ type: 'UNDO' })}
               className="label-caps border-l border-gray-200 px-3 py-1 text-[11px] text-ink hover:text-tape focus-visible:outline-2 focus-visible:outline-ink"
             >
-              Deshacer
+              {t('Deshacer')}
             </button>
           )}
-          <CloseButton label="Cerrar aviso" onClick={() => dispatch({ type: 'DISMISS_NOTICE' })} />
+          <CloseButton label={t('Cerrar aviso')} onClick={() => dispatch({ type: 'DISMISS_NOTICE' })} />
         </div>
       )}
     </div>

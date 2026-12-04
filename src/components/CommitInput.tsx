@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom'
 import { useId, useState, type InputHTMLAttributes } from 'react'
 import { FIELD_VARIANT, fieldClass, type FieldVariant } from './fieldStyles'
+import { t } from '../i18n'
 
 /** Text input bound to a store value that the user can edit freely: while focused it shows
  * the raw draft, and only on blur/Enter is the draft parsed and committed. When not focused
@@ -16,7 +17,7 @@ export function CommitInput<T>({
   format,
   parse,
   onCommit,
-  invalidMessage = 'Valor no válido',
+  invalidMessage = t('Valor no válido'),
   variant = 'figure',
   fit = false,
   messageSlot,

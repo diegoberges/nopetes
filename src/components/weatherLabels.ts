@@ -1,10 +1,11 @@
 import { compassPoint, type RelativeWind } from '../lib/weather'
+import { t } from '../i18n'
 
 export const RELATIVE_WIND_LABEL: Record<RelativeWind, string> = {
-  head: 'de cara',
-  tail: 'a favor',
-  'cross-left': 'lateral izq.',
-  'cross-right': 'lateral dcha.',
+  head: t('de cara'),
+  tail: t('a favor'),
+  'cross-left': t('lateral izq.'),
+  'cross-right': t('lateral dcha.'),
 }
 
 /** "de cara / a favor / lateral" in words stay in ink: the colour lives in the wind discs and
@@ -32,7 +33,7 @@ export function windHex(relative: RelativeWind | null, speedKmh: number): string
 
 /** "calma" when calm, else "de cara / a favor / lateral …" (null when unknown). */
 export function windWord(relative: RelativeWind | null, speedKmh: number): string | null {
-  if (isCalm(speedKmh)) return 'calma'
+  if (isCalm(speedKmh)) return t('calma')
   return relative ? RELATIVE_WIND_LABEL[relative] : null
 }
 
