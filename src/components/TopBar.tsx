@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Spinner } from 'flowbite-react'
 import { t } from '../i18n'
 import {
   formatDistance,
@@ -10,17 +11,33 @@ import {
 } from '../lib/pace'
 import { formatClock, paceForTotalTime } from '../lib/plan'
 import { usePlan } from '../lib/usePlan'
+import { usePlans, type SaveStatus } from '../state/PlansContext'
+import { useStrava } from '../state/StravaContext'
 import { useTrackContext } from '../state/TrackContext'
 import { useWeather, type WeatherContextValue } from '../state/WeatherContext'
 import { CommitInput } from './CommitInput'
 import { SegmentDisplay } from './SegmentDisplay'
-import { FIELD_VARIANT, fieldClass } from './fieldStyles'
+import { FIELD_VARIANT, actionUnderlineClass, fieldClass } from './fieldStyles'
 import { LanguageSwitch } from './LanguageSwitch'
 import { StravaAccount } from './StravaAccount'
+import { ToolButton } from './ui'
 
 export function TopBar() {
   const { state, dispatch } = useTrackContext()
+  const { status: stravaStatus } = useStrava()
+  const {
+    plans,
+    activePlanId,
+    saveStatus,
+    recentlySaved,
+    saveError,
+    drawerOpen,
+    setDrawerOpen,
+    saveNow,
+  } = usePlans()
   const track = state.track
+  const displayName = state.planName.trim() || track?.name || ''
+  const activeCount = plans.filter((p) => !p.archivedAt).length
   const globalPace = state.settings.globalPaceSecPerKm
 
   const { etaAt } = usePlan()
@@ -37,35 +54,72 @@ export function TopBar() {
       <div
         className={`flex min-h-16 min-w-0 flex-1 items-center gap-4 px-4 sm:px-6 ${track ? 'max-sm:basis-full' : ''}`}
       >
-        <h1
-          className="label-caps line-clamp-2 min-w-0 text-base leading-tight tracking-[0.04em] text-balance text-ink sm:text-xl"
-          title={track?.name}
-        >
-          {track ? track.name : 'Run Planification'}
-        </h1>
-        {/* Says what it does: the route is changed or removed from its panel. */}
         {track ? (
-          <button
-            type="button"
-            aria-expanded={state.ui.importPanelOpen}
-            aria-haspopup="dialog"
-            onClick={togglePanel}
-            data-import-opener
-            // While its panel is open the underline becomes barrier tape: the active mark.
-            // The underline sits on the words, not the (taller, on touch) button's edge.
-            className="group label-caps shrink-0 text-[11px] text-ink pointer-coarse:py-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
-          >
-            <span
-              className={`relative block pb-0.5 ${
-                state.ui.importPanelOpen
-                  ? 'after:tape after:absolute after:inset-x-0 after:-bottom-1 after:h-1'
-                  : 'border-b-[1.5px] border-ink group-hover:border-tape'
-              }`}
+          <h1 className="min-w-0 max-w-full">
+            <CommitInput
+              fit
+              variant="display"
+              aria-label={t('Nombre del plan')}
+              title={t('Editar nombre del plan')}
+              placeholder={track.name}
+              maxLength={200}
+              value={displayName}
+              format={(v) => v}
+              parse={(text) => text.trim() || track.name}
+              invalidMessage=""
+              onCommit={(name) => dispatch({ type: 'SET_PLAN_NAME', name })}
+              className="max-w-full"
+            />
+          </h1>
+        ) : (
+          <h1 className="label-caps line-clamp-2 min-w-0 text-base leading-tight tracking-[0.04em] text-balance text-ink sm:text-xl">
+            Run Planification
+          </h1>
+        )}
+        {/* Quiet inline links for route & saved plans, matching the top bar's restrained chrome. */}
+        <div className="flex shrink-0 flex-wrap items-center gap-3.5">
+          {stravaStatus === 'connected' && (
+            <button
+              type="button"
+              aria-expanded={drawerOpen}
+              aria-haspopup="dialog"
+              data-plans-opener
+              onClick={() => setDrawerOpen(!drawerOpen)}
+              className="group label-caps shrink-0 text-[11px] text-ink pointer-coarse:py-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
             >
-              {t('Cambiar ruta')}
-            </span>
-          </button>
-        ) : null}
+              <span className={actionUnderlineClass(drawerOpen)}>
+                {t('Mis planes')}
+                {activeCount > 0 ? ` (${activeCount})` : ''}
+              </span>
+            </button>
+          )}
+          {track && (
+            <button
+              type="button"
+              aria-expanded={state.ui.importPanelOpen}
+              aria-haspopup="dialog"
+              onClick={togglePanel}
+              data-import-opener
+              // While its panel is open the underline becomes barrier tape: the active mark.
+              // The underline sits on the words, not the (taller, on touch) button's edge.
+              className="group label-caps shrink-0 text-[11px] text-ink pointer-coarse:py-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+            >
+              <span className={actionUnderlineClass(state.ui.importPanelOpen)}>
+                {t('Cambiar ruta')}
+              </span>
+            </button>
+          )}
+          {track && stravaStatus === 'connected' && (
+            <SaveControl
+              isSavedPlan={Boolean(activePlanId)}
+              saveStatus={saveStatus}
+              recentlySaved={recentlySaved}
+              saveError={saveError}
+              onSave={() => void saveNow()}
+              onResolveConflict={() => setDrawerOpen(true)}
+            />
+          )}
+        </div>
         {/* Before a route the one "Importar ruta" lives in the first steps, under the map. */}
       </div>
 
@@ -117,6 +171,94 @@ export function TopBar() {
       />
     </header>
   )
+}
+
+/** Transient save indicator in the header: silent when synced, shows a spinner while saving
+ * and a brief "Guardado" confirmation that fades away after 2s. */
+function SaveControl({
+  isSavedPlan,
+  saveStatus,
+  recentlySaved,
+  saveError,
+  onSave,
+  onResolveConflict,
+}: {
+  isSavedPlan: boolean
+  saveStatus: SaveStatus
+  recentlySaved: boolean
+  saveError: string | null
+  onSave: () => void
+  onResolveConflict: () => void
+}) {
+  if (!isSavedPlan) {
+    return (
+      <ToolButton className="border-ink" disabled={saveStatus === 'saving'} onClick={onSave}>
+        {saveStatus === 'saving' ? (
+          <>
+            <Spinner size="xs" /> {t('Guardando…')}
+          </>
+        ) : (
+          t('Guardar plan')
+        )}
+      </ToolButton>
+    )
+  }
+  if (saveStatus === 'saving') {
+    return (
+      <span
+        role="status"
+        aria-live="polite"
+        className="label-caps inline-flex items-center gap-1.5 text-[11px] text-gray-500"
+      >
+        <Spinner size="xs" /> {t('Guardando…')}
+      </span>
+    )
+  }
+  if (saveStatus === 'dirty') {
+    return (
+      <ToolButton onClick={onSave} title={t('Guardar cambios ahora')}>
+        {t('Guardar')}
+      </ToolButton>
+    )
+  }
+  if (saveStatus === 'conflict') {
+    return (
+      <button
+        type="button"
+        role="alert"
+        onClick={onResolveConflict}
+        title={saveError ?? undefined}
+        className="group label-caps text-[11px] text-tape hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+      >
+        <span className={actionUnderlineClass(false, { danger: true })}>
+          {t('Conflicto')} · {t('Resolver')}
+        </span>
+      </button>
+    )
+  }
+  if (saveStatus === 'error') {
+    return (
+      <button
+        type="button"
+        role="alert"
+        onClick={onSave}
+        title={saveError ?? undefined}
+        className="group label-caps text-[11px] text-tape hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+      >
+        <span className={actionUnderlineClass(false, { danger: true })}>
+          {t('Error al guardar')} · {t('Reintentar')}
+        </span>
+      </button>
+    )
+  }
+  if (recentlySaved) {
+    return (
+      <span role="status" aria-live="polite" className="label-caps text-[11px] text-ink">
+        {t('Guardado')}
+      </span>
+    )
+  }
+  return null
 }
 
 /** Phone only: "6:00/km · 06/12 09:00" beside the finish time; a tap opens the pace and start

@@ -7,6 +7,7 @@ const SHORTCUTS: { keys: string[]; text: string }[] = [
   { keys: ['↑', '↓'], text: t('Recorrer las filas de la hoja (Intro abre la fila)') },
   { keys: ['Tab'], text: t('El primero lleva a «Ir al plan»') },
   { keys: [t('Supr')], text: t('Eliminar lo seleccionado') },
+  { keys: ['⌘', 'S'], text: t('Guardar el plan (Ctrl+S en Windows)') },
   { keys: ['⌘', 'Z'], text: t('Deshacer (Ctrl+Z en Windows)') },
   { keys: ['Esc'], text: t('Cancelar la herramienta o cerrar el panel') },
   { keys: ['?'], text: t('Mostrar u ocultar esta ayuda') },
@@ -62,6 +63,13 @@ export function ShortcutsHelp() {
         <p className="mb-4 leading-relaxed">
           {rich(
             'Sale de Open-Meteo para la hora a la que pasas por cada punto: previsión si la carrera es en los próximos días, la media de años anteriores si es más adelante. Por debajo de 10 km/h el viento se marca como <b>calma</b>.',
+            { b: term },
+          )}
+        </p>
+        <h2 className="label-caps mb-2 text-sm text-ink">{t('Tus planes')}</h2>
+        <p className="mb-4 leading-relaxed">
+          {rich(
+            'Sin cuenta trabajas sobre un borrador en este navegador. Al conectar con Strava puedes guardar varios planes con <b>Guardar plan</b>: una vez guardado, cada cambio se sincroniza solo y puedes abrir, duplicar o archivar desde <b>Mis planes</b>.',
             { b: term },
           )}
         </p>

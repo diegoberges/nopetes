@@ -11,6 +11,7 @@ import {
   paceFromEstimate,
   type StravaRouteSummary,
 } from '../lib/strava'
+import { usePlans } from '../state/PlansContext'
 import { useStrava } from '../state/StravaContext'
 import { useTrackContext } from '../state/TrackContext'
 import { StravaConnectButton } from './StravaAccount'
@@ -80,6 +81,7 @@ function SourceTabs() {
 
 export function ImportPanel() {
   const { state, dispatch } = useTrackContext()
+  const { activePlanId } = usePlans()
   // On a phone the map is too short for a panel, so it docks to the bottom of the screen as a
   // sheet (outside the map's stacking context, over the band).
   const docked = useMediaQuery('(max-width: 639px)')
@@ -110,6 +112,11 @@ export function ImportPanel() {
         />
       </div>
       <div className="min-h-0 overflow-y-auto px-4 pb-3">
+        {state.track && activePlanId && (
+          <p className="mt-2.5 border-l-2 border-ink pl-2.5 text-xs text-ink">
+            {t('Al cambiar la ruta se creará un borrador independiente; tu plan guardado no se modificará.')}
+          </p>
+        )}
         {state.track && (state.zones.length > 0 || state.markers.length > 0) && (
           <p className="mt-2.5 text-xs text-gray-600">
             {t(

@@ -62,11 +62,13 @@ export function PlanActions({
 
   const track = state.track
   if (!sheet || !track) return null
+  const planTitle = state.planName.trim() || track.name
 
   async function copy() {
     if (!sheet || !track) return
     const text = planToText({
-      title: track.name,
+      title: planTitle,
+      notes: state.planNotes,
       raceStart: sheet.raceStart,
       rows: sheet.rows,
       totalDistance: track.totalDistanceMeters,
@@ -87,7 +89,7 @@ export function PlanActions({
   function exportGarmin() {
     if (!sheet || !track) return
     const tcx = buildTcxCourse({
-      name: track.name,
+      name: planTitle,
       points: track.points,
       zones: state.zones,
       markers: state.markers,
@@ -99,7 +101,7 @@ export function PlanActions({
     const url = URL.createObjectURL(new Blob([tcx], { type: 'application/vnd.garmin.tcx+xml' }))
     const link = document.createElement('a')
     link.href = url
-    link.download = courseFileName(track.name)
+    link.download = courseFileName(planTitle)
     link.click()
     // Revoke after the download has started (revoking at once can cancel it in some browsers).
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
@@ -243,6 +245,8 @@ function raceStartLabel(raceStart: string | null): string | null {
 
 function PrintSheet({ sheet, track }: Readonly<{ sheet: PlanSheet; track: Track }>) {
   const { state } = useTrackContext()
+  const planTitle = state.planName.trim() || track.name
+  const planNotes = state.planNotes.trim()
   const { rows, raceStart, showWeather } = sheet
   const total = rows.at(-1)?.eta ?? null
   const totalKm = track.totalDistanceMeters / 1000
@@ -258,8 +262,14 @@ function PrintSheet({ sheet, track }: Readonly<{ sheet: PlanSheet; track: Track 
   return (
     <article className="font-sans text-[10pt] text-gray-900">
       <header className="mb-3 border-b border-gray-300 pb-2">
-        <h1 className="text-[16pt] leading-tight font-semibold">{track.name}</h1>
+        <h1 className="text-[16pt] leading-tight font-semibold">{planTitle}</h1>
         <p className="mt-1 font-mono text-[9pt] text-gray-700 tabular-nums">{facts.join('  ·  ')}</p>
+        {planNotes && (
+          <p className="mt-2 whitespace-pre-line border-t border-gray-200 pt-1.5 text-[9pt] leading-snug text-gray-800">
+            <span className="font-semibold uppercase tracking-wide">{t('Notas')}: </span>
+            {planNotes}
+          </p>
+        )}
       </header>
       <PrintProfile track={track} />
       <table className="mt-3 w-full border-collapse">
@@ -357,11 +367,13 @@ function PrintProfile({ track }: Readonly<{ track: Track }>) {
 
 /** Narrow strip to cut out and wear: km, passage time and elapsed, large; feeds called out. */
 function PrintBand({ sheet, track }: Readonly<{ sheet: PlanSheet; track: Track }>) {
+  const { state } = useTrackContext()
+  const planTitle = state.planName.trim() || track.name
   const { rows, raceStart } = sheet
   return (
     <article className="w-[58mm] border border-gray-900 font-sans text-gray-900">
       <header className="border-b border-gray-900 px-2 py-1.5">
-        <p className="text-[9pt] leading-tight font-semibold">{track.name}</p>
+        <p className="text-[9pt] leading-tight font-semibold">{planTitle}</p>
         {raceStart && <p className="font-mono text-[8pt] tabular-nums">{raceStartLabel(raceStart)}</p>}
       </header>
       <table className="w-full border-collapse font-mono text-[12pt] tabular-nums">

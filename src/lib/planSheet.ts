@@ -315,6 +315,7 @@ export function passageText(eta: number | null, raceStart: string | null): strin
 
 export interface PlanTextInput {
   title: string
+  notes?: string
   raceStart: string | null
   rows: PlanRow[]
   /** Weather text per row ("18° · 72 % · 9 km/h de cara"); adds a column when any is set. */
@@ -326,6 +327,7 @@ export interface PlanTextInput {
 /** The sheet as aligned plain text, for pasting into a chat or notes. */
 export function planToText({
   title,
+  notes,
   raceStart,
   rows,
   totalDistance,
@@ -372,5 +374,8 @@ export function planToText({
     .filter(Boolean)
     .join(' · ')
 
-  return [`${title}${startLine}`, '', ...lines, '', `${t('Total')}: ${summary}`].join('\n')
+  const cleanNotes = notes?.trim()
+  const sections = [`${title}${startLine}`, '', ...lines, '', `${t('Total')}: ${summary}`]
+  if (cleanNotes) sections.push('', `${t('Notas')}:`, cleanNotes)
+  return sections.join('\n')
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { usePlans } from '../state/PlansContext'
 import { useStrava } from '../state/StravaContext'
 import { t } from '../i18n'
 
@@ -37,20 +38,49 @@ export function StravaConnectButton() {
  * account menu once connected. */
 export function StravaAccount() {
   const { status, athlete, disconnect } = useStrava()
+  const { setDrawerOpen, hasUnsavedLocalWork, saveStatus } = usePlans()
   const [open, setOpen] = useState(false)
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+
+  function closeMenu() {
+    setOpen(false)
+    setConfirmDisconnect(false)
+  }
 
   useEffect(() => {
     if (!open) return
+    const items = () =>
+      [...(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])]
+
+    const frame = requestAnimationFrame(() => items()[0]?.focus())
+
     function onPointerDown(e: PointerEvent) {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false)
+      if (!rootRef.current?.contains(e.target as Node)) closeMenu()
     }
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') setOpen(false)
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        closeMenu()
+        triggerRef.current?.focus()
+        return
+      }
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return
+      const list = items()
+      if (list.length === 0) return
+      e.preventDefault()
+      const idx = list.indexOf(document.activeElement as HTMLElement)
+      if (e.key === 'Home') list[0].focus()
+      else if (e.key === 'End') list[list.length - 1].focus()
+      else if (e.key === 'ArrowDown') list[(idx + 1) % list.length].focus()
+      else list[(idx - 1 + list.length) % list.length].focus()
     }
     window.addEventListener('pointerdown', onPointerDown)
     window.addEventListener('keydown', onKeyDown)
     return () => {
+      cancelAnimationFrame(frame)
       window.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('keydown', onKeyDown)
     }
@@ -63,14 +93,25 @@ export function StravaAccount() {
 
   const name = athlete ? `${athlete.firstName} ${athlete.lastName}`.trim() : 'Strava'
   const initials = athlete ? `${athlete.firstName[0] ?? ''}${athlete.lastName[0] ?? ''}`.toUpperCase() : 'S'
+  const hasPendingChanges = hasUnsavedLocalWork || saveStatus === 'dirty'
+
+  function handleDisconnectClick() {
+    if (hasPendingChanges && !confirmDisconnect) {
+      setConfirmDisconnect(true)
+      return
+    }
+    closeMenu()
+    void disconnect()
+  }
 
   return (
     <div ref={rootRef} className="relative">
       <button
+        ref={triggerRef}
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => (open ? closeMenu() : setOpen(true))}
         className="flex items-center gap-2 py-0.5 pr-1 pl-0.5 hover:text-tape focus-visible:outline-2 focus-visible:outline-ink"
       >
         <span className="relative">
@@ -95,6 +136,7 @@ export function StravaAccount() {
 
       {open && (
         <div
+          ref={menuRef}
           role="menu"
           className="absolute top-full right-0 z-[1200] mt-2 w-56 border border-ink bg-white py-1"
         >
@@ -102,28 +144,60 @@ export function StravaAccount() {
             <p className="label-caps truncate text-sm text-ink">{name}</p>
             <p className="text-xs text-gray-500">{t('Conectado con Strava')}</p>
           </div>
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              closeMenu()
+              setDrawerOpen(true)
+            }}
+            className="label-caps block w-full px-3 py-2 text-left text-[11px] text-ink hover:bg-gray-100 focus-visible:bg-gray-100 focus-visible:outline-none"
+          >
+            {t('Mis planes')}
+          </button>
           {athlete && (
             <a
               role="menuitem"
               href={`https://www.strava.com/athletes/${athlete.id}`}
               target="_blank"
               rel="noreferrer"
-              className="block px-3 py-2 text-sm text-ink hover:bg-gray-100"
+              className="label-caps block px-3 py-2 text-[11px] text-ink hover:bg-gray-100 focus-visible:bg-gray-100 focus-visible:outline-none"
             >
               {t('Ver perfil en Strava')}
             </a>
           )}
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              setOpen(false)
-              void disconnect()
-            }}
-            className="block w-full px-3 py-2 text-left text-sm text-tape hover:bg-gray-100"
-          >
-            {t('Desconectar')}
-          </button>
+          {confirmDisconnect ? (
+            <div className="border-t border-gray-200 px-3 py-2 text-xs text-ink">
+              <p className="text-gray-600">{t('Tienes cambios sin guardar en la nube.')}</p>
+              <div className="mt-2 flex items-center gap-2">
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={handleDisconnectClick}
+                  className="label-caps border border-tape px-2 py-1 text-[11px] text-tape hover:bg-tape hover:text-white focus-visible:outline-2 focus-visible:outline-ink"
+                >
+                  {t('Desconectar igualmente')}
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => setConfirmDisconnect(false)}
+                  className="label-caps px-2 py-1 text-[11px] text-gray-600 hover:text-ink focus-visible:outline-2 focus-visible:outline-ink"
+                >
+                  {t('Cancelar')}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={handleDisconnectClick}
+              className="label-caps block w-full px-3 py-2 text-left text-[11px] text-tape hover:bg-gray-100 focus-visible:bg-gray-100 focus-visible:outline-none"
+            >
+              {t('Desconectar')}
+            </button>
+          )}
         </div>
       )}
     </div>

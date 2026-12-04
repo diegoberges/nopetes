@@ -1,9 +1,13 @@
 import { useEffect } from 'react'
 import { GpxDropZone } from './components/GpxDropZone'
 import { MapView } from './components/MapView'
+import { PlansDrawer } from './components/PlansDrawer'
 import { SHORTCUTS_POPOVER_ID } from './components/ShortcutsHelp'
 import { Timeline } from './components/Timeline'
 import { TopBar } from './components/TopBar'
+import { usePlans } from './state/PlansContext'
+import { PlansProvider } from './state/PlansProvider'
+import { useStrava } from './state/StravaContext'
 import { useTrackContext } from './state/TrackContext'
 import { StravaProvider } from './state/StravaProvider'
 import { TrackProvider } from './state/TrackProvider'
@@ -15,11 +19,21 @@ import { t } from './i18n'
  * keeps its own text undo). */
 function useKeyboardShortcuts() {
   const { state, dispatch } = useTrackContext()
+  const { status: stravaStatus } = useStrava()
+  const { drawerOpen, setDrawerOpen, saveNow } = usePlans()
   const { selection, tool } = state.ui
   const importPanelOpen = state.ui.importPanelOpen
+  const hasTrack = Boolean(state.track)
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 's') {
+        if (stravaStatus === 'connected' && hasTrack) {
+          e.preventDefault()
+          void saveNow()
+        }
+        return
+      }
       const target = e.target as HTMLElement | null
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable))
         return
@@ -30,7 +44,9 @@ function useKeyboardShortcuts() {
         e.preventDefault()
         document.getElementById(SHORTCUTS_POPOVER_ID)?.togglePopover()
       } else if (e.key === 'Escape') {
-        if (importPanelOpen) {
+        if (drawerOpen) {
+          setDrawerOpen(false)
+        } else if (importPanelOpen) {
           dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: false })
           // Back to what opens it ("Cambiar ruta", or the first step's "Importar ruta").
           requestAnimationFrame(() =>
@@ -49,7 +65,7 @@ function useKeyboardShortcuts() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [dispatch, importPanelOpen, selection, tool])
+  }, [dispatch, stravaStatus, hasTrack, saveNow, drawerOpen, setDrawerOpen, importPanelOpen, selection, tool])
 }
 
 function PlannerLayout() {
@@ -77,6 +93,7 @@ function PlannerLayout() {
         <MapView />
         <Timeline />
       </main>
+      <PlansDrawer />
       <GpxDropZone />
     </div>
   )
@@ -86,9 +103,11 @@ export default function App() {
   return (
     <StravaProvider>
       <TrackProvider>
-        <WeatherProvider>
-          <PlannerLayout />
-        </WeatherProvider>
+        <PlansProvider>
+          <WeatherProvider>
+            <PlannerLayout />
+          </WeatherProvider>
+        </PlansProvider>
       </TrackProvider>
     </StravaProvider>
   )

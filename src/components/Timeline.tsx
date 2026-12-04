@@ -15,6 +15,8 @@ import { useWindAlongRoute } from '../lib/useWindAlongRoute'
 import { useElementSize } from '../lib/useElementSize'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { zoneRangeFromDrag } from '../lib/zones'
+import { usePlans } from '../state/PlansContext'
+import { useStrava } from '../state/StravaContext'
 import { useTrackContext } from '../state/TrackContext'
 import { raceStartOf } from '../state/trackReducer'
 import type { AppState, Selection, TimelineTool } from '../types/track'
@@ -497,6 +499,9 @@ const FIRST_STEPS: { title: string; text: string; pointerText?: string }[] = [
  * to the race, and the button for the first one. */
 function FirstSteps() {
   const { state, dispatch } = useTrackContext()
+  const { status: stravaStatus } = useStrava()
+  const { plans, setDrawerOpen } = usePlans()
+  const activeCount = plans.filter((p) => !p.archivedAt).length
   return (
     <section
       className={`${SECTION_CLASS} ${BAND_HEIGHT.profile} items-center overflow-y-auto px-4 pt-6 pb-4 sm:pt-8`}
@@ -517,7 +522,7 @@ function FirstSteps() {
           ))}
         </ol>
         {!state.ui.importPanelOpen && (
-          <div className="mt-4 pl-6">
+          <div className="mt-4 flex flex-wrap items-center gap-2.5 pl-6">
             <ToolButton
               primary
               data-import-opener
@@ -525,6 +530,11 @@ function FirstSteps() {
             >
               {t('Importar ruta')}
             </ToolButton>
+            {stravaStatus === 'connected' && activeCount > 0 && (
+              <ToolButton onClick={() => setDrawerOpen(true)}>
+                {t('Abrir uno de mis planes ({n})', { n: activeCount })}
+              </ToolButton>
+            )}
           </div>
         )}
       </div>

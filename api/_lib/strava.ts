@@ -4,11 +4,30 @@ import { readSession, writeSession, type StravaSession } from './session.js'
 const STRAVA_API_BASE = 'https://www.strava.com/api/v3'
 const STRAVA_OAUTH_TOKEN_URL = 'https://www.strava.com/oauth/token'
 
+interface StravaRawAthlete {
+  id: number
+  firstname?: string
+  lastname?: string
+  profile_medium?: string
+  profile?: string
+}
+
 interface StravaTokenResponse {
   access_token: string
   refresh_token: string
   expires_at: number
-  athlete?: { id: number }
+  athlete?: StravaRawAthlete
+}
+
+export function normalizeStravaAthlete(a: StravaRawAthlete): StravaAthlete {
+  // Strava returns a relative placeholder ("avatar/athlete/medium.png") when there's no photo.
+  const avatar = a.profile_medium ?? a.profile ?? null
+  return {
+    id: a.id,
+    firstName: a.firstname ?? '',
+    lastName: a.lastname ?? '',
+    avatarUrl: avatar && /^https?:\/\//.test(avatar) ? avatar : null,
+  }
 }
 
 function requireEnv(name: 'STRAVA_CLIENT_ID' | 'STRAVA_CLIENT_SECRET'): string {
@@ -64,6 +83,7 @@ export async function getValidSession(
 
   const refreshed = await refreshToken(session.refreshToken)
   const next: StravaSession = {
+    userId: session.userId,
     athleteId: session.athleteId,
     scope: session.scope,
     accessToken: refreshed.access_token,
@@ -90,21 +110,8 @@ export interface StravaAthlete {
 }
 
 export async function fetchAthlete(accessToken: string): Promise<StravaAthlete> {
-  const a = await stravaGet<{
-    id: number
-    firstname?: string
-    lastname?: string
-    profile_medium?: string
-    profile?: string
-  }>(accessToken, '/athlete')
-  // Strava returns a relative placeholder ("avatar/athlete/medium.png") when there's no photo.
-  const avatar = a.profile_medium ?? a.profile ?? null
-  return {
-    id: a.id,
-    firstName: a.firstname ?? '',
-    lastName: a.lastname ?? '',
-    avatarUrl: avatar && /^https?:\/\//.test(avatar) ? avatar : null,
-  }
+  const a = await stravaGet<StravaRawAthlete>(accessToken, '/athlete')
+  return normalizeStravaAthlete(a)
 }
 
 export interface StravaRouteSummary {

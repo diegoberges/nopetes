@@ -26,6 +26,8 @@ export function loadInitialState(): AppState {
     return {
       ...initialAppState,
       track,
+      planName: typeof parsed.planName === 'string' && parsed.planName ? parsed.planName : (track?.name ?? ''),
+      planNotes: typeof parsed.planNotes === 'string' ? parsed.planNotes : '',
       zones: Array.isArray(parsed.zones) ? parsed.zones : [],
       markers: Array.isArray(parsed.markers) ? parsed.markers : [],
       settings: {
@@ -66,6 +68,8 @@ export function usePersistToLocalStorage(state: AppState) {
     timeoutRef.current = window.setTimeout(() => {
       const persisted: PersistedAppState = {
         track: state.track,
+        planName: state.planName,
+        planNotes: state.planNotes,
         zones: state.zones,
         markers: state.markers,
         settings: state.settings,
@@ -80,5 +84,5 @@ export function usePersistToLocalStorage(state: AppState) {
     return () => {
       if (timeoutRef.current !== undefined) window.clearTimeout(timeoutRef.current)
     }
-  }, [state.track, state.zones, state.markers, state.settings])
+  }, [state.track, state.planName, state.planNotes, state.zones, state.markers, state.settings])
 }

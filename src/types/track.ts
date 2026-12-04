@@ -117,6 +117,10 @@ export type PlanSettings = Pick<AppSettings, 'globalPaceSecPerKm' | 'raceDate' |
 
 export interface AppState {
   track: Track | null
+  /** Editable display name for the current plan (defaults to `track.name`). */
+  planName: string
+  /** Free-form race notes (gear, pacing reminders, crew instructions). */
+  planNotes: string
   zones: PaceZone[]
   markers: FeedMarker[]
   settings: AppSettings
@@ -129,7 +133,7 @@ export interface AppState {
 }
 
 /** The subset of AppState that gets written to localStorage. */
-export type PersistedAppState = Pick<AppState, 'track' | 'zones' | 'markers' | 'settings'>
+export type PersistedAppState = Pick<AppState, 'track' | 'planName' | 'planNotes' | 'zones' | 'markers' | 'settings'>
 
 /** A raw lat/lon/elevation point, before distance/smoothing processing — the shared shape
  * produced by both the GPX parser and the Strava streams converter. */

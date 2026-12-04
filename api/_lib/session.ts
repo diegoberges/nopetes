@@ -3,6 +3,8 @@ import { parseCookie, stringifySetCookie } from 'cookie'
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 
 export interface StravaSession {
+  /** Internal UUID from `public.users` in Supabase (absent only on legacy pre-DB cookies). */
+  userId?: string
   athleteId: number
   accessToken: string
   refreshToken: string
@@ -15,7 +17,7 @@ export interface StravaSession {
 
 const SESSION_COOKIE_NAME = 'app_session'
 const CONNECTED_FLAG_COOKIE_NAME = 'strava_connected'
-const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7 // 7 days
+const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 30 // 30 days
 
 function sessionPassword(): string {
   const secret = process.env.SESSION_SECRET

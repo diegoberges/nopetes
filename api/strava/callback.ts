@@ -1,6 +1,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { clearOAuthStateCookie, readOAuthStateCookie, writeSession } from '../_lib/session.js'
-import { exchangeCodeForToken } from '../_lib/strava.js'
+import { exchangeCodeForToken, fetchAthlete, normalizeStravaAthlete } from '../_lib/strava.js'
+import { isSupabaseConfigured } from '../_lib/supabase.js'
+import { upsertStravaUser } from '../_lib/users.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const { code, state, error, scope } = req.query
@@ -20,8 +22,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     const token = await exchangeCodeForToken(code)
+    let athleteId = token.athlete?.id ?? 0
+    let userId: string | undefined
+
+    if (isSupabaseConfigured()) {
+      const athlete = token.athlete
+        ? normalizeStravaAthlete(token.athlete)
+        : await fetchAthlete(token.access_token)
+      athleteId = athlete.id
+      const user = await upsertStravaUser(athlete)
+      userId = user.id
+    }
+
     await writeSession(res, {
-      athleteId: token.athlete?.id ?? 0,
+      userId,
+      athleteId,
       accessToken: token.access_token,
       refreshToken: token.refresh_token,
       expiresAt: token.expires_at,

@@ -262,3 +262,35 @@ describe('carbohydrate takes', () => {
     expect(rows.find((r) => r.milestones.some((m) => m.kind === 'intake'))?.distance).toBe(5400)
   })
 })
+
+describe('planToText notes', () => {
+  it('appends trimmed notes when provided and omits them when empty', () => {
+    const points = track(5000)
+    const rows = buildPlanRows({
+      points,
+      total: 5000,
+      zones: [],
+      markers: [],
+      etaAt,
+    })
+    const without = planToText({
+      title: 'Mi plan',
+      notes: '   ',
+      raceStart: null,
+      rows,
+      totalDistance: 5000,
+      totalGain: 0,
+    })
+    expect(without).not.toContain('Notas:')
+
+    const withNotes = planToText({
+      title: 'Mi plan',
+      notes: 'Llevar cortavientos en km 30',
+      raceStart: null,
+      rows,
+      totalDistance: 5000,
+      totalGain: 0,
+    })
+    expect(withNotes).toContain('Notas:\nLlevar cortavientos en km 30')
+  })
+})

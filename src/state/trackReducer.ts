@@ -1,6 +1,7 @@
 import { DEFAULT_NUTRITION, type NutritionPlan } from '../lib/nutrition'
 import { t } from '../i18n'
 import type {
+  AppSettings,
   AppState,
   FeedMarker,
   MapStyleId,
@@ -29,6 +30,8 @@ export const DEFAULT_MAP_LAYERS: MapLayers = {
 
 export const initialAppState: AppState = {
   track: null,
+  planName: '',
+  planNotes: '',
   zones: [],
   markers: [],
   settings: {
@@ -47,6 +50,18 @@ export const initialAppState: AppState = {
 
 export type Action =
   | { type: 'LOAD_TRACK'; track: Track }
+  | {
+      type: 'LOAD_SAVED_PLAN'
+      track: Track
+      planName: string
+      planNotes: string
+      zones: PaceZone[]
+      markers: FeedMarker[]
+      settings: AppSettings
+    }
+  | { type: 'RESET_FOR_NEW_PLAN' }
+  | { type: 'SET_PLAN_NAME'; name: string }
+  | { type: 'SET_PLAN_NOTES'; notes: string }
   | { type: 'CLEAR_TRACK' }
   | { type: 'SET_MAP_STYLE'; mapStyleId: MapStyleId }
   | { type: 'SET_MAP_LAYER'; layer: MapLayerId; on: boolean }
@@ -148,6 +163,7 @@ export function trackReducer(state: AppState, action: Action): AppState {
       return {
         ...base,
         track: action.track,
+        planName: replacing && state.planName.trim() ? state.planName : action.track.name,
         zones: replacing ? kept.zones : [],
         markers: replacing ? kept.markers : [],
         hoverDistanceMeters: null,
@@ -163,10 +179,36 @@ export function trackReducer(state: AppState, action: Action): AppState {
       }
     }
 
+    case 'LOAD_SAVED_PLAN':
+      return {
+        ...initialAppState,
+        track: action.track,
+        planName: action.planName,
+        planNotes: action.planNotes,
+        zones: action.zones,
+        markers: action.markers,
+        settings: action.settings,
+        ui: { ...initialAppState.ui, importPanelOpen: false },
+      }
+
+    case 'RESET_FOR_NEW_PLAN':
+      return {
+        ...initialAppState,
+        ui: { ...initialAppState.ui, importPanelOpen: true },
+      }
+
+    case 'SET_PLAN_NAME':
+      return state.planName === action.name ? state : { ...state, planName: action.name }
+
+    case 'SET_PLAN_NOTES':
+      return state.planNotes === action.notes ? state : { ...state, planNotes: action.notes }
+
     case 'CLEAR_TRACK':
       return {
         ...withCheckpoint(state),
         track: null,
+        planName: '',
+        planNotes: '',
         zones: [],
         markers: [],
         hoverDistanceMeters: null,
