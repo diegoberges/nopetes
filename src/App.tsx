@@ -70,7 +70,13 @@ function useKeyboardShortcuts() {
 
 function PlannerLayout() {
   useKeyboardShortcuts()
-  const hasTrack = Boolean(useTrackContext().state.track)
+  const { state } = useTrackContext()
+  const hasTrack = Boolean(state.track)
+  const activeTitle = state.planName || state.track?.name
+
+  useEffect(() => {
+    document.title = activeTitle ? `${activeTitle} | Run Planification` : 'Run Planification'
+  }, [activeTitle])
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       {/* First Tab stop, once there is a plan: jump past the figures, map and layers to it. */}

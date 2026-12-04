@@ -1,7 +1,6 @@
-import { createPortal } from 'react-dom'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { Spinner } from 'flowbite-react'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { trackFromGpxFile } from '../lib/gpxFile'
 import { formatDistance, formatElevation } from '../lib/pace'
 import { formatClock } from '../lib/plan'
@@ -85,6 +84,18 @@ export function ImportPanel() {
   // On a phone the map is too short for a panel, so it docks to the bottom of the screen as a
   // sheet (outside the map's stacking context, over the band).
   const docked = useMediaQuery('(max-width: 639px)')
+  const sheetRef = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const dialog = sheetRef.current
+    if (!dialog) return
+    if (state.ui.importPanelOpen && docked) {
+      if (!dialog.open) dialog.showModal()
+    } else if (dialog.open) {
+      dialog.close()
+    }
+  }, [state.ui.importPanelOpen, docked])
+
   // Opening the panel moves focus into it (its first source tab), so the keyboard follows.
   useEffect(() => {
     if (!state.ui.importPanelOpen) return
@@ -94,25 +105,18 @@ export function ImportPanel() {
         ?.focus(),
     )
     return () => cancelAnimationFrame(frame)
-  }, [state.ui.importPanelOpen])
+  }, [state.ui.importPanelOpen, docked])
   if (!state.ui.importPanelOpen) return null
 
-  // Never taller than the map (which shrinks on the Plan tab): the body scrolls instead.
-  const panel = (
-    <section
-      role="dialog"
-      aria-modal={docked || undefined}
-      aria-labelledby="import-panel-title"
-      className={`fixed inset-x-0 bottom-0 z-[1200] flex max-h-[80dvh] flex-col border-t border-ink bg-white sm:absolute sm:inset-x-auto sm:top-3 ${state.track ? 'sm:left-3' : 'sm:right-3'} sm:bottom-auto sm:z-[1100] sm:max-h-[calc(100%-1.5rem)] sm:w-[min(26rem,calc(100%-1.5rem))] sm:border`}
-    >
+  const close = () => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: false })
+
+  const content = (
+    <>
       <div className="flex shrink-0 items-center justify-between border-b border-ink px-4 py-2.5">
         <h2 id="import-panel-title" className="label-caps text-sm text-ink">
           {state.track ? t('Cambiar ruta') : t('Importar ruta')}
         </h2>
-        <CloseButton
-          label={t('Cerrar')}
-          onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: false })}
-        />
+        <CloseButton label={t('Cerrar')} onClick={close} />
       </div>
       <div className="min-h-0 overflow-y-auto px-4 pb-3">
         {state.track && activePlanId && (
@@ -142,9 +146,46 @@ export function ImportPanel() {
           </button>
         </div>
       )}
+    </>
+  )
+
+  if (docked) {
+    return (
+      <dialog
+        ref={sheetRef}
+        aria-labelledby="import-panel-title"
+        {...({ closedby: 'any' } as Record<string, string>)}
+        onClose={close}
+        onClick={(e) => {
+          // Fallback light-dismiss for browsers without closedby (Safari).
+          if ('closedBy' in HTMLDialogElement.prototype) return
+          const dialog = e.currentTarget
+          if (e.target !== dialog) return
+          const rect = dialog.getBoundingClientRect()
+          const inside =
+            rect.top <= e.clientY &&
+            e.clientY <= rect.top + rect.height &&
+            rect.left <= e.clientX &&
+            e.clientX <= rect.left + rect.width
+          if (!inside) dialog.close()
+        }}
+        className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[80dvh] w-full max-w-none flex-col border-0 border-t border-ink bg-white p-0 pb-[env(safe-area-inset-bottom)] backdrop:bg-ink/10 open:flex"
+      >
+        {content}
+      </dialog>
+    )
+  }
+
+  // Never taller than the map (which shrinks on the Plan tab): the body scrolls instead.
+  return (
+    <section
+      role="dialog"
+      aria-labelledby="import-panel-title"
+      className={`absolute top-3 ${state.track ? 'left-3' : 'right-3'} z-[1100] flex max-h-[calc(100%-1.5rem)] w-[min(26rem,calc(100%-1.5rem))] flex-col border border-ink bg-white`}
+    >
+      {content}
     </section>
   )
-  return docked ? createPortal(panel, document.body) : panel
 }
 
 function GpxUploadTab() {

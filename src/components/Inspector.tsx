@@ -38,7 +38,7 @@ export function Inspector() {
   if (!sel || !state.track) return null
 
   if (sel.kind === 'zone') {
-    const zones = [...state.zones].sort((a, b) => a.startDistanceMeters - b.startDistanceMeters)
+    const zones = state.zones.toSorted((a, b) => a.startDistanceMeters - b.startDistanceMeters)
     const index = zones.findIndex((z) => z.id === sel.id)
     if (index === -1) return null
     return (
@@ -250,6 +250,7 @@ function ZoneInspector({
           onBlur={(e) => update({ label: e.target.value.trim() || undefined })}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
+              if (e.nativeEvent.isComposing || e.keyCode === 229) return
               e.preventDefault()
               e.currentTarget.blur()
             } else if (e.key === 'Escape') {
@@ -353,6 +354,7 @@ function MarkerInspector({ marker }: { marker: FeedMarker }) {
           onBlur={(e) => update({ label: e.target.value.trim() || undefined })}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
+              if (e.nativeEvent.isComposing || e.keyCode === 229) return
               e.preventDefault()
               e.currentTarget.blur()
             } else if (e.key === 'Escape') {

@@ -126,6 +126,7 @@ export function CommitInput<T>({
         onBlur={commit}
         onKeyDown={(e) => {
           if (e.key === 'Enter') {
+            if (e.nativeEvent.isComposing || e.keyCode === 229) return
             // An unreadable value keeps the focus, so it can be fixed (or Escape) right there.
             if (draft !== null && parse(draft) === undefined) {
               e.preventDefault()

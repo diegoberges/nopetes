@@ -19,9 +19,9 @@ export type FieldVariant = keyof typeof FIELD_VARIANT
 export function fieldClass(variant: FieldVariant, invalid = false): string {
   const ink =
     variant === 'clock'
-      ? 'field-clock text-clock caret-clock placeholder:text-board/30 border-clock/70 focus:border-clock'
-      : 'text-ink placeholder:text-gray-400 border-ink/70 focus:border-ink'
-  return `block w-full min-w-0 appearance-none rounded-none border-0 border-b-[1.5px] border-dotted bg-transparent px-0 pt-0 pb-0.5 tabular-nums focus:border-solid focus:outline-none focus-visible:outline-none focus:ring-0 ${
+      ? 'field-clock text-clock caret-clock placeholder:text-board/30 border-clock/70 focus:border-clock focus-visible:outline-clock'
+      : 'text-ink placeholder:text-gray-400 border-ink/70 focus:border-ink focus-visible:outline-ink'
+  return `block w-full min-w-0 appearance-none rounded-none border-0 border-b-[1.5px] border-dotted bg-transparent px-0 pt-0 pb-0.5 tabular-nums focus:border-solid focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus:ring-0 ${
     invalid ? 'border-tape border-solid' : ''
   } ${ink} ${FIELD_VARIANT[variant]}`
 }

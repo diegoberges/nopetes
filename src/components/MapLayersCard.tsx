@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
+import { useEffect, useRef, useState } from 'react'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { MAP_STYLES } from '../lib/mapStyles'
 import { usePois, type PoisStatus } from '../lib/usePois'
@@ -69,14 +68,18 @@ export function MapLayersCard() {
     if (phone) setOpen(false)
   }
 
-  // The phone sheet closes with Escape.
+  const sheetRef = useRef<HTMLDialogElement>(null)
+
+  // Open the phone sheet as a native modal <dialog> so focus, Escape, inert background, and
+  // focus restoration to the opener are handled by the browser.
   useEffect(() => {
-    if (!(open && phone)) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false)
+    const dialog = sheetRef.current
+    if (!dialog) return
+    if (open && phone) {
+      if (!dialog.open) dialog.showModal()
+    } else if (dialog.open) {
+      dialog.close()
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
   }, [open, phone])
 
   const groups = [...new Set(LAYERS.map((l) => l.group))]
@@ -174,38 +177,39 @@ export function MapLayersCard() {
         </button>
       </div>
       {open && !phone && layerList}
-      {/* On a phone the list opens as a sheet from the bottom, like the inspector: the map is
-          too small to hold it. */}
-      {open &&
-        phone &&
-        createPortal(
-          <>
-            {/* A tap outside the sheet closes it (and never lands on the plan below). */}
-            <button
-              type="button"
-              aria-label={t('Cerrar capas')}
-              tabIndex={-1}
-              onClick={() => setOpen(false)}
-              className="fixed inset-0 z-[1190] bg-ink/10"
-            />
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="map-layers-sheet-title"
-              className="fixed inset-x-0 bottom-0 z-[1200] flex max-h-[70dvh] flex-col border-t border-ink bg-white pb-[env(safe-area-inset-bottom)]"
-            >
-              <div className="flex shrink-0 items-center justify-between border-b border-ink px-4 py-2">
-                <h2 id="map-layers-sheet-title" className="label-caps text-sm text-ink">
-                  {t('Capas del mapa')}
-                </h2>
-                <CloseButton label={t('Cerrar capas')} onClick={toggleOpen} />
-              </div>
-              <div className="shrink-0 border-b border-gray-200 px-2 py-1">{baseSwitch}</div>
-              {layerList}
-            </div>
-          </>,
-          document.body,
-        )}
+      {/* On a phone the list opens as a modal bottom sheet (<dialog>) so the rest of the page
+          is inert, Escape closes it, and tapping the backdrop light-dismisses it. */}
+      {open && phone && (
+        <dialog
+          ref={sheetRef}
+          aria-labelledby="map-layers-sheet-title"
+          {...({ closedby: 'any' } as Record<string, string>)}
+          onClose={() => setOpen(false)}
+          onClick={(e) => {
+            // Fallback light-dismiss for browsers without closedby (Safari).
+            if ('closedBy' in HTMLDialogElement.prototype) return
+            const dialog = e.currentTarget
+            if (e.target !== dialog) return
+            const rect = dialog.getBoundingClientRect()
+            const inside =
+              rect.top <= e.clientY &&
+              e.clientY <= rect.top + rect.height &&
+              rect.left <= e.clientX &&
+              e.clientX <= rect.left + rect.width
+            if (!inside) dialog.close()
+          }}
+          className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[70dvh] w-full max-w-none flex-col border-0 border-t border-ink bg-white p-0 pb-[env(safe-area-inset-bottom)] backdrop:bg-ink/10 open:flex"
+        >
+          <div className="flex shrink-0 items-center justify-between border-b border-ink px-4 py-2">
+            <h2 id="map-layers-sheet-title" className="label-caps text-sm text-ink">
+              {t('Capas del mapa')}
+            </h2>
+            <CloseButton label={t('Cerrar capas')} onClick={toggleOpen} />
+          </div>
+          <div className="shrink-0 border-b border-gray-200 px-2 py-1">{baseSwitch}</div>
+          {layerList}
+        </dialog>
+      )}
     </section>
   )
 }
@@ -233,7 +237,7 @@ function GradeKey() {
   return (
     <span className="ml-auto flex items-center gap-1.5 text-[11px] font-normal tracking-normal normal-case text-gray-600">
       {t('bajada')}
-      <span className="flex overflow-hidden ring-1 ring-black/5" aria-label={t('Pendiente')}>
+      <span role="img" className="flex overflow-hidden ring-1 ring-black/5" aria-label={t('Pendiente')}>
         {GRADE_BANDS.map((band) => (
           <span
             key={band.label}

@@ -88,7 +88,13 @@ export function StravaAccount() {
 
   if (status === 'disconnected') return <StravaConnectButton />
   if (status === 'loading') {
-    return <div className="h-8 w-8 animate-pulse bg-gray-200" aria-label={t('Cargando')} />
+    return (
+      <div
+        role="progressbar"
+        className="h-8 w-8 animate-pulse bg-gray-200 motion-reduce:animate-none"
+        aria-label={t('Cargando')}
+      />
+    )
   }
 
   const name = athlete ? `${athlete.firstName} ${athlete.lastName}`.trim() : 'Strava'
@@ -151,7 +157,7 @@ export function StravaAccount() {
               closeMenu()
               setDrawerOpen(true)
             }}
-            className="label-caps block w-full px-3 py-2 text-left text-[11px] text-ink hover:bg-gray-100 focus-visible:bg-gray-100 focus-visible:outline-none"
+            className="label-caps block w-full px-3 py-2 text-left text-[11px] text-ink hover:bg-gray-100 focus-visible:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink"
           >
             {t('Mis planes')}
           </button>
@@ -161,7 +167,7 @@ export function StravaAccount() {
               href={`https://www.strava.com/athletes/${athlete.id}`}
               target="_blank"
               rel="noreferrer"
-              className="label-caps block px-3 py-2 text-[11px] text-ink hover:bg-gray-100 focus-visible:bg-gray-100 focus-visible:outline-none"
+              className="label-caps block px-3 py-2 text-[11px] text-ink hover:bg-gray-100 focus-visible:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink"
             >
               {t('Ver perfil en Strava')}
             </a>
@@ -193,7 +199,7 @@ export function StravaAccount() {
               type="button"
               role="menuitem"
               onClick={handleDisconnectClick}
-              className="label-caps block w-full px-3 py-2 text-left text-[11px] text-tape hover:bg-gray-100 focus-visible:bg-gray-100 focus-visible:outline-none"
+              className="label-caps block w-full px-3 py-2 text-left text-[11px] text-tape hover:bg-gray-100 focus-visible:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink"
             >
               {t('Desconectar')}
             </button>

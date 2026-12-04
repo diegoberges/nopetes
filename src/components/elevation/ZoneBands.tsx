@@ -17,7 +17,7 @@ const STRIP_HIT_HEIGHT = 24
 export function ZoneBands({ scales }: { scales: ProfileScales }) {
   const { state } = useTrackContext()
   const total = state.track?.totalDistanceMeters ?? 0
-  const sortedZones = [...state.zones].sort((a, b) => a.startDistanceMeters - b.startDistanceMeters)
+  const sortedZones = state.zones.toSorted((a, b) => a.startDistanceMeters - b.startDistanceMeters)
   const selectedId = state.ui.selection?.kind === 'zone' ? state.ui.selection.id : null
 
   return (

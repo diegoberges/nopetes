@@ -509,6 +509,7 @@ export function PlansDrawer() {
                           <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                             <ToolButton
                               disabled={isBusy}
+                              aria-label={`${t('Duplicar')} ${plan.name}`}
                               onClick={() =>
                                 void runAction(plan.id, t('No se pudo duplicar el plan.'), () =>
                                   duplicateSavedPlan(plan.id, false),
@@ -519,6 +520,7 @@ export function PlansDrawer() {
                             </ToolButton>
                             <ToolButton
                               disabled={isBusy}
+                              aria-label={`${plan.archivedAt ? t('Restaurar') : t('Archivar')} ${plan.name}`}
                               onClick={() =>
                                 void runAction(plan.id, t('No se pudo actualizar el plan.'), () =>
                                   toggleArchivePlan(plan.id, !plan.archivedAt),
@@ -532,6 +534,7 @@ export function PlansDrawer() {
                                 <button
                                   type="button"
                                   disabled={isBusy}
+                                  aria-label={`${t('Confirmar')}: ${plan.name}`}
                                   onClick={() => {
                                     setConfirmDeleteId(null)
                                     void runAction(plan.id, t('No se pudo eliminar el plan.'), () =>
@@ -550,6 +553,7 @@ export function PlansDrawer() {
                               <button
                                 type="button"
                                 disabled={isBusy}
+                                aria-label={`${t('Eliminar')} ${plan.name}`}
                                 onClick={() => setConfirmDeleteId(plan.id)}
                                 className="label-caps ml-auto px-1.5 py-1 text-[11px] text-gray-600 hover:text-tape focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40 pointer-coarse:min-h-9"
                               >
