@@ -137,6 +137,8 @@ export function CommitInput<T>({
           }
           if (e.key === 'Escape') {
             // Restores the value in use and stays in the field, so the keyboard keeps its place.
+            // preventDefault() also stops an enclosing native <dialog> from cancelling on Escape.
+            e.preventDefault()
             e.stopPropagation()
             setDraft(format(value))
             setInvalid(false)

@@ -21,10 +21,19 @@ export function CloseIcon({ className = 'h-3 w-3' }: { className?: string }) {
 }
 
 /** Round close button shared by the floating panels and the undo notice. */
-export function CloseButton({ label, onClick }: { label: string; onClick: () => void }) {
+export function CloseButton({
+  label,
+  onClick,
+  autoFocus,
+}: {
+  label: string
+  onClick: () => void
+  autoFocus?: boolean
+}) {
   return (
     <button
       type="button"
+      autoFocus={autoFocus}
       aria-label={label}
       onClick={onClick}
       className="rounded-md p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-800 focus-visible:outline-2 focus-visible:outline-ink pointer-coarse:p-2.5"

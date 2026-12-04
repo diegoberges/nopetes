@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
 import { Spinner } from 'flowbite-react'
 import { t } from '../i18n'
 import { formatDistance, formatElevation, formatPace } from '../lib/pace'
-import { useMediaQuery } from '../lib/useMediaQuery'
 import { usePlans } from '../state/PlansContext'
 import { useStrava } from '../state/StravaContext'
 import { useTrackContext } from '../state/TrackContext'
@@ -50,8 +48,7 @@ export function PlansDrawer() {
     removePlan,
   } = usePlans()
 
-  const docked = useMediaQuery('(max-width: 639px)')
-  const dialogRef = useRef<HTMLDivElement>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null)
   const [tab, setTab] = useState<PlansTab>('active')
   const [search, setSearch] = useState('')
   const [busyId, setBusyId] = useState<string | null>(null)
@@ -60,51 +57,16 @@ export function PlansDrawer() {
   const [notesOpen, setNotesOpen] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
 
-  // Accessible modal dialog: move focus inside on open, trap Tab, close on Escape,
-  // and return focus to the opener button on close.
+  // Native modal <dialog>: browser handles top layer, inert background, Escape, and focus restoration.
   useEffect(() => {
-    if (!drawerOpen) return
-    const previous = document.activeElement as HTMLElement | null
-    const focusables = () =>
-      [
-        ...(dialogRef.current?.querySelectorAll<HTMLElement>(
-          'button, a[href], input, textarea, [tabindex="0"]',
-        ) ?? []),
-      ].filter((el) => !el.hasAttribute('disabled'))
-
-    const frame = requestAnimationFrame(() => {
-      const list = focusables()
-      ;(list[1] ?? list[0])?.focus()
-    })
-
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        setDrawerOpen(false)
-        return
-      }
-      if (e.key !== 'Tab') return
-      const list = focusables()
-      if (list.length === 0) return
-      const first = list[0]
-      const last = list[list.length - 1]
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault()
-        last.focus()
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault()
-        first.focus()
-      }
+    const dialog = dialogRef.current
+    if (!dialog) return
+    if (drawerOpen) {
+      if (!dialog.open) dialog.showModal()
+    } else if (dialog.open) {
+      dialog.close()
     }
-
-    window.addEventListener('keydown', onKey)
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('keydown', onKey)
-      const opener = document.querySelector<HTMLElement>('[data-plans-opener]')
-      ;(opener ?? previous)?.focus()
-    }
-  }, [drawerOpen, setDrawerOpen])
+  }, [drawerOpen])
 
   const activePlans = useMemo(() => plans.filter((p) => !p.archivedAt), [plans])
   const archivedPlans = useMemo(() => plans.filter((p) => Boolean(p.archivedAt)), [plans])
@@ -179,33 +141,45 @@ export function PlansDrawer() {
 
   const athleteName = athlete ? `${athlete.firstName} ${athlete.lastName}`.trim() : 'Strava'
 
-  const panel = (
-    <>
-      {docked && (
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label={t('Cerrar')}
-          onClick={() => setDrawerOpen(false)}
-          className="fixed inset-0 z-[1240] bg-ink/10"
-        />
-      )}
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="plans-drawer-title"
-        className="fixed inset-x-0 bottom-0 z-[1250] flex max-h-[85dvh] flex-col border-t border-ink bg-white pb-[env(safe-area-inset-bottom)] sm:fixed sm:top-16 sm:right-3 sm:bottom-3 sm:left-auto sm:max-h-none sm:w-[min(28rem,calc(100vw-1.5rem))] sm:border sm:pb-0"
-      >
-        <div className="flex shrink-0 items-center justify-between border-b border-ink px-4 py-2.5">
-          <h2 id="plans-drawer-title" className="label-caps text-sm text-ink">
-            {t('Mis planes')}
-          </h2>
-          <div className="flex items-center gap-2">
-            <ToolButton onClick={requestNewPlan}>{t('Nuevo plan')}</ToolButton>
-            <CloseButton label={t('Cerrar')} onClick={() => setDrawerOpen(false)} />
-          </div>
+  return (
+    <dialog
+      id="plans-drawer"
+      ref={dialogRef}
+      aria-labelledby="plans-drawer-title"
+      {...({ closedby: 'any' } as Record<string, string>)}
+      onClose={() => {
+        setDrawerOpen(false)
+        // If opened from a menu that unmounted before showModal(), ensure focus lands on the opener.
+        requestAnimationFrame(() => {
+          if (document.activeElement === document.body) {
+            document.querySelector<HTMLElement>('[data-plans-opener]')?.focus()
+          }
+        })
+      }}
+      onClick={(e) => {
+        // Fallback light-dismiss for browsers without closedby (Safari).
+        if ('closedBy' in HTMLDialogElement.prototype) return
+        const dialog = e.currentTarget
+        if (e.target !== dialog) return
+        const rect = dialog.getBoundingClientRect()
+        const inside =
+          rect.top <= e.clientY &&
+          e.clientY <= rect.top + rect.height &&
+          rect.left <= e.clientX &&
+          e.clientX <= rect.left + rect.width
+        if (!inside) dialog.close()
+      }}
+      className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none flex-col border-0 border-t border-ink bg-white p-0 pb-[env(safe-area-inset-bottom)] backdrop:bg-ink/10 open:flex sm:top-16 sm:right-3 sm:bottom-3 sm:left-auto sm:h-[calc(100dvh-4.75rem)] sm:max-h-none sm:w-[min(28rem,calc(100vw-1.5rem))] sm:border sm:pb-0"
+    >
+      <div className="flex shrink-0 items-center justify-between border-b border-ink px-4 py-2.5">
+        <h2 id="plans-drawer-title" className="label-caps text-sm text-ink">
+          {t('Mis planes')}
+        </h2>
+        <div className="flex items-center gap-2">
+          <ToolButton onClick={requestNewPlan}>{t('Nuevo plan')}</ToolButton>
+          <CloseButton autoFocus label={t('Cerrar')} onClick={() => setDrawerOpen(false)} />
         </div>
+      </div>
 
         {/* Fixed above the scrollable list so unsaved-changes confirmation is never scrolled out of view */}
         {pendingNav && (
@@ -589,9 +563,6 @@ export function PlansDrawer() {
             </button>
           </div>
         )}
-      </div>
-    </>
+    </dialog>
   )
-
-  return docked ? createPortal(panel, document.body) : panel
 }

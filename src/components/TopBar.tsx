@@ -82,6 +82,7 @@ export function TopBar() {
             <button
               type="button"
               aria-expanded={drawerOpen}
+              aria-controls="plans-drawer"
               aria-haspopup="dialog"
               data-plans-opener
               onClick={() => setDrawerOpen(!drawerOpen)}
