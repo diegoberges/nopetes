@@ -188,9 +188,16 @@ export function MapLayersCard() {
               onClick={() => setOpen(false)}
               className="fixed inset-0 z-[1190] bg-ink/10"
             />
-            <div className="fixed inset-x-0 bottom-0 z-[1200] flex max-h-[70dvh] flex-col border-t border-ink bg-white pb-[env(safe-area-inset-bottom)]">
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="map-layers-sheet-title"
+              className="fixed inset-x-0 bottom-0 z-[1200] flex max-h-[70dvh] flex-col border-t border-ink bg-white pb-[env(safe-area-inset-bottom)]"
+            >
               <div className="flex shrink-0 items-center justify-between border-b border-ink px-4 py-2">
-                <h2 className="label-caps text-sm text-ink">{t('Capas del mapa')}</h2>
+                <h2 id="map-layers-sheet-title" className="label-caps text-sm text-ink">
+                  {t('Capas del mapa')}
+                </h2>
                 <CloseButton label={t('Cerrar capas')} onClick={toggleOpen} />
               </div>
               <div className="shrink-0 border-b border-gray-200 px-2 py-1">{baseSwitch}</div>

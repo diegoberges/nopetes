@@ -85,6 +85,9 @@ export function PlansProvider({ children }: { children: ReactNode }) {
 
   const lastSavedFingerprintRef = useRef<string | null>(initialMeta ? editableFingerprint(state) : null)
   const activeTrackIdRef = useRef<string | null>(initialMeta?.trackId ?? null)
+  /** Remembers the last detached cloud link so pressing Undo after "Quitar ruta" / "Cambiar ruta"
+   * transparently re-attaches the saved plan instead of silently turning it into an orphan draft. */
+  const detachedPlanRef = useRef<{ id: string; version: number; trackId: string; fingerprint: string | null } | null>(null)
   const autosaveTimerRef = useRef<number | undefined>(undefined)
   const savedNoticeTimerRef = useRef<number | undefined>(undefined)
   const inFlightRef = useRef(false)
@@ -118,16 +121,33 @@ export function PlansProvider({ children }: { children: ReactNode }) {
   }, [])
 
   // If the user replaces the track or clears it, detach from the previous cloud plan
-  // (since plan_tracks is 1:1 with the saved plan's geometry).
+  // (remembering the link so Undo restores it seamlessly).
   useEffect(() => {
-    if (!activePlanId) return
-    if (!state.track || (activeTrackIdRef.current && state.track.id !== activeTrackIdRef.current)) {
-      setActivePlan(null, null, null)
-      lastSavedFingerprintRef.current = null
-      setSaveStatus('idle')
-      setSaveError(null)
+    if (activePlanId) {
+      if (!state.track || (activeTrackIdRef.current && state.track.id !== activeTrackIdRef.current)) {
+        if (activePlanVersion !== null && activeTrackIdRef.current) {
+          detachedPlanRef.current = {
+            id: activePlanId,
+            version: activePlanVersion,
+            trackId: activeTrackIdRef.current,
+            fingerprint: lastSavedFingerprintRef.current,
+          }
+        }
+        setActivePlan(null, null, null)
+        lastSavedFingerprintRef.current = null
+        setSaveStatus('idle')
+        setSaveError(null)
+      }
+      return
     }
-  }, [activePlanId, state.track, setActivePlan])
+    const prev = detachedPlanRef.current
+    if (prev && state.track && state.track.id === prev.trackId) {
+      detachedPlanRef.current = null
+      lastSavedFingerprintRef.current = prev.fingerprint
+      setActivePlan(prev.id, prev.version, prev.trackId)
+      setSaveStatus('saved')
+    }
+  }, [activePlanId, activePlanVersion, state.track, setActivePlan])
 
   const refreshPlans = useCallback(async () => {
     if (!isConnected) {
@@ -328,6 +348,7 @@ export function PlansProvider({ children }: { children: ReactNode }) {
 
   const startNewPlan = useCallback(() => {
     cancelAutosaveTimer()
+    detachedPlanRef.current = null
     setActivePlan(null, null, null)
     lastSavedFingerprintRef.current = null
     setSaveStatus('idle')
@@ -360,6 +381,7 @@ export function PlansProvider({ children }: { children: ReactNode }) {
       await deletePlan(id)
       setPlans((prev) => prev.filter((p) => p.id !== id))
       if (activePlanId === id) {
+        detachedPlanRef.current = null
         setActivePlan(null, null, null)
         lastSavedFingerprintRef.current = null
         setSaveStatus('idle')

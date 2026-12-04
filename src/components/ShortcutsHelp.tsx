@@ -1,4 +1,5 @@
 import { rich, t } from '../i18n'
+import { CloseButton } from './icons'
 import { LanguageSwitch } from './LanguageSwitch'
 
 const SHORTCUTS: { keys: string[]; text: string }[] = [
@@ -37,9 +38,15 @@ export function ShortcutsHelp() {
         id={SHORTCUTS_POPOVER_ID}
         popover="auto"
         aria-label={t('Ayuda y atajos de teclado')}
-        className="fixed inset-auto right-4 bottom-4 m-0 w-80 max-w-[calc(100vw-2rem)] border border-ink bg-white p-4 text-xs text-gray-700"
+        className="fixed inset-auto right-4 bottom-4 m-0 max-h-[calc(100dvh-2rem)] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto border border-ink bg-white p-4 text-xs text-gray-700"
       >
-        <h2 className="label-caps mb-2 text-sm text-ink">{t('Cómo se calcula')}</h2>
+        <div className="mb-3 flex items-center justify-between border-b border-gray-200 pb-2">
+          <h2 className="label-caps text-sm text-ink">{t('Cómo se calcula')}</h2>
+          <CloseButton
+            label={t('Cerrar')}
+            onClick={() => document.getElementById(SHORTCUTS_POPOVER_ID)?.hidePopover()}
+          />
+        </div>
         <p className="mb-4 leading-relaxed">
           {rich(
             'Con <b>Ajustar ritmo al desnivel</b> cada tramo conserva su tiempo, pero se reparte según la pendiente: vas más lento subiendo y más rápido bajando. Una zona de ritmo es su ritmo medio.',

@@ -190,6 +190,38 @@ function SaveControl({
   onSave: () => void
   onResolveConflict: () => void
 }) {
+  if (saveStatus === 'conflict') {
+    return (
+      <span role="status" aria-live="assertive">
+        <button
+          type="button"
+          onClick={onResolveConflict}
+          title={saveError ?? undefined}
+          className="group label-caps text-[11px] text-tape hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+        >
+          <span className={actionUnderlineClass(false, { danger: true })}>
+            {t('Conflicto')} · {t('Resolver')}
+          </span>
+        </button>
+      </span>
+    )
+  }
+  if (saveStatus === 'error') {
+    return (
+      <span role="status" aria-live="assertive">
+        <button
+          type="button"
+          onClick={onSave}
+          title={saveError ?? undefined}
+          className="group label-caps text-[11px] text-tape hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+        >
+          <span className={actionUnderlineClass(false, { danger: true })}>
+            {t('Error al guardar')} · {t('Reintentar')}
+          </span>
+        </button>
+      </span>
+    )
+  }
   if (!isSavedPlan) {
     return (
       <ToolButton className="border-ink" disabled={saveStatus === 'saving'} onClick={onSave}>
@@ -219,36 +251,6 @@ function SaveControl({
       <ToolButton onClick={onSave} title={t('Guardar cambios ahora')}>
         {t('Guardar')}
       </ToolButton>
-    )
-  }
-  if (saveStatus === 'conflict') {
-    return (
-      <button
-        type="button"
-        role="alert"
-        onClick={onResolveConflict}
-        title={saveError ?? undefined}
-        className="group label-caps text-[11px] text-tape hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
-      >
-        <span className={actionUnderlineClass(false, { danger: true })}>
-          {t('Conflicto')} · {t('Resolver')}
-        </span>
-      </button>
-    )
-  }
-  if (saveStatus === 'error') {
-    return (
-      <button
-        type="button"
-        role="alert"
-        onClick={onSave}
-        title={saveError ?? undefined}
-        className="group label-caps text-[11px] text-tape hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
-      >
-        <span className={actionUnderlineClass(false, { danger: true })}>
-          {t('Error al guardar')} · {t('Reintentar')}
-        </span>
-      </button>
     )
   }
   if (recentlySaved) {

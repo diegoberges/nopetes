@@ -7,6 +7,7 @@ import { useMediaQuery } from '../lib/useMediaQuery'
 import { usePlans } from '../state/PlansContext'
 import { useStrava } from '../state/StravaContext'
 import { useTrackContext } from '../state/TrackContext'
+import { CommitInput } from './CommitInput'
 import { fieldClass, segmentClass } from './fieldStyles'
 import { CloseButton } from './icons'
 import { StravaConnectButton } from './StravaAccount'
@@ -56,6 +57,7 @@ export function PlansDrawer() {
   const [busyId, setBusyId] = useState<string | null>(null)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
   const [pendingNav, setPendingNav] = useState<{ kind: 'new' } | { kind: 'open'; id: string } | null>(null)
+  const [notesOpen, setNotesOpen] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
 
   // Accessible modal dialog: move focus inside on open, trap Tab, close on Escape,
@@ -205,45 +207,46 @@ export function PlansDrawer() {
           </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
-          {pendingNav && (
-            <div role="alert" className="mb-4 border border-ink bg-[#ffffff] p-3 text-xs text-ink">
-              <p className="font-semibold">
-                {t('Tienes cambios sin guardar en el plan actual.')}
-              </p>
-              <p className="mt-0.5 text-gray-600">
-                {t('Si continúas sin guardar, se perderán los cambios de este borrador.')}
-              </p>
-              <div className="mt-2.5 flex flex-wrap gap-2">
-                {isConnected && saveStatus !== 'conflict' && (
-                  <ToolButton
-                    className="border-ink"
-                    disabled={saveStatus === 'saving'}
-                    onClick={() =>
-                      void saveNow().then((ok) => {
-                        if (ok) void executePending(pendingNav, false)
-                      })
-                    }
-                  >
-                    {t('Guardar y continuar')}
-                  </ToolButton>
-                )}
-                <button
-                  type="button"
-                  onClick={() => void executePending(pendingNav, true)}
-                  className="label-caps inline-flex items-center border border-tape bg-white px-2.5 py-1 text-[11px] text-tape transition-colors hover:bg-tape hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink pointer-coarse:min-h-9 pointer-coarse:px-3"
+        {/* Fixed above the scrollable list so unsaved-changes confirmation is never scrolled out of view */}
+        {pendingNav && (
+          <div role="alert" className="shrink-0 border-b border-ink bg-[#ffffff] px-4 py-3 text-xs text-ink">
+            <p className="font-semibold">
+              {t('Tienes cambios sin guardar en el plan actual.')}
+            </p>
+            <p className="mt-0.5 text-gray-600">
+              {t('Si continúas sin guardar, se perderán los cambios de este borrador.')}
+            </p>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {isConnected && saveStatus !== 'conflict' && (
+                <ToolButton
+                  className="border-ink"
+                  disabled={saveStatus === 'saving'}
+                  onClick={() =>
+                    void saveNow().then((ok) => {
+                      if (ok) void executePending(pendingNav, false)
+                    })
+                  }
                 >
-                  {t('Descartar y continuar')}
-                </button>
-                <ToolButton onClick={() => setPendingNav(null)}>{t('Cancelar')}</ToolButton>
-              </div>
+                  {t('Guardar y continuar')}
+                </ToolButton>
+              )}
+              <button
+                type="button"
+                onClick={() => void executePending(pendingNav, true)}
+                className="label-caps inline-flex items-center border border-tape bg-white px-2.5 py-1 text-[11px] text-tape transition-colors hover:bg-tape hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink pointer-coarse:min-h-9 pointer-coarse:px-3"
+              >
+                {t('Descartar y continuar')}
+              </button>
+              <ToolButton onClick={() => setPendingNav(null)}>{t('Cancelar')}</ToolButton>
             </div>
-          )}
+          </div>
+        )}
 
-          {/* Current plan metadata & notes — ruled directly on the board, no nested card */}
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+          {/* Current plan metadata & collapsible notes — keeps the plans list immediately visible */}
           {state.track && (
-            <section className="mb-4 border-b border-gray-200 pb-4">
-              <div className="mb-2.5 flex items-center justify-between gap-2">
+            <section className="mb-4 border-b border-gray-200 pb-3.5">
+              <div className="mb-2 flex items-center justify-between gap-2">
                 <span className="label-caps text-[11px] text-gray-600">
                   {activePlanId ? t('Plan actual') : t('Borrador local')}
                 </span>
@@ -292,29 +295,51 @@ export function PlansDrawer() {
                 </p>
               )}
 
-              <label className="block">
-                <span className="label-caps text-[11px] text-gray-600">{t('Nombre del plan')}</span>
-                <input
-                  type="text"
-                  value={state.planName}
-                  placeholder={state.track.name}
-                  maxLength={200}
-                  onChange={(e) => dispatch({ type: 'SET_PLAN_NAME', name: e.target.value })}
-                  className={`${fieldClass('text')} mt-1 w-full`}
-                />
-              </label>
+              <div className="flex items-end justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <label htmlFor="drawer-plan-name" className="label-caps block text-[11px] text-gray-600">
+                    {t('Nombre del plan')}
+                  </label>
+                  <CommitInput
+                    id="drawer-plan-name"
+                    variant="text"
+                    placeholder={state.track.name}
+                    maxLength={200}
+                    value={state.planName || state.track.name}
+                    format={(v) => v}
+                    parse={(text) => text.trim() || state.track!.name}
+                    invalidMessage=""
+                    onCommit={(name) => dispatch({ type: 'SET_PLAN_NAME', name })}
+                    className="mt-1"
+                  />
+                </div>
+                <button
+                  type="button"
+                  aria-expanded={notesOpen}
+                  onClick={() => setNotesOpen((v) => !v)}
+                  className="label-caps shrink-0 pb-0.5 text-[11px] text-gray-600 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                >
+                  {notesOpen
+                    ? t('Ocultar notas')
+                    : state.planNotes.trim()
+                      ? t('Notas · editar')
+                      : t('Añadir notas')}
+                </button>
+              </div>
 
-              <label className="mt-3 block">
-                <span className="label-caps text-[11px] text-gray-600">{t('Notas')}</span>
-                <textarea
-                  rows={3}
-                  value={state.planNotes}
-                  maxLength={10000}
-                  placeholder={t('Material, estrategia, notas para asistencia…')}
-                  onChange={(e) => dispatch({ type: 'SET_PLAN_NOTES', notes: e.target.value })}
-                  className={`${fieldClass('text')} mt-1 resize-y leading-relaxed`}
-                />
-              </label>
+              {notesOpen && (
+                <label className="mt-3 block">
+                  <span className="label-caps text-[11px] text-gray-600">{t('Notas')}</span>
+                  <textarea
+                    rows={3}
+                    value={state.planNotes}
+                    maxLength={10000}
+                    placeholder={t('Material, estrategia, notas para asistencia…')}
+                    onChange={(e) => dispatch({ type: 'SET_PLAN_NOTES', notes: e.target.value })}
+                    className={`${fieldClass('text')} mt-1 resize-y leading-relaxed`}
+                  />
+                </label>
+              )}
             </section>
           )}
 

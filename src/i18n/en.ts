@@ -369,6 +369,11 @@ export const en = {
 
   // Fields, services
   'Valor no válido': 'Invalid value',
+  'Mientras tanto se usa {value}': 'Using {value} in the meantime',
+  'Archivo .tcx descargado para Garmin Connect': '.tcx file downloaded for Garmin Connect',
+  'Añadir notas': 'Add notes',
+  'Notas · editar': 'Notes · edit',
+  'Ocultar notas': 'Hide notes',
   'OpenStreetMap no respondió ({status})': 'OpenStreetMap didn’t respond ({status})',
   'OpenStreetMap no respondió': 'OpenStreetMap didn’t respond',
   'Open-Meteo ha limitado las consultas de hoy desde esta conexión. Vuelve a intentarlo mañana.':

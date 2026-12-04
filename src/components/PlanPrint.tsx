@@ -37,7 +37,7 @@ export function PlanActions({
   const sheet = usePlanSheet(split)
   const { state } = useTrackContext()
   const [printMode, setPrintMode] = useState<PrintMode | null>(null)
-  const [copied, setCopied] = useState<'ok' | 'error' | null>(null)
+  const [feedback, setFeedback] = useState<'copied' | 'copy-error' | 'garmin' | null>(null)
   const plan = usePlan()
   const intakes = useIntakes()
   const phone = useMediaQuery('(max-width: 639px)')
@@ -55,10 +55,10 @@ export function PlanActions({
   }, [printMode])
 
   useEffect(() => {
-    if (!copied) return
-    const timer = window.setTimeout(() => setCopied(null), 2000)
+    if (!feedback) return
+    const timer = window.setTimeout(() => setFeedback(null), 2500)
     return () => window.clearTimeout(timer)
-  }, [copied])
+  }, [feedback])
 
   const track = state.track
   if (!sheet || !track) return null
@@ -80,9 +80,9 @@ export function PlanActions({
     })
     try {
       await navigator.clipboard.writeText(text)
-      setCopied('ok')
+      setFeedback('copied')
     } catch {
-      setCopied('error')
+      setFeedback('copy-error')
     }
   }
 
@@ -103,14 +103,16 @@ export function PlanActions({
     link.href = url
     link.download = courseFileName(planTitle)
     link.click()
+    setFeedback('garmin')
     // Revoke after the download has started (revoking at once can cancel it in some browsers).
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   const status = (
-    <span role="status" className={`text-xs ${copied === 'error' ? 'text-tape' : 'text-ink'}`}>
-      {copied === 'ok' && t('Plan copiado: pégalo en un chat o en notas')}
-      {copied === 'error' && t('No se pudo copiar: el navegador no dio permiso')}
+    <span role="status" aria-live="polite" className={`text-xs ${feedback === 'copy-error' ? 'text-tape' : 'text-ink'}`}>
+      {feedback === 'copied' && t('Plan copiado: pégalo en un chat o en notas')}
+      {feedback === 'copy-error' && t('No se pudo copiar: el navegador no dio permiso')}
+      {feedback === 'garmin' && t('Archivo .tcx descargado para Garmin Connect')}
     </span>
   )
   const secondary: { label: string; hint: string; title: string; onClick: () => void }[] = [
@@ -260,35 +262,36 @@ function PrintSheet({ sheet, track }: Readonly<{ sheet: PlanSheet; track: Track 
   ].filter(Boolean)
 
   return (
-    <article className="font-sans text-[10pt] text-gray-900">
-      <header className="mb-3 border-b border-gray-300 pb-2">
-        <h1 className="text-[16pt] leading-tight font-semibold">{planTitle}</h1>
+    <article className="font-sans text-[10pt] text-ink">
+      <header className="mb-3 border-b border-ink pb-2">
+        <h1 className="label-caps text-[16pt] leading-tight tracking-[0.04em] text-ink">{planTitle}</h1>
         <p className="mt-1 font-mono text-[9pt] text-gray-700 tabular-nums">{facts.join('  ·  ')}</p>
         {planNotes && (
-          <p className="mt-2 whitespace-pre-line border-t border-gray-200 pt-1.5 text-[9pt] leading-snug text-gray-800">
-            <span className="font-semibold uppercase tracking-wide">{t('Notas')}: </span>
+          <p className="mt-2 whitespace-pre-line border-t border-gray-200 pt-1.5 text-[9pt] leading-snug text-ink">
+            <span className="label-caps mr-1.5 text-[8.5pt] text-gray-600">{t('Notas')}:</span>
             {planNotes}
           </p>
         )}
       </header>
       <PrintProfile track={track} />
       <table className="mt-3 w-full border-collapse">
-        <thead className="text-left text-[8pt] text-gray-600">
-          <tr className="border-b border-gray-400">
-            <th className="py-1 pr-2 text-right font-normal">km</th>
-            <th className="px-2 py-1 text-right font-normal">{raceStart ? t('Hora') : t('Tiempo')}</th>
-            {raceStart && <th className="px-2 py-1 text-right font-normal">{t('Acum.')}</th>}
-            <th className="px-2 py-1 text-right font-normal">{t('Ritmo')}</th>
-            <th className="px-2 py-1 text-right font-normal">{t('Desnivel')}</th>
-            {showWeather && <th className="px-2 py-1 font-normal">{t('Meteo')}</th>}
-            <th className="py-1 pl-2 font-normal">{t('Hito')}</th>
+        <thead className="label-caps text-left text-[8pt] text-gray-600">
+          <tr className="border-b border-ink">
+            <th className="py-1 pr-2 text-right font-semibold">km</th>
+            <th className="px-2 py-1 text-right font-semibold">{raceStart ? t('Hora') : t('Tiempo')}</th>
+            <th className="px-2 py-1 font-semibold">{t('Hito')}</th>
+            {raceStart && <th className="px-2 py-1 text-right font-semibold">{t('Acum.')}</th>}
+            <th className="px-2 py-1 text-right font-semibold">{t('Ritmo')}</th>
+            <th className="px-2 py-1 text-right font-semibold">{t('Desnivel')}</th>
+            {showWeather && <th className="py-1 pl-2 font-semibold">{t('Meteo')}</th>}
           </tr>
         </thead>
         <tbody className="font-mono tabular-nums">
           {rows.map((row, i) => (
             <tr key={`${row.distance}-${i}`} className="break-inside-avoid border-b border-gray-200">
               <td className="py-1 pr-2 text-right text-gray-700">{formatRowKm(row.distance)}</td>
-              <td className="px-2 py-1 text-right font-semibold">{passageText(row.eta, raceStart)}</td>
+              <td className="px-2 py-1 text-right font-semibold text-ink">{passageText(row.eta, raceStart)}</td>
+              <td className="px-2 py-1 font-sans text-ink">{rowMilestonesText(row)}</td>
               {raceStart && (
                 <td className="px-2 py-1 text-right text-gray-700">
                   {row.eta === null ? '—' : formatClock(row.eta)}
@@ -299,11 +302,10 @@ function PrintSheet({ sheet, track }: Readonly<{ sheet: PlanSheet; track: Track 
                 <Climb gain={row.gain} loss={row.loss} />
               </td>
               {showWeather && (
-                <td className="px-2 py-1 whitespace-nowrap">
+                <td className="py-1 pl-2 whitespace-nowrap">
                   {row.weather ? planWeatherText(row.weather) : '—'}
                 </td>
               )}
-              <td className="py-1 pl-2 font-sans">{rowMilestonesText(row)}</td>
             </tr>
           ))}
         </tbody>

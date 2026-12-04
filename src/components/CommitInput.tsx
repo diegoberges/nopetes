@@ -151,7 +151,9 @@ export function CommitInput<T>({
           className="absolute top-full left-0 z-[1200] mt-1.5 border border-tape bg-white px-1.5 py-1 text-[11px] leading-snug whitespace-nowrap text-tape"
         >
           {message}
-          {kept && <span className="block text-gray-600">Mientras tanto se usa {kept}</span>}
+          {kept && (
+            <span className="block text-gray-600">{t('Mientras tanto se usa {value}', { value: kept })}</span>
+          )}
         </span>
       )}
       {invalid &&
@@ -160,7 +162,12 @@ export function CommitInput<T>({
           <p id={messageId} role="alert" className="text-[12px] leading-snug text-tape">
             {messageLabel && <span className="label-caps mr-2 text-[11px] text-ink">{messageLabel}</span>}
             {message}
-            {kept && <span className="text-gray-600"> · Mientras tanto se usa {kept}</span>}
+            {kept && (
+              <span className="text-gray-600">
+                {' '}
+                · {t('Mientras tanto se usa {value}', { value: kept })}
+              </span>
+            )}
           </p>,
           messageSlot,
         )}

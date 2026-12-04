@@ -248,6 +248,16 @@ function ZoneInspector({
           defaultValue={zone.label ?? ''}
           placeholder={t('Subida, viento, aprieta…')}
           onBlur={(e) => update({ label: e.target.value.trim() || undefined })}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              e.currentTarget.blur()
+            } else if (e.key === 'Escape') {
+              e.preventDefault()
+              e.currentTarget.value = zone.label ?? ''
+              e.currentTarget.blur()
+            }
+          }}
         />
       </Field>
     </Panel>
@@ -341,6 +351,16 @@ function MarkerInspector({ marker }: { marker: FeedMarker }) {
           defaultValue={marker.label ?? ''}
           placeholder={t('Gel, isotónica…')}
           onBlur={(e) => update({ label: e.target.value.trim() || undefined })}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              e.currentTarget.blur()
+            } else if (e.key === 'Escape') {
+              e.preventDefault()
+              e.currentTarget.value = marker.label ?? ''
+              e.currentTarget.blur()
+            }
+          }}
         />
       </Field>
     </Panel>

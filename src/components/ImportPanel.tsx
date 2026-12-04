@@ -100,10 +100,13 @@ export function ImportPanel() {
   // Never taller than the map (which shrinks on the Plan tab): the body scrolls instead.
   const panel = (
     <section
+      role="dialog"
+      aria-modal={docked || undefined}
+      aria-labelledby="import-panel-title"
       className={`fixed inset-x-0 bottom-0 z-[1200] flex max-h-[80dvh] flex-col border-t border-ink bg-white sm:absolute sm:inset-x-auto sm:top-3 ${state.track ? 'sm:left-3' : 'sm:right-3'} sm:bottom-auto sm:z-[1100] sm:max-h-[calc(100%-1.5rem)] sm:w-[min(26rem,calc(100%-1.5rem))] sm:border`}
     >
       <div className="flex shrink-0 items-center justify-between border-b border-ink px-4 py-2.5">
-        <h2 className="label-caps text-sm text-ink">
+        <h2 id="import-panel-title" className="label-caps text-sm text-ink">
           {state.track ? t('Cambiar ruta') : t('Importar ruta')}
         </h2>
         <CloseButton
