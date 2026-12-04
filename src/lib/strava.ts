@@ -1,5 +1,6 @@
 import { buildTrackPoints, totalElevationGain } from './geo'
 import type { RawPoint, Track } from '../types/track'
+import { t } from '../i18n'
 
 export interface StravaAthlete {
   id: number
@@ -37,11 +38,11 @@ async function getJson<T>(path: string, errorMessage: string): Promise<T | null>
 }
 
 export function fetchStravaAthlete(): Promise<StravaAthlete | null> {
-  return getJson('/api/strava/me', 'No se pudo cargar tu perfil de Strava.')
+  return getJson('/api/strava/me', t('No se pudo cargar tu perfil de Strava.'))
 }
 
 export function fetchStravaRoutes(): Promise<StravaRouteSummary[] | null> {
-  return getJson('/api/strava/routes', 'No se pudieron cargar tus rutas de Strava.')
+  return getJson('/api/strava/routes', t('No se pudieron cargar tus rutas de Strava.'))
 }
 
 /** Converts Strava lat/lng + altitude streams into a Track, through the exact same build
@@ -50,7 +51,7 @@ export function fetchStravaRoutes(): Promise<StravaRouteSummary[] | null> {
 export function trackFromStreams(streams: StravaStreams, meta: Pick<Track, 'name'> & Partial<Track>): Track {
   const latlng = streams.latlng?.data ?? []
   const altitude = streams.altitude?.data ?? []
-  if (latlng.length === 0) throw new Error('La ruta no tiene recorrido.')
+  if (latlng.length === 0) throw new Error(t('La ruta no tiene recorrido.'))
 
   const rawPoints: RawPoint[] = latlng.map(([lat, lon], i) => ({ lat, lon, ele: altitude[i] ?? null }))
   const points = buildTrackPoints(rawPoints)
@@ -67,8 +68,8 @@ export function trackFromStreams(streams: StravaStreams, meta: Pick<Track, 'name
 }
 
 async function fetchStreams(path: string): Promise<StravaStreams> {
-  const streams = await getJson<StravaStreams>(path, 'No se pudo cargar el recorrido desde Strava.')
-  if (!streams) throw new Error('Tu sesión de Strava ha caducado. Vuelve a conectar.')
+  const streams = await getJson<StravaStreams>(path, t('No se pudo cargar el recorrido desde Strava.'))
+  if (!streams) throw new Error(t('Tu sesión de Strava ha caducado. Vuelve a conectar.'))
   return streams
 }
 

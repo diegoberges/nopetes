@@ -9,16 +9,25 @@ import { segmentClass } from './fieldStyles'
 import { GRADE_BANDS } from './gradeColors'
 import { CloseButton } from './icons'
 import { WindSwatch } from './WindLegend'
+import { t } from '../i18n'
 
 const STYLES = Object.entries(MAP_STYLES).map(([id, style]) => ({ id: id as MapStyleId, label: style.label }))
 
-const LAYERS: { id: MapLayerId; label: string; group: string }[] = [
-  { id: 'relief', label: 'Relieve', group: 'Terreno' },
-  { id: 'fountains', label: 'Fuentes', group: 'Puntos' },
-  { id: 'peaks', label: 'Cumbres y collados', group: 'Puntos' },
-  { id: 'intakes', label: 'Geles y sal', group: 'Puntos' },
-  { id: 'wind', label: 'Viento', group: 'Tiempo a tu paso' },
-  { id: 'weather', label: 'Temperatura y humedad', group: 'Tiempo a tu paso' },
+type LayerGroup = 'terrain' | 'points' | 'weather'
+
+const GROUP_LABEL: Record<LayerGroup, string> = {
+  terrain: t('Terreno'),
+  points: t('Puntos'),
+  weather: t('Tiempo a tu paso'),
+}
+
+const LAYERS: { id: MapLayerId; label: string; group: LayerGroup }[] = [
+  { id: 'relief', label: t('Relieve'), group: 'terrain' },
+  { id: 'fountains', label: t('Fuentes'), group: 'points' },
+  { id: 'peaks', label: t('Cumbres y collados'), group: 'points' },
+  { id: 'intakes', label: t('Geles y sal'), group: 'points' },
+  { id: 'wind', label: t('Viento'), group: 'weather' },
+  { id: 'weather', label: t('Temperatura y humedad'), group: 'weather' },
 ]
 
 const OPEN_KEY = 'run-planification:layers-open'
@@ -75,7 +84,7 @@ export function MapLayersCard() {
   if (!state.track) return null
 
   const baseSwitch = (
-    <div className="flex" role="group" aria-label="Mapa base">
+    <div className="flex" role="group" aria-label={t('Mapa base')}>
       {STYLES.map((s) => {
         const active = state.settings.mapStyle === s.id
         return (
@@ -98,8 +107,8 @@ export function MapLayersCard() {
       {groups.map((group) => (
         <fieldset key={group}>
           <legend className="label-caps mb-1 flex w-full items-baseline justify-between gap-2 text-[11px] text-gray-600">
-            {group}
-            {group === 'Puntos' && <PoisStatusNote status={pois.status} onRetry={pois.retry} />}
+            {GROUP_LABEL[group]}
+            {group === 'points' && <PoisStatusNote status={pois.status} onRetry={pois.retry} />}
           </legend>
           {LAYERS.filter((l) => l.group === group).map((l) => (
             <label
@@ -118,17 +127,17 @@ export function MapLayersCard() {
               {/* On a phone the map has no room for the wind legend: its key sits here. */}
               {phone && l.id === 'wind' && (
                 <span className="ml-auto flex items-center gap-2 text-[11px] font-normal tracking-normal normal-case text-gray-600">
-                  <WindSwatch kind="head" /> de cara <WindSwatch kind="tail" /> a favor{' '}
-                  <WindSwatch kind="cross-left" /> lateral <WindSwatch kind="calm" /> calma
+                  <WindSwatch kind="head" /> {t('de cara')} <WindSwatch kind="tail" /> {t('a favor')}{' '}
+                  <WindSwatch kind="cross-left" /> {t('lateral')} <WindSwatch kind="calm" /> {t('calma')}
                 </span>
               )}
             </label>
           ))}
           {/* The route's own colours, keyed where the terrain layers live (a phone has no room
               for the grade legend in the profile toolbar). */}
-          {phone && group === 'Terreno' && (
+          {phone && group === 'terrain' && (
             <p className="label-caps mt-1 flex items-center gap-2 text-[11px] text-gray-600">
-              Colores de la ruta <GradeKey />
+              {t('Colores de la ruta')} <GradeKey />
             </p>
           )}
         </fieldset>
@@ -138,7 +147,7 @@ export function MapLayersCard() {
 
   return (
     <section
-      aria-label="Capas del mapa"
+      aria-label={t('Capas del mapa')}
       className="absolute top-3 right-3 z-[1000] flex max-h-[calc(100%-1.5rem)] w-56 flex-col border border-ink bg-white max-sm:w-auto"
     >
       <div
@@ -152,7 +161,7 @@ export function MapLayersCard() {
           onClick={toggleOpen}
           className="label-caps flex items-center gap-1 px-2.5 py-1.5 text-[11px] text-gray-600 hover:text-ink focus-visible:outline-2 focus-visible:outline-ink"
         >
-          Capas
+          {t('Capas')}
           <svg viewBox="0 0 16 16" aria-hidden="true" className={`h-3 w-3 ${open ? 'rotate-180' : ''}`}>
             <path
               d="M4 6l4 4 4-4"
@@ -174,15 +183,15 @@ export function MapLayersCard() {
             {/* A tap outside the sheet closes it (and never lands on the plan below). */}
             <button
               type="button"
-              aria-label="Cerrar capas"
+              aria-label={t('Cerrar capas')}
               tabIndex={-1}
               onClick={() => setOpen(false)}
               className="fixed inset-0 z-[1190] bg-ink/10"
             />
             <div className="fixed inset-x-0 bottom-0 z-[1200] flex max-h-[70dvh] flex-col border-t border-ink bg-white pb-[env(safe-area-inset-bottom)]">
               <div className="flex shrink-0 items-center justify-between border-b border-ink px-4 py-2">
-                <h2 className="label-caps text-sm text-ink">Capas del mapa</h2>
-                <CloseButton label="Cerrar capas" onClick={toggleOpen} />
+                <h2 className="label-caps text-sm text-ink">{t('Capas del mapa')}</h2>
+                <CloseButton label={t('Cerrar capas')} onClick={toggleOpen} />
               </div>
               <div className="shrink-0 border-b border-gray-200 px-2 py-1">{baseSwitch}</div>
               {layerList}
@@ -197,7 +206,7 @@ export function MapLayersCard() {
 /** Water and summits come from OpenStreetMap's public servers, which can take a
  * while or be full: the card says so instead of leaving the map silently empty. */
 function PoisStatusNote({ status, onRetry }: Readonly<{ status: PoisStatus; onRetry: () => void }>) {
-  if (status === 'loading') return <span className="normal-case tracking-normal">buscando…</span>
+  if (status === 'loading') return <span className="normal-case tracking-normal">{t('buscando…')}</span>
   if (status === 'error') {
     return (
       <button
@@ -205,7 +214,7 @@ function PoisStatusNote({ status, onRetry }: Readonly<{ status: PoisStatus; onRe
         onClick={onRetry}
         className="normal-case tracking-normal text-tape underline underline-offset-2"
       >
-        sin conexión · reintentar
+        {t('sin conexión · reintentar')}
       </button>
     )
   }
@@ -216,8 +225,8 @@ function PoisStatusNote({ status, onRetry }: Readonly<{ status: PoisStatus; onRe
 function GradeKey() {
   return (
     <span className="ml-auto flex items-center gap-1.5 text-[11px] font-normal tracking-normal normal-case text-gray-600">
-      bajada
-      <span className="flex overflow-hidden ring-1 ring-black/5" aria-label="Pendiente">
+      {t('bajada')}
+      <span className="flex overflow-hidden ring-1 ring-black/5" aria-label={t('Pendiente')}>
         {GRADE_BANDS.map((band) => (
           <span
             key={band.label}
@@ -227,7 +236,7 @@ function GradeKey() {
           />
         ))}
       </span>
-      subida
+      {t('subida')}
     </span>
   )
 }

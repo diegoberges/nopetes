@@ -17,6 +17,7 @@ import { StravaConnectButton } from './StravaAccount'
 import { CloseButton } from './icons'
 import { fieldClass, segmentClass } from './fieldStyles'
 import { ToolButton } from './ui'
+import { rich, t } from '../i18n'
 
 /** Floating import panel over the map (not a modal: nothing behind it is blocked or dimmed).
  * Opens from the route's name in the top bar (dropping down under it, top-left) or, before any
@@ -31,8 +32,8 @@ function SourceTabs() {
   const [picked, setPicked] = useState<Source | null>(null)
   const source: Source = picked ?? (status === 'connected' ? 'strava' : 'gpx')
   const options: { id: Source; label: string }[] = [
-    { id: 'gpx', label: 'Archivo GPX' },
-    { id: 'strava', label: 'Rutas de Strava' },
+    { id: 'gpx', label: t('Archivo GPX') },
+    { id: 'strava', label: t('Rutas de Strava') },
   ]
 
   function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
@@ -47,7 +48,7 @@ function SourceTabs() {
     <div className="mt-3">
       <div
         role="tablist"
-        aria-label="Origen de la ruta"
+        aria-label={t('Origen de la ruta')}
         onKeyDown={onKeyDown}
         className="flex w-fit border-b border-gray-200"
       >
@@ -100,31 +101,34 @@ export function ImportPanel() {
       className={`fixed inset-x-0 bottom-0 z-[1200] flex max-h-[80dvh] flex-col border-t border-ink bg-white sm:absolute sm:inset-x-auto sm:top-3 ${state.track ? 'sm:left-3' : 'sm:right-3'} sm:bottom-auto sm:z-[1100] sm:max-h-[calc(100%-1.5rem)] sm:w-[min(26rem,calc(100%-1.5rem))] sm:border`}
     >
       <div className="flex shrink-0 items-center justify-between border-b border-ink px-4 py-2.5">
-        <h2 className="label-caps text-sm text-ink">{state.track ? 'Cambiar ruta' : 'Importar ruta'}</h2>
+        <h2 className="label-caps text-sm text-ink">
+          {state.track ? t('Cambiar ruta') : t('Importar ruta')}
+        </h2>
         <CloseButton
-          label="Cerrar"
+          label={t('Cerrar')}
           onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: false })}
         />
       </div>
       <div className="min-h-0 overflow-y-auto px-4 pb-3">
         {state.track && (state.zones.length > 0 || state.markers.length > 0) && (
           <p className="mt-2.5 text-xs text-gray-600">
-            Tus zonas y avituallamientos se mantienen en la nueva ruta (los que queden más allá de la meta se
-            quitan). Puedes deshacerlo.
+            {t(
+              'Tus zonas y avituallamientos se mantienen en la nueva ruta (los que queden más allá de la meta se quitan). Puedes deshacerlo.',
+            )}
           </p>
         )}
         <SourceTabs />
       </div>
       {state.track && (
         <div className="flex shrink-0 items-center justify-between gap-3 border-t border-gray-100 px-4 py-2.5">
-          <p className="text-xs text-gray-600">¿Empezar de cero? Quita la ruta y su plan.</p>
+          <p className="text-xs text-gray-600">{t('¿Empezar de cero? Quita la ruta y su plan.')}</p>
           <button
             type="button"
             // The panel stays open to load the next route.
             onClick={() => dispatch({ type: 'CLEAR_TRACK' })}
             className="label-caps shrink-0 px-2 py-1 text-[11px] text-tape hover:underline focus-visible:outline-2 focus-visible:outline-ink pointer-coarse:px-3 pointer-coarse:py-2"
           >
-            Quitar ruta
+            {t('Quitar ruta')}
           </button>
         </div>
       )}
@@ -142,7 +146,7 @@ function GpxUploadTab() {
     try {
       dispatch({ type: 'LOAD_TRACK', track: await trackFromGpxFile(file) })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo leer el archivo GPX.')
+      setError(err instanceof Error ? err.message : t('No se pudo leer el archivo GPX.'))
     }
   }
 
@@ -150,8 +154,8 @@ function GpxUploadTab() {
     <div className="space-y-2">
       {/* The whole box is the file picker; a file can also be dropped anywhere on the page. */}
       <label className="flex cursor-pointer flex-col items-center gap-1 border-[1.5px] border-dashed border-ink px-4 py-5 text-center hover:border-ink hover:bg-gray-100 focus-within:border-ink focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink">
-        <span className="label-caps text-sm text-ink">Elige un archivo .gpx</span>
-        <span className="text-xs text-gray-600">o suéltalo en cualquier parte de la página</span>
+        <span className="label-caps text-sm text-ink">{t('Elige un archivo .gpx')}</span>
+        <span className="text-xs text-gray-600">{t('o suéltalo en cualquier parte de la página')}</span>
         <input
           type="file"
           accept=".gpx,application/gpx+xml"
@@ -164,7 +168,7 @@ function GpxUploadTab() {
         />
       </label>
       <p className="text-xs text-pretty text-gray-500">
-        Lo exportas desde tu reloj, Garmin Connect, Strava o la web de la carrera.
+        {t('Lo exportas desde tu reloj, Garmin Connect, Strava o la web de la carrera.')}
       </p>
       {error && (
         <p role="alert" className="text-xs text-tape">
@@ -183,7 +187,7 @@ function StravaGate({ children }: { children: ReactNode }) {
     return (
       <div className="space-y-3 py-1">
         <p className="text-xs text-gray-600">
-          Conecta tu cuenta de Strava para importar las rutas que has creado allí.
+          {t('Conecta tu cuenta de Strava para importar las rutas que has creado allí.')}
         </p>
         {oauthError && <p className="text-xs text-tape">{oauthError}</p>}
         <StravaConnectButton />
@@ -203,11 +207,11 @@ function StravaRoutesTab() {
 
 function routeDetail(route: StravaRouteSummary): string {
   return [
-    route.kind === 'run' ? 'carrera' : route.kind === 'ride' ? 'bici' : null,
+    route.kind === 'run' ? t('carrera') : route.kind === 'ride' ? t('bici') : null,
     formatDistance(route.distanceMeters),
     `↑${formatElevation(route.elevationGainMeters)}`,
-    route.estimatedSeconds ? `est. ${formatClock(route.estimatedSeconds)}` : null,
-    route.private ? 'privada' : null,
+    route.estimatedSeconds ? t('est. {time}', { time: formatClock(route.estimatedSeconds) }) : null,
+    route.private ? t('privada') : null,
   ]
     .filter(Boolean)
     .join(' · ')
@@ -232,7 +236,8 @@ function StravaRouteList() {
         else setRoutes(result)
       })
       .catch((err: unknown) => {
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Error al cargar tus rutas de Strava.')
+        if (!cancelled)
+          setError(err instanceof Error ? err.message : t('Error al cargar tus rutas de Strava.'))
       })
     return () => {
       cancelled = true
@@ -250,7 +255,7 @@ function StravaRouteList() {
         dispatch({ type: 'SET_GLOBAL_PACE', paceSecPerKm: pace })
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo importar la ruta.')
+      setError(err instanceof Error ? err.message : t('No se pudo importar la ruta.'))
     } finally {
       setImportingId(null)
     }
@@ -261,16 +266,18 @@ function StravaRouteList() {
   if (routes.length === 0) {
     return (
       <p className="py-1 text-xs text-gray-500">
-        No tienes rutas en Strava.{' '}
-        <a
-          href="https://www.strava.com/routes/new"
-          target="_blank"
-          rel="noreferrer"
-          className="font-medium text-ink hover:underline"
-        >
-          Crea una en Strava
-        </a>{' '}
-        y vuelve a abrir este panel.
+        {rich('No tienes rutas en Strava. <a>Crea una en Strava</a> y vuelve a abrir este panel.', {
+          a: (chunk) => (
+            <a
+              href="https://www.strava.com/routes/new"
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-ink hover:underline"
+            >
+              {chunk}
+            </a>
+          ),
+        })}
       </p>
     )
   }
@@ -288,13 +295,13 @@ function StravaRouteList() {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Buscar entre tus ${routes.length} rutas`}
-            aria-label="Buscar ruta de Strava"
+            placeholder={t('Buscar entre tus {n} rutas', { n: routes.length })}
+            aria-label={t('Buscar ruta de Strava')}
             className={fieldClass('text')}
           />
         </div>
       )}
-      {shown.length === 0 && <p className="py-1 text-xs text-gray-600">Ninguna ruta se llama así.</p>}
+      {shown.length === 0 && <p className="py-1 text-xs text-gray-600">{t('Ninguna ruta se llama así.')}</p>}
       <ul className="-mx-1 divide-y divide-gray-100">
         {shown.map((route) => (
           <li key={route.id} className="flex items-center justify-between gap-3 px-1 py-2">
@@ -303,30 +310,33 @@ function StravaRouteList() {
               <p className="text-xs text-gray-500">{routeDetail(route)}</p>
             </div>
             <ToolButton disabled={importingId !== null} onClick={() => void handleImport(route)}>
-              {importingId === route.id ? 'Importando…' : 'Importar'}
+              {importingId === route.id ? t('Importando…') : t('Importar')}
             </ToolButton>
           </li>
         ))}
       </ul>
       {state.settings.globalPaceSecPerKm === null && (
         <p className="text-[11px] text-gray-500">
-          «est.» es la estimación de Strava. Al importar, se usará como ritmo objetivo inicial.
+          {t('«est.» es la estimación de Strava. Al importar, se usará como ritmo objetivo inicial.')}
         </p>
       )}
       {athlete?.privateRoutes === false && (
         <div className="border-y border-ink py-2 text-xs text-ink">
           <p>
-            <span className="label-caps text-tape">Faltan tus rutas privadas:</span> al conectar no se dio
-            permiso para verlas. Vuelve a conectar y deja marcada la casilla de datos privados.
+            {rich(
+              '<b>Faltan tus rutas privadas:</b> al conectar no se dio permiso para verlas. Vuelve a conectar y deja marcada la casilla de datos privados.',
+              { b: (chunk) => <span className="label-caps text-tape">{chunk}</span> },
+            )}
           </p>
           <button type="button" onClick={connect} className="mt-1 font-medium underline underline-offset-2">
-            Volver a conectar con Strava
+            {t('Volver a conectar con Strava')}
           </button>
         </div>
       )}
       <p className="text-[11px] leading-relaxed text-gray-500">
-        Strava solo comparte las rutas que has creado tú. Una ruta de otra persona guardada con estrella no
-        aparece aquí: en Strava, cópiala a tus rutas o expórtala como GPX y súbela en «Archivo GPX».
+        {t(
+          'Strava solo comparte las rutas que has creado tú. Una ruta de otra persona guardada con estrella no aparece aquí: en Strava, cópiala a tus rutas o expórtala como GPX y súbela en «Archivo GPX».',
+        )}
       </p>
     </div>
   )

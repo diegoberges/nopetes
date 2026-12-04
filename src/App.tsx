@@ -8,6 +8,7 @@ import { useTrackContext } from './state/TrackContext'
 import { StravaProvider } from './state/StravaProvider'
 import { TrackProvider } from './state/TrackProvider'
 import { WeatherProvider } from './state/WeatherProvider'
+import { t } from './i18n'
 
 /** Esc closes the import panel, cancels the active tool or closes the inspector; Delete/Backspace removes the selected
  * zone or marker; Cmd/Ctrl+Z undoes the last change to the route or plan; ? shows the shortcuts (all ignored while typing in an input, which
@@ -67,7 +68,7 @@ function PlannerLayout() {
           }}
           className="label-caps sr-only z-[3000] bg-hivis px-3 py-2 text-xs text-ink focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
         >
-          Ir al plan
+          {t('Ir al plan')}
         </a>
       )}
       <TopBar />

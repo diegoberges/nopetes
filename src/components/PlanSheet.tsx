@@ -11,6 +11,7 @@ import { FEED_MARKER_STYLE } from './feedMarkers'
 import { FeedIcon, WaterSourceIcon } from './icons'
 import { WindArrow } from './WeatherBits'
 import { isCalm, RELATIVE_WIND_COLOR, windHex, windWord } from './weatherLabels'
+import { t } from '../i18n'
 
 /** Earth ink for climb and slate for descent: the grade colours, dark enough for text. */
 export const CLIMB_INK = '#b42318'
@@ -33,8 +34,8 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
   const hover = state.hoverDistanceMeters
   const selection = state.ui.selection
   const selectedIndex = rows.findIndex((r) => {
-    const t = selectableOf(r.milestones)
-    return Boolean(t && selection && t.id === selection.id)
+    const target = selectableOf(r.milestones)
+    return Boolean(target && selection && target.id === selection.id)
   })
   const focusIndex = Math.max(selectedIndex, 0)
   const hasPlanItems = state.zones.length > 0 || state.markers.length > 0
@@ -63,7 +64,10 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
       <div className="label-caps flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 px-4 pt-2 pb-1.5 text-[11px] text-gray-600 sm:px-5">
         <span>
           {first && last
-            ? `km ${formatRowKm(first.distance)} – ${formatRowKm(last.distance)} a la vista`
+            ? t('km {from} – {to} a la vista', {
+                from: formatRowKm(first.distance),
+                to: formatRowKm(last.distance),
+              })
             : '\u00a0'}
         </span>
         <FountainsToggle
@@ -78,40 +82,45 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
         {(untimed || !hasPlanItems) && (
           <p className="px-4 pt-2 text-xs text-gray-600">
             {untimed
-              ? 'Pon un ritmo objetivo o un tiempo total arriba para ver las horas de paso y poder exportar a Garmin.'
-              : 'Añade zonas de ritmo y avituallamientos desde la pestaña Perfil: aparecerán aquí con su hora de paso.'}
+              ? t(
+                  'Pon un ritmo objetivo o un tiempo total arriba para ver las horas de paso y poder exportar a Garmin.',
+                )
+              : t(
+                  'Añade zonas de ritmo y avituallamientos desde la pestaña Perfil: aparecerán aquí con su hora de paso.',
+                )}
           </p>
         )}
         <table className="w-full max-w-6xl border-separate border-spacing-0 text-xs">
           <caption className="sr-only">
-            Plan de carrera por puntos. Las flechas recorren las filas; las que tienen una zona, un
-            avituallamiento o una fuente se abren con Intro para editarlas.
+            {t(
+              'Plan de carrera por puntos. Las flechas recorren las filas; las que tienen una zona, un avituallamiento o una fuente se abren con Intro para editarlas.',
+            )}
           </caption>
           <thead className="label-caps sticky top-0 z-10 bg-board text-left text-[11px] text-gray-600">
             <tr>
               <Th className="w-12 pl-4 text-right sm:w-16">km</Th>
-              <Th className="w-14 text-right sm:w-20">{raceStart ? 'Hora' : 'Tiempo'}</Th>
+              <Th className="w-14 text-right sm:w-20">{raceStart ? t('Hora') : t('Tiempo')}</Th>
               {/* What the row is comes right after when you get there; the figures follow. */}
-              <Th className="pl-4 sm:w-72 sm:pl-6">Hito</Th>
-              {raceStart && <Th className="hidden w-20 text-right sm:table-cell">Acumulado</Th>}
+              <Th className="pl-4 sm:w-72 sm:pl-6">{t('Hito')}</Th>
+              {raceStart && <Th className="hidden w-20 text-right sm:table-cell">{t('Acumulado')}</Th>}
               <Th
                 className="hidden w-20 text-right sm:table-cell"
-                title="Ritmo medio entre la fila anterior del plan y esta (las fuentes no cuentan)"
+                title={t('Ritmo medio entre la fila anterior del plan y esta (las fuentes no cuentan)')}
               >
-                Ritmo del tramo
+                {t('Ritmo del tramo')}
               </Th>
               <Th
                 className="w-24 pr-4 text-right sm:w-28"
-                title="Desnivel positivo y negativo desde la fila anterior"
+                title={t('Desnivel positivo y negativo desde la fila anterior')}
               >
-                Desnivel tramo
+                {t('Desnivel tramo')}
               </Th>
               {showWeather && (
                 <Th
                   className="hidden pr-4 pl-6 sm:table-cell"
-                  title="Temperatura, humedad y viento previstos a tu paso"
+                  title={t('Temperatura, humedad y viento previstos a tu paso')}
                 >
-                  Meteo
+                  {t('Meteo')}
                 </Th>
               )}
             </tr>
@@ -322,13 +331,13 @@ function FountainsToggle({
   onRetry: () => void
 }>) {
   if (status === 'loading')
-    return <span className="ml-auto normal-case">Buscando fuentes en OpenStreetMap…</span>
+    return <span className="ml-auto normal-case">{t('Buscando fuentes en OpenStreetMap…')}</span>
   if (status === 'error') {
     return (
       <span className="ml-auto flex items-center gap-2 normal-case">
-        No se pudieron cargar las fuentes
+        {t('No se pudieron cargar las fuentes')}
         <button type="button" onClick={onRetry} className="label-caps text-ink underline underline-offset-2">
-          Reintentar
+          {t('Reintentar')}
         </button>
       </span>
     )
@@ -342,7 +351,7 @@ function FountainsToggle({
         onChange={onToggle}
         className="h-3.5 w-3.5 rounded-none border-ink accent-ink"
       />
-      Fuentes cercanas ({count})
+      {t('Fuentes cercanas ({n})', { n: count })}
     </label>
   )
 }
@@ -400,7 +409,7 @@ function WeatherCell({ weather, loading }: Readonly<{ weather: RowWeather; loadi
   return (
     <span className="inline-flex items-center gap-2 text-gray-700">
       <span>{Math.round(weather.temperature)}°</span>
-      <span title="Humedad relativa">{Math.round(weather.humidity)} %</span>
+      <span title={t('Humedad relativa')}>{Math.round(weather.humidity)} %</span>
       <span className="inline-flex items-center gap-1">
         {/* The wind's colour rides on its arrow, as on the map; the words stay in ink. */}
         <span style={{ color: windHex(weather.relative, weather.windSpeed) }}>
@@ -429,7 +438,7 @@ function Milestones({
     <ul className="flex flex-wrap items-center gap-x-4 gap-y-0.5">
       {/* Every split says so (a printed sheet must tell rows apart), and keeps saying so when a
           take is written on it. */}
-      {split && <li className="label-caps text-[12px] text-gray-600">Parcial</li>}
+      {split && <li className="label-caps text-[12px] text-gray-600">{t('Parcial')}</li>}
       {milestones.map((m) => (
         <li key={milestoneKey(m)} className="flex items-center gap-1.5">
           <MilestoneMark milestone={m} globalPace={globalPace} />
@@ -478,11 +487,11 @@ function MilestoneMark({
 function MilestoneLabel({ milestone: m }: Readonly<{ milestone: PlanMilestone }>) {
   switch (m.kind) {
     case 'start':
-      return <span className="label-caps text-[12px] text-ink">Salida</span>
+      return <span className="label-caps text-[12px] text-ink">{t('Salida')}</span>
     case 'finish':
-      return <span className="label-caps text-[12px] text-ink">Meta</span>
+      return <span className="label-caps text-[12px] text-ink">{t('Meta')}</span>
     case 'zone-end':
-      return <span className="label-caps text-[12px] text-gray-600">Fin de zona</span>
+      return <span className="label-caps text-[12px] text-gray-600">{t('Fin de zona')}</span>
     case 'feed':
       return (
         <span className="text-ink">
@@ -493,19 +502,19 @@ function MilestoneLabel({ milestone: m }: Readonly<{ milestone: PlanMilestone }>
     case 'zone-start':
       return (
         <span className="text-ink">
-          <span className="label-caps text-[12px]">Zona {formatPace(m.pace)}</span>
+          <span className="label-caps text-[12px]">{t('Zona {pace}', { pace: formatPace(m.pace) })}</span>
           {m.note && <span className="font-sans text-xs text-gray-600"> · {m.note}</span>}
         </span>
       )
     case 'intake':
-      if (m.grams <= 0) return <span className="label-caps text-[12px] text-ink">Pastilla de sal</span>
+      if (m.grams <= 0) return <span className="label-caps text-[12px] text-ink">{t('Pastilla de sal')}</span>
       return (
         <span className="text-ink">
-          <span className="label-caps text-[12px]">Toma {m.index}</span>
+          <span className="label-caps text-[12px]">{t('Toma {n}', { n: m.index })}</span>
           <span className="font-sans text-xs text-gray-600">
             {' '}
-            · {m.grams} g<span className="max-sm:hidden"> de hidratos</span>
-            {m.salt && <span className="text-ink"> + sal</span>}
+            · {m.grams} g<span className="max-sm:hidden"> {t('de hidratos')}</span>
+            {m.salt && <span className="text-ink"> + {t('sal')}</span>}
           </span>
         </span>
       )

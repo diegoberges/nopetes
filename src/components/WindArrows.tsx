@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { Marker, Polyline, useMapEvents } from 'react-leaflet'
 import { interpolateAtDistance } from '../lib/geo'
 import type { TrackPoint } from '../types/track'
+import { t } from '../i18n'
 import { formatClock } from '../lib/plan'
 import { useWindAlongRoute, type WindPoint } from '../lib/useWindAlongRoute'
 import { useTrackContext } from '../state/TrackContext'
@@ -59,7 +60,7 @@ function tagged(p: WindPoint, feeds: number[]): boolean {
 function arrowTitle(p: WindPoint): string {
   const word = windWord(p.relative, p.windSpeed)
   const relative = word ? ` (${word})` : ''
-  return `km ${(p.distance / 1000).toFixed(0)} · paso ${formatClock(p.eta)} · ${windText(p.windSpeed, p.windFrom)}${relative}`
+  return `km ${(p.distance / 1000).toFixed(0)} · ${t('paso {time}', { time: formatClock(p.eta) })} · ${windText(p.windSpeed, p.windFrom)}${relative}`
 }
 
 /** One arrow per km along the route showing the wind the runner will meet there, at their

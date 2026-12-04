@@ -3,6 +3,7 @@ import { fetchRouteWeather, type WeatherData } from '../lib/weather'
 import { useTrackContext } from './TrackContext'
 import { raceStartOf } from './trackReducer'
 import { WeatherContext, type WeatherContextValue } from './WeatherContext'
+import { t } from '../i18n'
 
 const DEBOUNCE_MS = 500
 
@@ -39,7 +40,7 @@ export function WeatherProvider({ children }: Readonly<{ children: ReactNode }>)
           setResult({
             key: requestKey,
             data: null,
-            error: err instanceof Error ? err.message : 'No se pudo obtener el tiempo.',
+            error: err instanceof Error ? err.message : t('No se pudo obtener el tiempo.'),
           })
         })
     }, DEBOUNCE_MS)

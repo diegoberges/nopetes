@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { isGpxFile, trackFromGpxFile } from '../lib/gpxFile'
 import { useTrackContext } from '../state/TrackContext'
+import { t } from '../i18n'
 
 const ERROR_MS = 6000
 
@@ -35,7 +36,7 @@ export function GpxDropZone() {
       setDragging(false)
       const file = [...(e.dataTransfer?.files ?? [])].find(isGpxFile)
       if (!file) {
-        setError('Solo se pueden cargar archivos .gpx')
+        setError(t('Solo se pueden cargar archivos .gpx'))
         return
       }
       try {
@@ -43,7 +44,7 @@ export function GpxDropZone() {
         dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: false })
         setError(null)
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'No se pudo leer el archivo GPX.')
+        setError(err instanceof Error ? err.message : t('No se pudo leer el archivo GPX.'))
       }
     }
     window.addEventListener('dragenter', onEnter)
@@ -60,8 +61,8 @@ export function GpxDropZone() {
 
   useEffect(() => {
     if (!error) return
-    const t = window.setTimeout(() => setError(null), ERROR_MS)
-    return () => window.clearTimeout(t)
+    const timer = window.setTimeout(() => setError(null), ERROR_MS)
+    return () => window.clearTimeout(timer)
   }, [error])
 
   return (
@@ -69,10 +70,10 @@ export function GpxDropZone() {
       {dragging && (
         <div className="pointer-events-none fixed inset-3 z-[2000] flex items-center justify-center border-2 border-dashed border-ink bg-white/90">
           <div className="text-center">
-            <p className="label-caps text-base text-ink">Suelta el archivo .gpx para cargar la ruta</p>
+            <p className="label-caps text-base text-ink">{t('Suelta el archivo .gpx para cargar la ruta')}</p>
             {hasTrack && (
               <p className="mt-1 text-sm text-gray-600">
-                Tus zonas y avituallamientos se mantienen. Puedes deshacerlo.
+                {t('Tus zonas y avituallamientos se mantienen. Puedes deshacerlo.')}
               </p>
             )}
           </div>

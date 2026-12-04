@@ -1,6 +1,7 @@
 import type { WindPoint } from '../../lib/useWindAlongRoute'
 import { windHex } from '../weatherLabels'
 import type { ProfileScales } from './scales'
+import { t } from '../../i18n'
 
 export const WIND_LANE_HEIGHT = 22
 const BAR_HEIGHT = 14
@@ -45,7 +46,7 @@ export function WindLane({
       >
         {/* The figures in the segments are km/h; the unit sits once, under the label. */}
         <tspan x={scales.left - 6} dy={anySpeed ? '-0.45em' : '0'}>
-          viento
+          {t('viento')}
         </tspan>
         {/* The unit only where figures are shown (a narrow lane keeps the arrows only). */}
         {anySpeed && (

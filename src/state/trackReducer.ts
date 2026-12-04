@@ -1,4 +1,5 @@
 import { DEFAULT_NUTRITION, type NutritionPlan } from '../lib/nutrition'
+import { t } from '../i18n'
 import type {
   AppState,
   FeedMarker,
@@ -128,8 +129,12 @@ export function fitPlanToDistance(
   }
 }
 
-function plural(n: number, one: string, many: string): string {
-  return `${n} ${n === 1 ? one : many}`
+/** "Ruta cambiada: se mantienen 2 zonas y 1 avituallamiento" */
+function routeChangedNotice(zones: number, markers: number): string {
+  return t('Ruta cambiada: se mantienen {zones} y {markers}', {
+    zones: t(zones === 1 ? '{n} zona' : '{n} zonas', { n: zones }),
+    markers: t(markers === 1 ? '{n} avituallamiento' : '{n} avituallamientos', { n: markers }),
+  })
 }
 
 export function trackReducer(state: AppState, action: Action): AppState {
@@ -152,9 +157,7 @@ export function trackReducer(state: AppState, action: Action): AppState {
           importPanelOpen: false,
           notice:
             replacing && hadPlan
-              ? notice(
-                  `Ruta cambiada: se mantienen ${plural(kept.zones.length, 'zona', 'zonas')} y ${plural(kept.markers.length, 'avituallamiento', 'avituallamientos')}`,
-                )
+              ? notice(routeChangedNotice(kept.zones.length, kept.markers.length))
               : state.ui.notice,
         },
       }
@@ -168,7 +171,7 @@ export function trackReducer(state: AppState, action: Action): AppState {
         markers: [],
         hoverDistanceMeters: null,
         // The import panel stays as it was: clearing from it leaves it open for the next route.
-        ui: { ...state.ui, ...resetPlanUi, notice: notice('Ruta y plan quitados') },
+        ui: { ...state.ui, ...resetPlanUi, notice: notice(t('Ruta y plan quitados')) },
       }
 
     case 'CHECKPOINT':
@@ -232,9 +235,9 @@ export function trackReducer(state: AppState, action: Action): AppState {
                 ...state.ui,
                 notice: notice(
                   action.paceSecPerKm === null
-                    ? 'sin ritmo objetivo'
+                    ? t('sin ritmo objetivo')
                     : `→ ${formatPace(action.paceSecPerKm)}/km`,
-                  `Ritmo ${formatPace(before)}`,
+                  `${t('Ritmo')} ${formatPace(before)}`,
                 ),
               },
       }
@@ -279,7 +282,10 @@ export function trackReducer(state: AppState, action: Action): AppState {
         zones: state.zones.filter((z) => z.id !== action.id),
         ui: {
           ...clearSelectionIf(state, 'zone', action.id),
-          notice: notice('eliminada', removed ? `Zona ${formatPace(removed.paceSecPerKm)}` : 'Zona'),
+          notice: notice(
+            t('eliminada'),
+            removed ? t('Zona {pace}', { pace: formatPace(removed.paceSecPerKm) }) : t('Zona'),
+          ),
         },
       }
     }
@@ -302,14 +308,14 @@ export function trackReducer(state: AppState, action: Action): AppState {
 
     case 'REMOVE_MARKER': {
       const removed = state.markers.find((m) => m.id === action.id)
-      const name = removed ? (removed.type === 'food' ? 'Comida' : 'Agua') : 'Avituallamiento'
+      const name = removed ? (removed.type === 'food' ? t('Comida') : t('Agua')) : t('Avituallamiento')
       return {
         ...withCheckpoint(state),
         markers: state.markers.filter((m) => m.id !== action.id),
         ui: {
           ...clearSelectionIf(state, 'marker', action.id),
           notice: notice(
-            'eliminado',
+            t('eliminado'),
             removed ? `${name} · km ${(removed.distanceMeters / 1000).toFixed(1)}` : name,
           ),
         },

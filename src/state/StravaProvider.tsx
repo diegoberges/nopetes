@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { disconnectStrava, fetchStravaAthlete, type StravaAthlete } from '../lib/strava'
 import { StravaContext, type StravaStatus } from './StravaContext'
+import { t } from '../i18n'
 
 /** The OAuth callback sets a non-httpOnly `strava_connected=1` flag next to the real
  * (httpOnly) session cookie, so we know synchronously whether it's worth asking for the
@@ -14,7 +15,7 @@ export function StravaProvider({ children }: { children: ReactNode }) {
   const [athlete, setAthlete] = useState<StravaAthlete | null>(null)
   const [oauthError] = useState<string | null>(() =>
     new URLSearchParams(window.location.search).get('stravaError')
-      ? 'No se pudo conectar con Strava. Inténtalo de nuevo.'
+      ? t('No se pudo conectar con Strava. Inténtalo de nuevo.')
       : null,
   )
 

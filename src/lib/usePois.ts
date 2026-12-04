@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTrackContext } from '../state/TrackContext'
 import type { Track } from '../types/track'
 import { overpassQuery, poisAlongRoute, type OverpassElement, type Poi } from './pois'
+import { t } from '../i18n'
 
 /** Public Overpass instances, tried in order: the main one is often at capacity, so a mirror
  * (VK's) takes over when it fails or takes too long. */
@@ -21,13 +22,13 @@ async function queryOverpass(query: string): Promise<OverpassElement[]> {
         body: `data=${encodeURIComponent(query)}`,
         signal: AbortSignal.timeout(OVERPASS_TIMEOUT_MS),
       })
-      if (!res.ok) throw new Error(`OpenStreetMap no respondió (${res.status})`)
+      if (!res.ok) throw new Error(t('OpenStreetMap no respondió ({status})', { status: res.status }))
       return ((await res.json()) as { elements?: OverpassElement[] }).elements ?? []
     } catch (err) {
       lastError = err
     }
   }
-  throw lastError instanceof Error ? lastError : new Error('OpenStreetMap no respondió')
+  throw lastError instanceof Error ? lastError : new Error(t('OpenStreetMap no respondió'))
 }
 const SESSION_KEY = (trackId: string) => `run-planification:pois:${trackId}`
 

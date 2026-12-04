@@ -1,10 +1,11 @@
 import type { FeedMarkerType } from '../types/track'
+import { t } from '../i18n'
 
 /** `color` fills the pins (with a white icon); `ink` is the darker version for an icon on
  * white, such as in buttons. Icons live in icons.tsx. */
 export const FEED_MARKER_STYLE: Record<FeedMarkerType, { label: string; color: string; ink: string }> = {
-  food: { label: 'Comida', color: '#f59e0b', ink: '#b45309' },
-  drink: { label: 'Agua', color: '#0ea5e9', ink: '#0369a1' },
+  food: { label: t('Comida'), color: '#f59e0b', ink: '#b45309' },
+  drink: { label: t('Agua'), color: '#0ea5e9', ink: '#0369a1' },
 }
 
 export const FEED_ICON_PATH: Record<FeedMarkerType, string> = {

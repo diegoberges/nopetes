@@ -3,6 +3,7 @@ import type { FeedMarker, FeedMarkerType, PaceZone, TrackPoint } from '../types/
 import { formatPace } from './pace'
 import { formatClock } from './plan'
 import { clockAt } from './timeFormat'
+import { t } from '../i18n'
 
 /** Something worth a row of its own on the plan sheet. */
 export type PlanMilestone =
@@ -209,16 +210,16 @@ function placeIntakes(
   // keeps its leg.
   for (const g of grouped) g.annotation = isAnnotationRow(g.milestones)
   const planRows = grouped.filter((g) => !g.annotation).map((g) => ({ g, eta: etaAt(g.distance) }))
-  for (const t of intakes) {
+  for (const take of intakes) {
     let best: { g: (typeof grouped)[number]; gap: number } | null = null
     for (const { g, eta } of planRows) {
       if (eta === null) continue
-      const gap = Math.abs(eta - t.seconds)
+      const gap = Math.abs(eta - take.seconds)
       if (gap <= INTAKE_SNAP_SECONDS && (!best || gap < best.gap)) best = { g, gap }
     }
-    const milestone: PlanMilestone = { kind: 'intake', index: t.index, grams: t.grams, salt: t.salt }
+    const milestone: PlanMilestone = { kind: 'intake', index: take.index, grams: take.grams, salt: take.salt }
     if (best) best.g.milestones.push(milestone)
-    else grouped.push({ distance: clamp(t.distance, 0, total), milestones: [milestone], annotation: true })
+    else grouped.push({ distance: clamp(take.distance, 0, total), milestones: [milestone], annotation: true })
   }
   grouped.sort((a, b) => a.distance - b.distance)
 }
@@ -251,28 +252,28 @@ function clamp(v: number, lo: number, hi: number): number {
 // ---------------------------------------------------------------------------------------
 // Labels shared by the screen table, the print views and the text export
 
-export const FEED_NAME: Record<FeedMarkerType, string> = { food: 'Comida', drink: 'Agua' }
+export const FEED_NAME: Record<FeedMarkerType, string> = { food: t('Comida'), drink: t('Agua') }
 
 /** A row's hito as text: "Parcial" for a split (followed by any take written on it), else
  * its milestones. */
 export function rowMilestonesText(row: Pick<PlanRow, 'milestones' | 'split'>): string {
   const text = row.milestones.map(milestoneText).join(' / ')
   if (!row.split) return text
-  return text ? `Parcial · ${text}` : 'Parcial'
+  return text ? `${t('Parcial')} · ${text}` : t('Parcial')
 }
 
 export function milestoneText(m: PlanMilestone): string {
   switch (m.kind) {
     case 'start':
-      return 'Salida'
+      return t('Salida')
     case 'finish':
-      return 'Meta'
+      return t('Meta')
     case 'feed':
       return m.note ? `${FEED_NAME[m.feedType]} · ${m.note}` : FEED_NAME[m.feedType]
     case 'zone-start':
-      return `Zona ${formatPace(m.pace)}${m.note ? ` · ${m.note}` : ''}`
+      return `${t('Zona {pace}', { pace: formatPace(m.pace) })}${m.note ? ` · ${m.note}` : ''}`
     case 'zone-end':
-      return 'Fin de zona'
+      return t('Fin de zona')
     case 'water-source':
       return waterSourceText(m)
     case 'intake':
@@ -288,7 +289,10 @@ export function waterSourceText(m: { name?: string; offset: number }): string {
 
 /** The name and the "(a 60 m)" part separately, so the distance never wraps on its own. */
 export function waterSourceParts(m: { name?: string; offset: number }): { name: string; where: string } {
-  return { name: m.name ?? 'Fuente', where: m.offset >= 20 ? `(a ${Math.round(m.offset / 10) * 10} m)` : '' }
+  return {
+    name: m.name ?? t('Fuente'),
+    where: m.offset >= 20 ? t('(a {m} m)', { m: Math.round(m.offset / 10) * 10 }) : '',
+  }
 }
 
 /** "8.3" style km with one decimal, as on the profile axis. */
@@ -332,10 +336,10 @@ export function planToText({
   const withMeteo = meteo.some(Boolean)
   const header = [
     'km',
-    ...(raceStart ? ['hora', 'acum'] : ['tiempo']),
-    'ritmo',
-    'desn.',
-    ...(withMeteo ? ['meteo'] : []),
+    ...(raceStart ? [t('hora'), t('acum')] : [t('tiempo')]),
+    t('ritmo'),
+    t('desn.'),
+    ...(withMeteo ? [t('meteo')] : []),
     '',
   ]
   const body = rows.map((r, i) => [
@@ -358,7 +362,7 @@ export function planToText({
 
   const finish = rows.at(-1)
   const totalTime = finish?.eta ?? null
-  const startLine = raceStart ? ` · salida ${raceStart.replace('T', ' ')}` : ''
+  const startLine = raceStart ? ` · ${t('salida {time}', { time: raceStart.replace('T', ' ') })}` : ''
   const summary = [
     `${(totalDistance / 1000).toFixed(2)} km`,
     `+${Math.round(totalGain)} m`,
@@ -368,5 +372,5 @@ export function planToText({
     .filter(Boolean)
     .join(' · ')
 
-  return [`${title}${startLine}`, '', ...lines, '', `Total: ${summary}`].join('\n')
+  return [`${title}${startLine}`, '', ...lines, '', `${t('Total')}: ${summary}`].join('\n')
 }

@@ -22,12 +22,13 @@ import { CommitInput } from './CommitInput'
 import { fieldClass, segmentClass } from './fieldStyles'
 import { FEED_MARKER_STYLE } from './feedMarkers'
 import { CloseButton, FeedIcon, WaterSourceIcon } from './icons'
+import { rich, t } from '../i18n'
 
 const COMPARISON_TEXT = {
-  faster: 'Más rápido que el objetivo',
-  slower: 'Más lento que el objetivo',
-  even: 'Al ritmo objetivo',
-  unknown: 'Sin ritmo objetivo',
+  faster: t('Más rápido que el objetivo'),
+  slower: t('Más lento que el objetivo'),
+  even: t('Al ritmo objetivo'),
+  unknown: t('Sin ritmo objetivo'),
 } as const
 
 /** Floating panel over the map to edit whatever is selected on the timeline or map. */
@@ -88,12 +89,12 @@ function Panel({
   const panel = (
     <aside
       data-inspector
-      aria-label={typeof title === 'string' ? title : (label ?? 'Editar')}
+      aria-label={typeof title === 'string' ? title : (label ?? t('Editar'))}
       className="fixed inset-x-0 bottom-0 z-[1200] flex max-h-[70dvh] flex-col border-t border-ink bg-white sm:absolute sm:inset-x-auto sm:top-3 sm:left-14 sm:bottom-auto sm:z-[1000] sm:max-h-[calc(100%-1.5rem)] sm:w-80 sm:border"
     >
       <div className="flex shrink-0 items-center justify-between border-b border-ink px-4 py-2.5">
         <h2 className="label-caps text-sm text-ink">{title}</h2>
-        <CloseButton label="Cerrar" onClick={() => dispatch({ type: 'SELECT', selection: null })} />
+        <CloseButton label={t('Cerrar')} onClick={() => dispatch({ type: 'SELECT', selection: null })} />
       </div>
       <div className="min-h-0 space-y-4 overflow-y-auto px-4 py-3">{children}</div>
       {onDelete && (
@@ -103,7 +104,7 @@ function Panel({
             className="label-caps px-2 py-1 text-[11px] text-tape hover:underline focus-visible:outline-2 focus-visible:outline-ink pointer-coarse:px-3 pointer-coarse:py-2"
             onClick={onDelete}
           >
-            Eliminar
+            {t('Eliminar')}
           </button>
         </div>
       )}
@@ -148,7 +149,7 @@ function ZoneInspector({
         <span className="flex items-center gap-2">
           <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: color.border }} />
           <span>
-            Zona <span className="font-mono tabular-nums">{formatPace(zone.paceSecPerKm)}</span>
+            {t('Zona')} <span className="font-mono tabular-nums">{formatPace(zone.paceSecPerKm)}</span>
             <span className="font-normal text-gray-500">
               {' '}
               · km {formatKm(zone.startDistanceMeters / 1000)}–{formatKm(zone.endDistanceMeters / 1000)}
@@ -156,18 +157,22 @@ function ZoneInspector({
           </span>
         </span>
       }
-      label={`Zona ${formatPace(zone.paceSecPerKm)}, km ${formatKm(zone.startDistanceMeters / 1000)} a ${formatKm(zone.endDistanceMeters / 1000)}`}
+      label={t('Zona {pace}, km {from} a {to}', {
+        pace: formatPace(zone.paceSecPerKm),
+        from: formatKm(zone.startDistanceMeters / 1000),
+        to: formatKm(zone.endDistanceMeters / 1000),
+      })}
       onDelete={() => dispatch({ type: 'REMOVE_ZONE', id: zone.id })}
     >
       <div className="grid grid-cols-2 gap-2">
-        <Field label="Desde (km)">
+        <Field label={t('Desde (km)')}>
           <CommitInput
             inputMode="decimal"
             variant="field"
             value={zone.startDistanceMeters / 1000}
             format={formatKm}
             parse={parseKm}
-            invalidMessage="Escribe los km, como 12,5"
+            invalidMessage={t('Escribe los km, como 12,5')}
             onCommit={(km) =>
               update({
                 startDistanceMeters: Math.min(
@@ -178,14 +183,14 @@ function ZoneInspector({
             }
           />
         </Field>
-        <Field label="Hasta (km)">
+        <Field label={t('Hasta (km)')}>
           <CommitInput
             inputMode="decimal"
             variant="field"
             value={zone.endDistanceMeters / 1000}
             format={formatKm}
             parse={parseKm}
-            invalidMessage="Escribe los km, como 12,5"
+            invalidMessage={t('Escribe los km, como 12,5')}
             onCommit={(km) =>
               update({
                 endDistanceMeters: Math.max(
@@ -197,14 +202,14 @@ function ZoneInspector({
           />
         </Field>
       </div>
-      <Field label="Ritmo medio de la zona (min/km)">
+      <Field label={t('Ritmo medio de la zona (min/km)')}>
         <CommitInput
           variant="field"
           placeholder="5:30"
           value={zone.paceSecPerKm}
           format={formatPace}
           parse={parsePaceInput}
-          invalidMessage="Escribe min:seg por km, como 5:30 o 5,30"
+          invalidMessage={t('Escribe min:seg por km, como 5:30 o 5,30')}
           onCommit={(sec) => update({ paceSecPerKm: sec })}
         />
       </Field>
@@ -213,11 +218,11 @@ function ZoneInspector({
       </p>
       <dl className="grid grid-cols-2 gap-3">
         <div>
-          <dt className="label-caps text-[11px] text-gray-600">Duración</dt>
+          <dt className="label-caps text-[11px] text-gray-600">{t('Duración')}</dt>
           <dd className="font-mono text-base font-semibold text-ink">{formatClock(seconds)}</dd>
         </div>
         <div>
-          <dt className="label-caps text-[11px] text-gray-600">Entras → sales</dt>
+          <dt className="label-caps text-[11px] text-gray-600">{t('Entras → sales')}</dt>
           <dd className="font-mono text-base font-semibold text-ink">
             {arrival !== null && exit !== null
               ? `${passageText(arrival, raceStart)} → ${passageText(exit, raceStart)}`
@@ -227,20 +232,21 @@ function ZoneInspector({
       </dl>
       {range && (
         <p className="text-xs leading-relaxed text-gray-600">
-          Con el ajuste por desnivel irás entre{' '}
-          <span className="font-mono text-gray-900 tabular-nums">{formatPace(range.min)}</span> y{' '}
-          <span className="font-mono text-gray-900 tabular-nums">{formatPace(range.max)}</span> /km según la
-          pendiente. La zona dura lo mismo que a {formatPace(zone.paceSecPerKm)} constante.
+          {rich(
+            'Con el ajuste por desnivel irás entre <b>{min}</b> y <b>{max}</b> /km según la pendiente. La zona dura lo mismo que a {pace} constante.',
+            { b: (chunk) => <span className="font-mono text-gray-900 tabular-nums">{chunk}</span> },
+            { min: formatPace(range.min), max: formatPace(range.max), pace: formatPace(zone.paceSecPerKm) },
+          )}
         </p>
       )}
-      <Field label="Nota">
+      <Field label={t('Nota')}>
         <input
           type="text"
           className={fieldClass('text')}
           key={zone.label ?? ''}
           maxLength={80}
           defaultValue={zone.label ?? ''}
-          placeholder="Subida, viento, aprieta…"
+          placeholder={t('Subida, viento, aprieta…')}
           onBlur={(e) => update({ label: e.target.value.trim() || undefined })}
         />
       </Field>
@@ -289,7 +295,7 @@ function MarkerInspector({ marker }: { marker: FeedMarker }) {
       onDelete={() => dispatch({ type: 'REMOVE_MARKER', id: marker.id })}
     >
       {/* Comida | Agua is a choice between two values: the segmented switch, like Perfil | Plan. */}
-      <div className="flex border-b border-gray-200" role="group" aria-label="Tipo de avituallamiento">
+      <div className="flex border-b border-gray-200" role="group" aria-label={t('Tipo de avituallamiento')}>
         {(['food', 'drink'] as const).map((type) => (
           <button
             key={type}
@@ -306,34 +312,34 @@ function MarkerInspector({ marker }: { marker: FeedMarker }) {
         ))}
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <Field label="Km">
+        <Field label={t('Km')}>
           <CommitInput
             inputMode="decimal"
             variant="field"
             value={marker.distanceMeters / 1000}
             format={formatKm}
             parse={parseKm}
-            invalidMessage="Escribe los km, como 12,5"
+            invalidMessage={t('Escribe los km, como 12,5')}
             onCommit={(km) => update({ distanceMeters: Math.min(Math.max(km * 1000, 0), total) })}
           />
         </Field>
         <div>
           <span className="label-caps mb-1 block text-[11px] text-gray-600">
-            {raceStart ? 'Hora de paso' : 'Paso estimado'}
+            {raceStart ? t('Hora de paso') : t('Paso estimado')}
           </span>
           <p className="pt-0.5 pb-1 font-mono text-base font-semibold text-ink">
             {passageText(eta, raceStart)}
           </p>
         </div>
       </div>
-      <Field label="Nota">
+      <Field label={t('Nota')}>
         <input
           type="text"
           className={fieldClass('text')}
           key={marker.label ?? ''}
           maxLength={80}
           defaultValue={marker.label ?? ''}
-          placeholder="Gel, isotónica…"
+          placeholder={t('Gel, isotónica…')}
           onBlur={(e) => update({ label: e.target.value.trim() || undefined })}
         />
       </Field>
@@ -360,25 +366,25 @@ function WaterSourceInspector({ id }: Readonly<{ id: string }>) {
           <span className="text-ink">{poiLabel(poi)}</span>
         </span>
       }
-      label={`${poiLabel(poi)}, fuente cercana`}
+      label={t('{name}, fuente cercana', { name: poiLabel(poi) })}
     >
       <dl className="grid grid-cols-2 gap-3">
         <div>
-          <dt className="label-caps text-[11px] text-gray-600">Km</dt>
+          <dt className="label-caps text-[11px] text-gray-600">{t('Km')}</dt>
           <dd className="font-mono text-base font-semibold text-ink">{formatRowKm(poi.distance)}</dd>
         </div>
         <div>
           <dt className="label-caps text-[11px] text-gray-600">
-            {raceStart ? 'Hora de paso' : 'Paso estimado'}
+            {raceStart ? t('Hora de paso') : t('Paso estimado')}
           </dt>
           <dd className="font-mono text-base font-semibold text-ink">{passageText(eta, raceStart)}</dd>
         </div>
       </dl>
       <p className="text-xs text-gray-600">
         {waterSourceParts(poi).where
-          ? `${capitalize(waterSourceParts(poi).where.slice(1, -1))} de la ruta.`
-          : 'En la ruta.'}{' '}
-        Según OpenStreetMap: comprueba que corre antes de contar con ella.
+          ? t('{where} de la ruta.', { where: capitalize(waterSourceParts(poi).where.slice(1, -1)) })
+          : t('En la ruta.')}{' '}
+        {t('Según OpenStreetMap: comprueba que corre antes de contar con ella.')}
       </p>
       <button
         type="button"
@@ -389,13 +395,13 @@ function WaterSourceInspector({ id }: Readonly<{ id: string }>) {
               id: crypto.randomUUID(),
               type: 'drink',
               distanceMeters: poi.distance,
-              label: poi.name ?? 'Fuente',
+              label: poi.name ?? t('Fuente'),
             },
           })
         }
         className="label-caps w-full border border-ink bg-white px-2.5 py-2 text-[11px] text-ink hover:bg-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink pointer-coarse:min-h-11"
       >
-        Añadir como avituallamiento de agua
+        {t('Añadir como avituallamiento de agua')}
       </button>
     </Panel>
   )

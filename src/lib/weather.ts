@@ -1,6 +1,7 @@
 import { readCached, writeCached } from './weatherCache'
 import type { TrackPoint } from '../types/track'
 import { haversineMeters, interpolateAtDistance } from './geo'
+import { t } from '../i18n'
 
 /** Where the numbers come from:
  * - forecast: Open-Meteo forecast (race within the next ~16 days, or the last few days)
@@ -118,7 +119,7 @@ export function relativeWind(windFrom: number, bearing: number): RelativeWind {
   return angle > 0 ? 'cross-right' : 'cross-left'
 }
 
-const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SO', 'O', 'NO']
+const COMPASS = ['N', 'NE', 'E', 'SE', 'S', t('SO'), t('O'), t('NO')]
 export function compassPoint(deg: number): string {
   return COMPASS[Math.round((((deg % 360) + 360) % 360) / 45) % 8]
 }
@@ -140,14 +141,14 @@ export function weatherAtTime(series: HourlySeries, localMinutes: number): Weath
   const pos = (localMinutes - first) / step
   if (pos < 0 || pos > n - 1) return null
   const i = Math.min(Math.floor(pos), Math.max(n - 2, 0))
-  const t = n > 1 ? pos - i : 0
+  const frac = n > 1 ? pos - i : 0
   const j = Math.min(i + 1, n - 1)
   const dirDelta = ((series.windFrom[j] - series.windFrom[i] + 540) % 360) - 180
   return {
-    temperature: lerp(series.temperature[i], series.temperature[j], t),
-    humidity: lerp(series.humidity[i], series.humidity[j], t),
-    windSpeed: lerp(series.windSpeed[i], series.windSpeed[j], t),
-    windFrom: (series.windFrom[i] + dirDelta * t + 360) % 360,
+    temperature: lerp(series.temperature[i], series.temperature[j], frac),
+    humidity: lerp(series.humidity[i], series.humidity[j], frac),
+    windSpeed: lerp(series.windSpeed[i], series.windSpeed[j], frac),
+    windFrom: (series.windFrom[i] + dirDelta * frac + 360) % 360,
   }
 }
 
@@ -257,10 +258,10 @@ async function getSeries(url: string, signal?: AbortSignal): Promise<HourlySerie
   const res = await fetch(url, { signal })
   if (res.status === 429) {
     throw new Error(
-      'Open-Meteo ha limitado las consultas de hoy desde esta conexión. Vuelve a intentarlo mañana.',
+      t('Open-Meteo ha limitado las consultas de hoy desde esta conexión. Vuelve a intentarlo mañana.'),
     )
   }
-  if (!res.ok) throw new Error('No se pudo obtener el tiempo (Open-Meteo).')
+  if (!res.ok) throw new Error(t('No se pudo obtener el tiempo (Open-Meteo).'))
   const json = (await res.json()) as OpenMeteoLocation | OpenMeteoLocation[]
   writeCached(storage, url, json)
   return parseOpenMeteo(json)
