@@ -26,7 +26,8 @@ export function loadInitialState(): AppState {
     return {
       ...initialAppState,
       track,
-      planName: typeof parsed.planName === 'string' && parsed.planName ? parsed.planName : (track?.name ?? ''),
+      planName:
+        typeof parsed.planName === 'string' && parsed.planName ? parsed.planName : (track?.name ?? ''),
       planNotes: typeof parsed.planNotes === 'string' ? parsed.planNotes : '',
       zones: Array.isArray(parsed.zones) ? parsed.zones : [],
       markers: Array.isArray(parsed.markers) ? parsed.markers : [],

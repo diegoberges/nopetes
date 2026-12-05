@@ -52,8 +52,7 @@ export function StravaAccount() {
 
   useEffect(() => {
     if (!open) return
-    const items = () =>
-      [...(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])]
+    const items = () => [...(menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])]
 
     const frame = requestAnimationFrame(() => items()[0]?.focus())
 

@@ -1,6 +1,5 @@
 import { rich, t } from '../i18n'
 import { CloseButton } from './icons'
-import { LanguageSwitch } from './LanguageSwitch'
 
 const SHORTCUTS: { keys: string[]; text: string }[] = [
   { keys: ['←', '→'], text: t('Recorrer el perfil (con Mayús, de 1 en 1 km)') },
@@ -100,9 +99,6 @@ export function ShortcutsHelp() {
             ))}
           </dl>
           <p className="mt-3 text-gray-500">{t('Los atajos no actúan mientras escribes en un campo.')}</p>
-        </div>
-        <div className="mt-4 border-t border-gray-200 pt-3">
-          <LanguageSwitch />
         </div>
       </div>
     </>

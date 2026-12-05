@@ -18,23 +18,14 @@ import { useWeather, type WeatherContextValue } from '../state/WeatherContext'
 import { CommitInput } from './CommitInput'
 import { SegmentDisplay } from './SegmentDisplay'
 import { FIELD_VARIANT, actionUnderlineClass, fieldClass } from './fieldStyles'
-import { LanguageSwitch } from './LanguageSwitch'
 import { StravaAccount } from './StravaAccount'
 import { ToolButton } from './ui'
 
 export function TopBar() {
   const { state, dispatch } = useTrackContext()
   const { status: stravaStatus } = useStrava()
-  const {
-    plans,
-    activePlanId,
-    saveStatus,
-    recentlySaved,
-    saveError,
-    drawerOpen,
-    setDrawerOpen,
-    saveNow,
-  } = usePlans()
+  const { plans, activePlanId, saveStatus, recentlySaved, saveError, drawerOpen, setDrawerOpen, saveNow } =
+    usePlans()
   const track = state.track
   const displayName = state.planName.trim() || track?.name || ''
   const activeCount = plans.filter((p) => !p.archivedAt).length
@@ -73,7 +64,7 @@ export function TopBar() {
           </h1>
         ) : (
           <h1 className="label-caps line-clamp-2 min-w-0 text-base leading-tight tracking-[0.04em] text-balance text-ink sm:text-xl">
-            NoPetes
+            No Petes
           </h1>
         )}
         {/* Quiet inline links for route & saved plans, matching the top bar's restrained chrome. */}
@@ -105,9 +96,7 @@ export function TopBar() {
               // The underline sits on the words, not the (taller, on touch) button's edge.
               className="group label-caps shrink-0 text-[11px] text-ink pointer-coarse:py-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
             >
-              <span className={actionUnderlineClass(state.ui.importPanelOpen)}>
-                {t('Cambiar ruta')}
-              </span>
+              <span className={actionUnderlineClass(state.ui.importPanelOpen)}>{t('Cambiar ruta')}</span>
             </button>
           )}
           {track && stravaStatus === 'connected' && (
@@ -161,7 +150,6 @@ export function TopBar() {
           track ? 'max-sm:hidden' : state.ui.importPanelOpen ? 'hidden' : ''
         }`}
       >
-        <LanguageSwitch />
         <StravaAccount />
       </div>
       {/* A field's error opens its own line under the figures, so it never covers a value or

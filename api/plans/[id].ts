@@ -25,16 +25,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const supabase = getSupabaseAdmin()
 
   if (req.method === 'GET') {
-    const [{ data: planData, error: planError }, { data: trackData, error: trackError }] =
-      await Promise.all([
-        supabase
-          .from('plans')
-          .select(PLAN_DETAIL_COLUMNS)
-          .eq('id', planId)
-          .eq('user_id', userId)
-          .maybeSingle(),
-        supabase.from('plan_tracks').select('points').eq('plan_id', planId).maybeSingle(),
-      ])
+    const [{ data: planData, error: planError }, { data: trackData, error: trackError }] = await Promise.all([
+      supabase.from('plans').select(PLAN_DETAIL_COLUMNS).eq('id', planId).eq('user_id', userId).maybeSingle(),
+      supabase.from('plan_tracks').select('points').eq('plan_id', planId).maybeSingle(),
+    ])
 
     if (planError || trackError) {
       console.error('Failed to load plan:', planError ?? trackError)
@@ -54,9 +48,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       .eq('id', planId)
       .eq('user_id', userId)
 
-    res
-      .status(200)
-      .json({ plan: mapPlanDetail(planData as unknown as PlanRow, trackData?.points ?? []) })
+    res.status(200).json({ plan: mapPlanDetail(planData as unknown as PlanRow, trackData?.points ?? []) })
     return
   }
 

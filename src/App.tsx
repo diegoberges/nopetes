@@ -75,7 +75,7 @@ function PlannerLayout() {
   const activeTitle = state.planName || state.track?.name
 
   useEffect(() => {
-    document.title = activeTitle ? `${activeTitle} | NoPetes` : 'NoPetes'
+    document.title = activeTitle ? `${activeTitle} | No Petes` : 'No Petes'
   }, [activeTitle])
   return (
     <div className="flex h-dvh flex-col overflow-hidden">

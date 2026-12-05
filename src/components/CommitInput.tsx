@@ -166,10 +166,7 @@ export function CommitInput<T>({
             {messageLabel && <span className="label-caps mr-2 text-[11px] text-ink">{messageLabel}</span>}
             {message}
             {kept && (
-              <span className="text-gray-600">
-                {' '}
-                · {t('Mientras tanto se usa {value}', { value: kept })}
-              </span>
+              <span className="text-gray-600"> · {t('Mientras tanto se usa {value}', { value: kept })}</span>
             )}
           </p>,
           messageSlot,

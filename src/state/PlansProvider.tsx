@@ -32,7 +32,11 @@ function readStoredActiveMeta(): StoredActiveMeta | null {
     const raw = localStorage.getItem(ACTIVE_PLAN_STORAGE_KEY)
     if (!raw) return null
     const parsed = JSON.parse(raw) as Partial<StoredActiveMeta>
-    if (typeof parsed.id === 'string' && typeof parsed.version === 'number' && typeof parsed.trackId === 'string') {
+    if (
+      typeof parsed.id === 'string' &&
+      typeof parsed.version === 'number' &&
+      typeof parsed.trackId === 'string'
+    ) {
       return { id: parsed.id, version: parsed.version, trackId: parsed.trackId }
     }
     return null
@@ -87,7 +91,12 @@ export function PlansProvider({ children }: { children: ReactNode }) {
   const activeTrackIdRef = useRef<string | null>(initialMeta?.trackId ?? null)
   /** Remembers the last detached cloud link so pressing Undo after "Quitar ruta" / "Cambiar ruta"
    * transparently re-attaches the saved plan instead of silently turning it into an orphan draft. */
-  const detachedPlanRef = useRef<{ id: string; version: number; trackId: string; fingerprint: string | null } | null>(null)
+  const detachedPlanRef = useRef<{
+    id: string
+    version: number
+    trackId: string
+    fingerprint: string | null
+  } | null>(null)
   const autosaveTimerRef = useRef<number | undefined>(undefined)
   const savedNoticeTimerRef = useRef<number | undefined>(undefined)
   const inFlightRef = useRef(false)
@@ -256,7 +265,15 @@ export function PlansProvider({ children }: { children: ReactNode }) {
         inFlightRef.current = false
       }
     },
-    [isConnected, state, activePlanId, activePlanVersion, setActivePlan, cancelAutosaveTimer, flashSavedNotice],
+    [
+      isConnected,
+      state,
+      activePlanId,
+      activePlanVersion,
+      setActivePlan,
+      cancelAutosaveTimer,
+      flashSavedNotice,
+    ],
   )
 
   const openPlan = useCallback(
@@ -322,10 +339,7 @@ export function PlansProvider({ children }: { children: ReactNode }) {
   }, [activePlanId, openPlan])
 
   // Auto-save with debounce when editing an already-saved cloud plan.
-  const currentFingerprint = useMemo(
-    () => (state.track ? editableFingerprint(state) : null),
-    [state],
-  )
+  const currentFingerprint = useMemo(() => (state.track ? editableFingerprint(state) : null), [state])
 
   useEffect(() => {
     if (!isConnected || !activePlanId || !state.track || !currentFingerprint) return
@@ -358,8 +372,7 @@ export function PlansProvider({ children }: { children: ReactNode }) {
   }, [dispatch, setActivePlan, cancelAutosaveTimer])
 
   const hasUnsavedLocalWork = Boolean(
-    state.track &&
-      (!activePlanId || saveStatus === 'error' || saveStatus === 'conflict'),
+    state.track && (!activePlanId || saveStatus === 'error' || saveStatus === 'conflict'),
   )
 
   const duplicateSavedPlan = useCallback(

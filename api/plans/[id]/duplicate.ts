@@ -30,17 +30,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const [{ data: sourcePlan, error: planError }, { data: sourceTrack, error: trackError }] =
     await Promise.all([
-      supabase
-        .from('plans')
-        .select(PLAN_DETAIL_COLUMNS)
-        .eq('id', planId)
-        .eq('user_id', userId)
-        .maybeSingle(),
-      supabase
-        .from('plan_tracks')
-        .select('points, points_count')
-        .eq('plan_id', planId)
-        .maybeSingle(),
+      supabase.from('plans').select(PLAN_DETAIL_COLUMNS).eq('id', planId).eq('user_id', userId).maybeSingle(),
+      supabase.from('plan_tracks').select('points, points_count').eq('plan_id', planId).maybeSingle(),
     ])
 
   if (planError || trackError) {
