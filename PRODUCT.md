@@ -10,8 +10,7 @@ web
 
 Primarily the author: a runner who races both road and trail and builds a pacing plan for
 each race. Others may use it, but their needs do not drive decisions for now. The UI is in
-Spanish and English: Spanish where Spanish is spoken (by the device's time zone), English
-everywhere else, with an ES | EN switch. Spanish is the source language (`src/i18n`).
+Spanish (`src/i18n`).
 
 ## Product Purpose
 
@@ -48,7 +47,7 @@ No account or backend storage needed.
   server code is the Strava OAuth exchange (Vercel functions in `/api`).
 - Free map tiles (OpenStreetMap, OpenTopoMap) suitable for personal/low volume use only.
 - Strava login works only on `localhost` and the production domain, not on preview deploys.
-- Terminology (UI, Spanish source; English in `src/i18n/en.ts`): ritmo (pace), zonas de ritmo, avituallamientos (feed stations),
+- Terminology (UI in Spanish): ritmo (pace), zonas de ritmo, avituallamientos (feed stations),
   perfil de elevación, hora de salida.
 - Undecided: how sharing/printing the plan works (export format, pace band, link).
 - Undecided: whether mobile becomes a real usage context; currently desktop-first.

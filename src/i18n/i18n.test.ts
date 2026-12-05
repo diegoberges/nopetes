@@ -1,47 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { isValidElement } from 'react'
-import { rich, t, translate } from '.'
-import { pickLocale } from './locale'
-
-describe('pickLocale', () => {
-  it('uses the language picked by hand first', () => {
-    expect(pickLocale({ stored: 'en', timeZone: 'Europe/Madrid' })).toBe('en')
-    expect(pickLocale({ stored: 'es', timeZone: 'America/New_York' })).toBe('es')
-  })
-
-  it('speaks Spanish where Spanish is spoken', () => {
-    for (const timeZone of [
-      'Europe/Madrid',
-      'Atlantic/Canary',
-      'America/Mexico_City',
-      'America/Argentina/Salta',
-    ])
-      expect(pickLocale({ timeZone, languages: ['en-US'] })).toBe('es')
-  })
-
-  it('speaks English everywhere else, whatever the browser language', () => {
-    for (const timeZone of ['Europe/London', 'Europe/Berlin', 'America/New_York', 'Asia/Tokyo'])
-      expect(pickLocale({ timeZone, languages: ['es-ES'] })).toBe('en')
-  })
-
-  it('falls back to the browser language when the time zone names no place', () => {
-    expect(pickLocale({ timeZone: 'UTC', languages: ['es-ES'] })).toBe('es')
-    expect(pickLocale({ timeZone: 'Etc/GMT', languages: ['fr-FR'] })).toBe('en')
-    expect(pickLocale({ languages: [] })).toBe('en')
-  })
-
-  it('ignores a stored value that is not a language', () => {
-    expect(pickLocale({ stored: 'fr', timeZone: 'Europe/Madrid' })).toBe('es')
-  })
-})
+import { rich, t } from '.'
 
 describe('t', () => {
-  it('returns the Spanish source outside a browser, with placeholders filled', () => {
+  it('fills placeholders in the Spanish text', () => {
     expect(t('Parciales cada {n} km', { n: 5 })).toBe('Parciales cada 5 km')
   })
 
-  it('looks up English', () => {
-    expect(translate('Cambiar ruta', 'en')).toBe('Change route')
+  it('keeps unknown placeholders untouched', () => {
+    expect(t('Hola {desconocido}', { otro: 1 })).toBe('Hola {desconocido}')
   })
 })
 
