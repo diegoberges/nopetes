@@ -42,10 +42,7 @@ export async function upsertStravaUser(athlete: StravaAthlete): Promise<DbUser> 
 /** Resolves the internal Supabase `userId` for an authenticated Strava session.
  * If the cookie was created before `userId` existed, fetches the athlete from Strava,
  * upserts the user in Supabase, and re-seals the session cookie transparently. */
-export async function ensureSessionUserId(
-  res: VercelResponse,
-  session: StravaSession,
-): Promise<string> {
+export async function ensureSessionUserId(res: VercelResponse, session: StravaSession): Promise<string> {
   if (session.userId) return session.userId
 
   const athlete = await fetchAthlete(session.accessToken)

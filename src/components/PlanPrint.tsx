@@ -109,7 +109,11 @@ export function PlanActions({
   }
 
   const status = (
-    <span role="status" aria-live="polite" className={`text-xs ${feedback === 'copy-error' ? 'text-tape' : 'text-ink'}`}>
+    <span
+      role="status"
+      aria-live="polite"
+      className={`text-xs ${feedback === 'copy-error' ? 'text-tape' : 'text-ink'}`}
+    >
       {feedback === 'copied' && t('Plan copiado: pégalo en un chat o en notas')}
       {feedback === 'copy-error' && t('No se pudo copiar: el navegador no dio permiso')}
       {feedback === 'garmin' && t('Archivo .tcx descargado para Garmin Connect')}
@@ -290,7 +294,9 @@ function PrintSheet({ sheet, track }: Readonly<{ sheet: PlanSheet; track: Track 
           {rows.map((row, i) => (
             <tr key={`${row.distance}-${i}`} className="break-inside-avoid border-b border-gray-200">
               <td className="py-1 pr-2 text-right text-gray-700">{formatRowKm(row.distance)}</td>
-              <td className="px-2 py-1 text-right font-semibold text-ink">{passageText(row.eta, raceStart)}</td>
+              <td className="px-2 py-1 text-right font-semibold text-ink">
+                {passageText(row.eta, raceStart)}
+              </td>
               <td className="px-2 py-1 font-sans text-ink">{rowMilestonesText(row)}</td>
               {raceStart && (
                 <td className="px-2 py-1 text-right text-gray-700">

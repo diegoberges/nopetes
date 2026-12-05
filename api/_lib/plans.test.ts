@@ -33,7 +33,12 @@ describe('api/_lib/plans', () => {
 
   it('rejects tracks with fewer than 2 points or non-finite values', () => {
     expect(normalizeTrackPoints([[40, -3, 600, 0]])).toBeNull()
-    expect(normalizeTrackPoints([[40, -3, Number.NaN, 0], [40.1, -3.1, 610, 100]])).toBeNull()
+    expect(
+      normalizeTrackPoints([
+        [40, -3, Number.NaN, 0],
+        [40.1, -3.1, 610, 100],
+      ]),
+    ).toBeNull()
   })
 
   it('validates a create plan payload', () => {

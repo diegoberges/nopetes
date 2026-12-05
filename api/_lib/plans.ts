@@ -103,8 +103,7 @@ export interface PlanDetailDto extends PlanSummaryDto {
 export const PLAN_SUMMARY_COLUMNS =
   'id, user_id, name, notes, track_source, strava_route_id, total_distance_meters, total_elevation_gain_meters, global_pace_sec_per_km, race_date, race_time, map_style, archived_at, is_public, share_token, last_opened_at, version, created_at, updated_at'
 
-export const PLAN_DETAIL_COLUMNS =
-  `${PLAN_SUMMARY_COLUMNS}, terrain_adjust, map_layers, nutrition, zones, markers, schema_version`
+export const PLAN_DETAIL_COLUMNS = `${PLAN_SUMMARY_COLUMNS}, terrain_adjust, map_layers, nutrition, zones, markers, schema_version`
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/
