@@ -1,4 +1,4 @@
-# Run Planification
+# NoPetes
 
 Herramienta sencilla para planificar el ritmo de una carrera: sube un archivo `.gpx` o importa
 una de tus rutas de Strava, visualiza el recorrido en un mapa (con capas intercambiables para

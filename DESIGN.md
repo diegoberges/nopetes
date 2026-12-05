@@ -1,5 +1,5 @@
 ---
-name: Run Planification
+name: NoPetes
 description: The race plan as a table of aid-station placards, laid over a rich topographic map of the course.
 colors:
   board: '#fbfaf7'
@@ -165,7 +165,7 @@ components:
     typography: '{typography.figure-table}'
 ---
 
-# Design System: Run Planification
+# Design System: NoPetes
 
 ## Overview
 

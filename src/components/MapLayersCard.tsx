@@ -29,7 +29,7 @@ const LAYERS: { id: MapLayerId; label: string; group: LayerGroup }[] = [
   { id: 'weather', label: t('Temperatura y humedad'), group: 'weather' },
 ]
 
-const OPEN_KEY = 'run-planification:layers-open'
+const OPEN_KEY = 'nopetes:layers-open'
 
 /** The map's own settings, top-right: the base map (Asfalto | Trail) always in view, and the
  * layers (relief, points of interest, weather at your passage) in a laminated card that folds

@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import type { Track } from '../types/track'
 import { defaultSplitMeters, SPLIT_OPTIONS, type SplitMeters } from './planSheet'
 
-const KEY_PREFIX = 'run-planification:split:'
+const KEY_PREFIX = 'nopetes:split:'
 
 function readSplit(track: Track | null): SplitMeters | null {
   if (!track) return null

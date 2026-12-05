@@ -4,7 +4,7 @@ export type Locale = 'es' | 'en'
 export const LOCALES: readonly Locale[] = ['es', 'en']
 
 /** The language picked by hand, remembered per browser; it wins over the detected one. */
-export const LOCALE_KEY = 'run-planification:locale'
+export const LOCALE_KEY = 'nopetes:locale'
 
 /** Time zones of the places where Spanish is spoken (Spain, Hispanic America, Puerto Rico and
  * Equatorial Guinea), legacy aliases included. The time zone is where the device is, so it

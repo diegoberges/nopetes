@@ -2,7 +2,7 @@
  * ask again: the free API has a daily limit per address. A forecast is kept for an hour (it
  * changes), the archive for a month (it doesn't). The oldest entries go first past a cap. */
 
-const PREFIX = 'run-planification:weather:'
+const PREFIX = 'nopetes:weather:'
 const MAX_ENTRIES = 16
 export const FORECAST_TTL_MS = 60 * 60 * 1000
 export const ARCHIVE_TTL_MS = 30 * 24 * 60 * 60 * 1000

@@ -1,6 +1,6 @@
 {
-  "name": "Run Planification",
-  "short_name": "Run Plan",
+  "name": "NoPetes",
+  "short_name": "NoPetes",
   "lang": "es",
   "description": "Race pacing planner / Planificador de ritmo para carreras",
   "start_url": "/",

@@ -545,7 +545,7 @@ function FirstSteps() {
 type BandView = 'profile' | 'plan'
 
 /** Last band tab the user opened, remembered per browser. */
-const BAND_VIEW_KEY = 'run-planification:band-view'
+const BAND_VIEW_KEY = 'nopetes:band-view'
 
 function readBandView(): BandView {
   try {

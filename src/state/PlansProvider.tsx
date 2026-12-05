@@ -18,7 +18,7 @@ import { useTrackContext } from './TrackContext'
 import { DEFAULT_MAP_LAYERS } from './trackReducer'
 import { t } from '../i18n'
 
-const ACTIVE_PLAN_STORAGE_KEY = 'run-planification:activePlan:v1'
+const ACTIVE_PLAN_STORAGE_KEY = 'nopetes:activePlan:v1'
 const AUTOSAVE_DEBOUNCE_MS = 1000
 
 interface StoredActiveMeta {

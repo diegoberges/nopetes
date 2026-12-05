@@ -5,7 +5,7 @@ primary_target: 'src/App.tsx'
 related_targets: []
 ---
 
-# Run Planification · planner (whole app)
+# NoPetes · planner (whole app)
 
 Scope: the single-screen planner (top bar, map, Perfil/Plan band). Mode: Operate. Audience: one runner (road and trail) at a desk days before a race, light room; later prints a pace band and sends the plan to a Garmin. Task: load a route, set pace or finish time and start, mark zones and feeds, read when and in what conditions each point is reached. Constraints: light only; altimeter grade colours and green/orange pace and wind data colours are pinned by the user; must not read as an AI-generated tool or a fitness app.
 

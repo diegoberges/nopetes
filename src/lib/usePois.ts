@@ -30,7 +30,7 @@ async function queryOverpass(query: string): Promise<OverpassElement[]> {
   }
   throw lastError instanceof Error ? lastError : new Error(t('OpenStreetMap no respondió'))
 }
-const SESSION_KEY = (trackId: string) => `run-planification:pois:${trackId}`
+const SESSION_KEY = (trackId: string) => `nopetes:pois:${trackId}`
 
 /** One request per route, shared by every component that shows POIs and kept for the session
  * (a reload doesn't ask Overpass again). */

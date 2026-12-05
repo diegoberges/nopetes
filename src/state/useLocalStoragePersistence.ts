@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { AppState, PersistedAppState } from '../types/track'
 import { initialAppState } from './trackReducer'
 
-const STORAGE_KEY = 'run-planification:v1'
+const STORAGE_KEY = 'nopetes:v1'
 const DEBOUNCE_MS = 300
 
 /** Builds the initial app state synchronously from localStorage, so the very first render

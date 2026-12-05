@@ -1,4 +1,4 @@
--- Initial schema for run-planification (Strava-authenticated users + multi-plan storage)
+-- Initial schema for nopetes (Strava-authenticated users + multi-plan storage)
 
 -- 1. Users (identified by Strava athlete ID)
 create table if not exists public.users (

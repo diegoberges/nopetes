@@ -224,7 +224,7 @@ function rowSelectionClass(i: number, selected: boolean, zoneStart: number, zone
   return selected ? 'row-taped' : ''
 }
 
-const FOUNTAINS_KEY = 'run-planification:sheet-fountains'
+const FOUNTAINS_KEY = 'nopetes:sheet-fountains'
 
 /** A boolean remembered in this browser (blocked storage just forgets it). */
 function useStoredFlag(key: string, initial: boolean): [boolean, (v: boolean) => void] {

@@ -73,7 +73,7 @@ export function TopBar() {
           </h1>
         ) : (
           <h1 className="label-caps line-clamp-2 min-w-0 text-base leading-tight tracking-[0.04em] text-balance text-ink sm:text-xl">
-            Run Planification
+            NoPetes
           </h1>
         )}
         {/* Quiet inline links for route & saved plans, matching the top bar's restrained chrome. */}
