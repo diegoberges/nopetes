@@ -6,7 +6,7 @@ export default defineConfig({
     environment: 'node',
     coverage: {
       provider: 'v8',
-      include: ['src/lib/**/*.ts', 'src/state/**/*.ts', 'api/**/*.ts'],
+      include: ['src/lib/**/*.ts', 'src/state/**/*.ts', 'src/i18n/**/*.ts', 'api/**/*.ts'],
       reporter: ['text', 'lcov'],
     },
   },
