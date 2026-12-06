@@ -8,7 +8,7 @@ import type {
   TrackSource,
 } from '../types/track'
 import type { NutritionPlan } from './nutrition'
-import { isUuid } from './ids'
+import { canonicalUuid } from './ids'
 
 export interface PlanSummary {
   id: string
@@ -65,8 +65,9 @@ export class PlanApiError extends Error {
  * before a request is made instead of being interpolated into the path.
  */
 export function planUrl(id: string, suffix = ''): string {
-  if (!isUuid(id)) throw new PlanApiError(400, 'invalid_plan_id')
-  return `/api/plans/${id.toLowerCase()}${suffix}`
+  const safeId = canonicalUuid(id)
+  if (!safeId) throw new PlanApiError(400, 'invalid_plan_id')
+  return `/api/plans/${safeId}${suffix}`
 }
 
 async function parseError(res: Response): Promise<never> {
