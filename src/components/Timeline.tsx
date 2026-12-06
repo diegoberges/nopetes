@@ -15,8 +15,6 @@ import { useWindAlongRoute } from '../lib/useWindAlongRoute'
 import { useElementSize } from '../lib/useElementSize'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { zoneRangeFromDrag } from '../lib/zones'
-import { usePlans } from '../state/PlansContext'
-import { useStrava } from '../state/StravaContext'
 import { useTrackContext } from '../state/TrackContext'
 import { raceStartOf } from '../state/trackReducer'
 import type { AppState, Selection, TimelineTool } from '../types/track'
@@ -40,17 +38,18 @@ import { segmentClass } from './fieldStyles'
 import { ToolButton } from './ui'
 import { WindArrow } from './WeatherBits'
 import { RELATIVE_WIND_COLOR, isCalm, windWord } from './weatherLabels'
+import { FirstSteps, TIMELINE_PROFILE_BAND_HEIGHT, TIMELINE_SECTION_CLASS } from './FirstSteps'
 import { rich, t } from '../i18n'
 
 /** 6:00/km, used for new zones until the user sets a target pace. */
 const FALLBACK_ZONE_PACE_SEC_PER_KM = 360
 
-const SECTION_CLASS = 'flex shrink-0 flex-col border-t border-ink bg-board'
+const SECTION_CLASS = TIMELINE_SECTION_CLASS
 /** Band height. The profile shares the screen with the map; the plan is the product, so its
  * tab takes more of it (the map shrinks). On a phone, where the plan is read rather than
  * built, the Plan tab leaves the map a strip that follows the row you touch. */
 const BAND_HEIGHT = {
-  profile: 'h-[clamp(260px,46dvh,420px)] sm:h-[clamp(220px,34vh,340px)]',
+  profile: TIMELINE_PROFILE_BAND_HEIGHT,
   plan: 'h-[clamp(300px,calc(100dvh-330px),760px)] sm:h-[clamp(260px,40vh,440px)]',
 }
 
@@ -474,70 +473,6 @@ function PointReadout({ info, grades }: Readonly<{ info: PointInfo; grades: numb
         </div>
       )}
     </dl>
-  )
-}
-
-const FIRST_STEPS: { title: string; text: string; pointerText?: string }[] = [
-  {
-    title: t('Carga la ruta'),
-    text: t('Una ruta de Strava o un archivo .gpx.'),
-    // Dropping a file only makes sense with a mouse.
-    pointerText: ` ${t('Puedes soltarlo en cualquier parte de la página.')}`,
-  },
-  {
-    title: t('Pon tu ritmo o tu tiempo'),
-    text: t('Verás a qué hora pasas por cada punto y el tiempo que se espera allí.'),
-  },
-  {
-    title: t('Marca zonas y avituallamientos'),
-    text: t('Sobre el perfil. Luego imprime la hoja, cópiala o pásala a tu Garmin.'),
-  },
-]
-
-/** The band before any route is loaded: the three steps from nothing to a plan you can take
- * to the race, and the button for the first one. */
-function FirstSteps() {
-  const { state, dispatch } = useTrackContext()
-  const { status: stravaStatus } = useStrava()
-  const { plans, setDrawerOpen } = usePlans()
-  const activeCount = plans.filter((p) => !p.archivedAt).length
-  return (
-    <section
-      className={`${SECTION_CLASS} ${BAND_HEIGHT.profile} items-center overflow-y-auto px-4 pt-6 pb-4 sm:pt-8`}
-    >
-      <div className="w-full max-w-3xl">
-        <ol className="grid gap-x-8 gap-y-3 sm:grid-cols-3">
-          {FIRST_STEPS.map((step, i) => (
-            <li key={step.title} className="flex gap-3">
-              <span className="font-mono text-2xl leading-none font-bold text-ink">{i + 1}</span>
-              <div>
-                <h2 className="label-caps text-sm text-ink">{step.title}</h2>
-                <p className="mt-0.5 text-xs leading-relaxed text-pretty text-gray-600">
-                  {step.text}
-                  {step.pointerText && <span className="pointer-coarse:hidden">{step.pointerText}</span>}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ol>
-        {!state.ui.importPanelOpen && (
-          <div className="mt-4 flex flex-wrap items-center gap-2.5 pl-6">
-            <ToolButton
-              primary
-              data-import-opener
-              onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: true })}
-            >
-              {t('Importar ruta')}
-            </ToolButton>
-            {stravaStatus === 'connected' && activeCount > 0 && (
-              <ToolButton onClick={() => setDrawerOpen(true)}>
-                {t('Abrir uno de mis planes ({n})', { n: activeCount })}
-              </ToolButton>
-            )}
-          </div>
-        )}
-      </div>
-    </section>
   )
 }
 

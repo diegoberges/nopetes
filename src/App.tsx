@@ -1,10 +1,12 @@
-import { useEffect } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
+import { FirstSteps, TIMELINE_PROFILE_BAND_HEIGHT, TIMELINE_SECTION_CLASS } from './components/FirstSteps'
 import { GpxDropZone } from './components/GpxDropZone'
 import { MapView } from './components/MapView'
-import { PlansDrawer } from './components/PlansDrawer'
 import { SHORTCUTS_POPOVER_ID } from './components/ShortcutsHelp'
-import { Timeline } from './components/Timeline'
 import { TopBar } from './components/TopBar'
+
+const Timeline = lazy(() => import('./components/Timeline').then((m) => ({ default: m.Timeline })))
+const PlansDrawer = lazy(() => import('./components/PlansDrawer').then((m) => ({ default: m.PlansDrawer })))
 import { usePlans } from './state/PlansContext'
 import { PlansProvider } from './state/PlansProvider'
 import { useStrava } from './state/StravaContext'
@@ -71,6 +73,7 @@ function useKeyboardShortcuts() {
 function PlannerLayout() {
   useKeyboardShortcuts()
   const { state } = useTrackContext()
+  const { drawerOpen } = usePlans()
   const hasTrack = Boolean(state.track)
   const activeTitle = state.planName || state.track?.name
 
@@ -97,9 +100,21 @@ function PlannerLayout() {
       {/* The course and the plan: the page's main region for assistive tech. */}
       <main className="contents">
         <MapView />
-        <Timeline />
+        {hasTrack ? (
+          <Suspense
+            fallback={<section className={`${TIMELINE_SECTION_CLASS} ${TIMELINE_PROFILE_BAND_HEIGHT}`} />}
+          >
+            <Timeline />
+          </Suspense>
+        ) : (
+          <FirstSteps />
+        )}
       </main>
-      <PlansDrawer />
+      {drawerOpen && (
+        <Suspense fallback={null}>
+          <PlansDrawer />
+        </Suspense>
+      )}
       <GpxDropZone />
     </div>
   )

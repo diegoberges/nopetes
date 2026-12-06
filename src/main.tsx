@@ -10,6 +10,10 @@ import { locale } from './i18n'
 
 document.documentElement.lang = locale
 
+// Promote the preloaded Google Fonts stylesheet without blocking initial render (CSP-safe: no inline onload).
+const fontsLink = document.querySelector<HTMLLinkElement>('link[data-fonts-preload]')
+if (fontsLink) fontsLink.rel = 'stylesheet'
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeInit />

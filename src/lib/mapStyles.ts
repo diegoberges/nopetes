@@ -21,6 +21,14 @@ export interface MapStyleConfig extends TileSource {
   fallback?: TileSource
 }
 
+/** Standard OpenStreetMap raster tiles: fallback for the road map when WebGL2 is unavailable. */
+const OPEN_STREET_MAP: TileSource = {
+  url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  maxZoom: 19,
+  maxNativeZoom: 19,
+}
+
 /** OpenTopoMap: no key, the trail map's fallback. */
 const OPEN_TOPO_MAP: TileSource = {
   url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
@@ -55,6 +63,7 @@ export const MAP_STYLES: Record<MapStyleId, MapStyleConfig> = {
     attribution:
       '<a href="https://openfreemap.org">OpenFreeMap</a> &copy; <a href="https://www.openmaptiles.org/">OpenMapTiles</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     maxZoom: 19,
+    fallback: OPEN_STREET_MAP,
   },
   trail: {
     label: 'Trail',
