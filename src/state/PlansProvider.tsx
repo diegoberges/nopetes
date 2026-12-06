@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { sanitizeActiveMeta, type StoredActiveMeta } from '../lib/activePlanMeta'
 import { DEFAULT_NUTRITION } from '../lib/nutrition'
 import {
   PlanApiError,
@@ -21,25 +22,11 @@ import { t } from '../i18n'
 const ACTIVE_PLAN_STORAGE_KEY = 'nopetes:activePlan:v1'
 const AUTOSAVE_DEBOUNCE_MS = 1000
 
-interface StoredActiveMeta {
-  id: string
-  version: number
-  trackId: string
-}
-
 function readStoredActiveMeta(): StoredActiveMeta | null {
   try {
     const raw = localStorage.getItem(ACTIVE_PLAN_STORAGE_KEY)
     if (!raw) return null
-    const parsed = JSON.parse(raw) as Partial<StoredActiveMeta>
-    if (
-      typeof parsed.id === 'string' &&
-      typeof parsed.version === 'number' &&
-      typeof parsed.trackId === 'string'
-    ) {
-      return { id: parsed.id, version: parsed.version, trackId: parsed.trackId }
-    }
-    return null
+    return sanitizeActiveMeta(JSON.parse(raw))
   } catch {
     return null
   }
@@ -47,7 +34,8 @@ function readStoredActiveMeta(): StoredActiveMeta | null {
 
 function writeStoredActiveMeta(meta: StoredActiveMeta | null): void {
   try {
-    if (meta) localStorage.setItem(ACTIVE_PLAN_STORAGE_KEY, JSON.stringify(meta))
+    const safe = meta ? sanitizeActiveMeta(meta) : null
+    if (safe) localStorage.setItem(ACTIVE_PLAN_STORAGE_KEY, JSON.stringify(safe))
     else localStorage.removeItem(ACTIVE_PLAN_STORAGE_KEY)
   } catch {
     // Ignore storage errors

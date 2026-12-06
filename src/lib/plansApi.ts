@@ -8,6 +8,7 @@ import type {
   TrackSource,
 } from '../types/track'
 import type { NutritionPlan } from './nutrition'
+import { isUuid } from './ids'
 
 export interface PlanSummary {
   id: string
@@ -59,6 +60,15 @@ export class PlanApiError extends Error {
   }
 }
 
+/**
+ * Builds the URL of a single-plan endpoint. Plan ids are UUIDs, so anything else is rejected
+ * before a request is made instead of being interpolated into the path.
+ */
+export function planUrl(id: string, suffix = ''): string {
+  if (!isUuid(id)) throw new PlanApiError(400, 'invalid_plan_id')
+  return `/api/plans/${id.toLowerCase()}${suffix}`
+}
+
 async function parseError(res: Response): Promise<never> {
   let code = 'request_failed'
   let currentVersion: number | undefined
@@ -90,7 +100,7 @@ export async function fetchPlans(archived: 'false' | 'true' | 'all' = 'all'): Pr
 }
 
 export async function fetchPlanById(id: string): Promise<PlanDetail> {
-  const res = await fetch(`/api/plans/${encodeURIComponent(id)}`)
+  const res = await fetch(planUrl(id))
   if (!res.ok) await parseError(res)
   const data = (await res.json()) as { plan: PlanDetail }
   return data.plan
@@ -155,7 +165,7 @@ export interface UpdatePlanInput {
 }
 
 export async function updatePlan(id: string, patch: UpdatePlanInput): Promise<PlanSummary> {
-  const res = await fetch(`/api/plans/${encodeURIComponent(id)}`, {
+  const res = await fetch(planUrl(id), {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(patch),
@@ -166,12 +176,12 @@ export async function updatePlan(id: string, patch: UpdatePlanInput): Promise<Pl
 }
 
 export async function deletePlan(id: string): Promise<void> {
-  const res = await fetch(`/api/plans/${encodeURIComponent(id)}`, { method: 'DELETE' })
+  const res = await fetch(planUrl(id), { method: 'DELETE' })
   if (!res.ok) await parseError(res)
 }
 
 export async function duplicatePlan(id: string, name?: string): Promise<PlanSummary> {
-  const res = await fetch(`/api/plans/${encodeURIComponent(id)}/duplicate`, {
+  const res = await fetch(planUrl(id, '/duplicate'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(name ? { name } : {}),
