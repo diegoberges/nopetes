@@ -1,6 +1,7 @@
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { Spinner } from 'flowbite-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useModalDialog } from './useModalDialog'
 import { trackFromGpxFile } from '../lib/gpxFile'
 import { formatDistance, formatElevation } from '../lib/pace'
 import { formatClock } from '../lib/plan'
@@ -36,7 +37,7 @@ function SourceTabs() {
     { id: 'strava', label: t('Rutas de Strava') },
   ]
 
-  function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+  function onKeyDown(e: React.KeyboardEvent<HTMLButtonElement>) {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
     e.preventDefault()
     const next = source === 'gpx' ? 'strava' : 'gpx'
@@ -46,12 +47,7 @@ function SourceTabs() {
 
   return (
     <div className="mt-3">
-      <div
-        role="tablist"
-        aria-label={t('Origen de la ruta')}
-        onKeyDown={onKeyDown}
-        className="flex w-fit border-b border-gray-200"
-      >
+      <div role="tablist" aria-label={t('Origen de la ruta')} className="flex w-fit border-b border-gray-200">
         {options.map((o) => {
           const active = o.id === source
           return (
@@ -64,6 +60,7 @@ function SourceTabs() {
               aria-controls="import-tab-panel"
               tabIndex={active ? 0 : -1}
               onClick={() => setPicked(o.id)}
+              onKeyDown={onKeyDown}
               className={segmentClass(active)}
             >
               {o.label}
@@ -86,15 +83,7 @@ export function ImportPanel() {
   const docked = useMediaQuery('(max-width: 639px)')
   const sheetRef = useRef<HTMLDialogElement>(null)
 
-  useEffect(() => {
-    const dialog = sheetRef.current
-    if (!dialog) return
-    if (state.ui.importPanelOpen && docked) {
-      if (!dialog.open) dialog.showModal()
-    } else if (dialog.open) {
-      dialog.close()
-    }
-  }, [state.ui.importPanelOpen, docked])
+  useModalDialog(sheetRef, state.ui.importPanelOpen && docked)
 
   // Opening the panel moves focus into it (its first source tab), so the keyboard follows.
   useEffect(() => {
@@ -156,19 +145,6 @@ export function ImportPanel() {
         aria-labelledby="import-panel-title"
         {...({ closedby: 'any' } as Record<string, string>)}
         onClose={close}
-        onClick={(e) => {
-          // Fallback light-dismiss for browsers without closedby (Safari).
-          if ('closedBy' in HTMLDialogElement.prototype) return
-          const dialog = e.currentTarget
-          if (e.target !== dialog) return
-          const rect = dialog.getBoundingClientRect()
-          const inside =
-            rect.top <= e.clientY &&
-            e.clientY <= rect.top + rect.height &&
-            rect.left <= e.clientX &&
-            e.clientX <= rect.left + rect.width
-          if (!inside) dialog.close()
-        }}
         className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[80dvh] w-full max-w-none flex-col border-0 border-t border-ink bg-white p-0 pb-[env(safe-area-inset-bottom)] backdrop:bg-ink/10 open:flex"
       >
         {content}

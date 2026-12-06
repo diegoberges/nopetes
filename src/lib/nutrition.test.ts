@@ -39,6 +39,10 @@ describe('nutrition', () => {
     expect(parseCarbsPerHour('abc')).toBeUndefined()
     expect(parseCarbsPerHour('0')).toBeUndefined()
     expect(parseCarbsPerHour('500')).toBeUndefined()
+    expect(parseCarbsPerHour('60  g/h')).toBe(60)
+    expect(parseCarbsPerHour('g')).toBeNull()
+    expect(parseCarbsPerHour('60 kg')).toBeUndefined()
+    expect(parseCarbsPerHour('1234')).toBeUndefined()
   })
 
   it('adds a salt tablet every hour, with the take that falls then or on its own', () => {

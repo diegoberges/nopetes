@@ -82,9 +82,9 @@ export function intakeLabel(take: { index: number; grams: number; salt: boolean 
 
 /** Reads "60", " 75 g" or "" (no strategy). Undefined when it isn't a sensible amount. */
 export function parseCarbsPerHour(text: string): number | null | undefined {
-  const clean = text.trim().replace(/\s*g(\/h)?$/i, '')
-  if (clean === '') return null
-  if (!/^\d{1,3}$/.test(clean)) return undefined
-  const n = Number(clean)
+  const match = /^(\d{0,3})\s*(?:g(?:\/h)?)?$/i.exec(text.trim())
+  if (!match) return undefined
+  if (match[1] === '') return null
+  const n = Number(match[1])
   return n > 0 && n <= 200 ? n : undefined
 }

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
+import { useModalDialog } from './useModalDialog'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { MAP_STYLES } from '../lib/mapStyles'
 import { usePois, type PoisStatus } from '../lib/usePois'
@@ -70,17 +71,7 @@ export function MapLayersCard() {
 
   const sheetRef = useRef<HTMLDialogElement>(null)
 
-  // Open the phone sheet as a native modal <dialog> so focus, Escape, inert background, and
-  // focus restoration to the opener are handled by the browser.
-  useEffect(() => {
-    const dialog = sheetRef.current
-    if (!dialog) return
-    if (open && phone) {
-      if (!dialog.open) dialog.showModal()
-    } else if (dialog.open) {
-      dialog.close()
-    }
-  }, [open, phone])
+  useModalDialog(sheetRef, open && phone)
 
   const groups = [...new Set(LAYERS.map((l) => l.group))]
   // Before a route there is nothing to layer, and the import panel owns the corner.
@@ -185,19 +176,6 @@ export function MapLayersCard() {
           aria-labelledby="map-layers-sheet-title"
           {...({ closedby: 'any' } as Record<string, string>)}
           onClose={() => setOpen(false)}
-          onClick={(e) => {
-            // Fallback light-dismiss for browsers without closedby (Safari).
-            if ('closedBy' in HTMLDialogElement.prototype) return
-            const dialog = e.currentTarget
-            if (e.target !== dialog) return
-            const rect = dialog.getBoundingClientRect()
-            const inside =
-              rect.top <= e.clientY &&
-              e.clientY <= rect.top + rect.height &&
-              rect.left <= e.clientX &&
-              e.clientX <= rect.left + rect.width
-            if (!inside) dialog.close()
-          }}
           className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[70dvh] w-full max-w-none flex-col border-0 border-t border-ink bg-white p-0 pb-[env(safe-area-inset-bottom)] backdrop:bg-ink/10 open:flex"
         >
           <div className="flex shrink-0 items-center justify-between border-b border-ink px-4 py-2">

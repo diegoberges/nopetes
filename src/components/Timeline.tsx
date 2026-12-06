@@ -563,7 +563,7 @@ const BAND_VIEWS: { id: BandView; label: string }[] = [
 /** Perfil | Plan: the same band shows the editable profile or the plan as a table. A view
  * switch, so it uses the neutral segmented style (like Asfalto/Trail), not the action blue. */
 function BandTabs({ view, onChange }: Readonly<{ view: BandView; onChange: (v: BandView) => void }>) {
-  function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+  function onKeyDown(e: React.KeyboardEvent<HTMLButtonElement>) {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
     e.preventDefault()
     const next = view === 'profile' ? 'plan' : 'profile'
@@ -571,12 +571,7 @@ function BandTabs({ view, onChange }: Readonly<{ view: BandView; onChange: (v: B
     document.getElementById(`band-tab-${next}`)?.focus()
   }
   return (
-    <div
-      role="tablist"
-      aria-label={t('Vista de la banda inferior')}
-      onKeyDown={onKeyDown}
-      className="mr-3 flex"
-    >
+    <div role="tablist" aria-label={t('Vista de la banda inferior')} className="mr-3 flex">
       {BAND_VIEWS.map((v) => {
         const active = v.id === view
         return (
@@ -589,6 +584,7 @@ function BandTabs({ view, onChange }: Readonly<{ view: BandView; onChange: (v: B
             aria-controls={`band-panel-${v.id}`}
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(v.id)}
+            onKeyDown={onKeyDown}
             className={`${segmentClass(active, { tape: true })} text-sm`}
           >
             {v.label}
