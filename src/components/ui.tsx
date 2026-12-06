@@ -1,5 +1,10 @@
 import type { ButtonHTMLAttributes } from 'react'
 
+function buttonLook(primary: boolean, active: boolean): string {
+  if (primary) return 'border-ink bg-hivis text-ink hover:bg-[#d6e82c]'
+  return active ? 'border-ink bg-ink text-white' : 'border-gray-300 bg-white text-ink hover:border-ink'
+}
+
 /** The world's button: condensed caps on a square 1px-ink frame. `toggle` marks an on/off
  * control (a tool, a type) and exposes `active` as aria-pressed; an active toggle is filled
  * with ink. `primary` is the one hi-vis action on a screen (Exportar a Garmin, Importar ruta). */
@@ -9,12 +14,10 @@ export function ToolButton({
   primary = false,
   className = '',
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { active?: boolean; toggle?: boolean; primary?: boolean }) {
-  const look = primary
-    ? 'border-ink bg-hivis text-ink hover:bg-[#d6e82c]'
-    : active
-      ? 'border-ink bg-ink text-white'
-      : 'border-gray-300 bg-white text-ink hover:border-ink'
+}: Readonly<
+  ButtonHTMLAttributes<HTMLButtonElement> & { active?: boolean; toggle?: boolean; primary?: boolean }
+>) {
+  const look = buttonLook(primary, active)
   return (
     <button
       type="button"

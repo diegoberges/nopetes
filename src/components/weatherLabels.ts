@@ -45,7 +45,8 @@ export function planWeatherText(w: {
   relative: RelativeWind | null
 }): string {
   const word = windWord(w.relative, w.windSpeed)
-  const wind = `${Math.round(w.windSpeed)} km/h${word ? ` ${word}` : ''}`
+  const speed = `${Math.round(w.windSpeed)} km/h`
+  const wind = word ? `${speed} ${word}` : speed
   return `${Math.round(w.temperature)}° · ${Math.round(w.humidity)} % · ${wind}`
 }
 

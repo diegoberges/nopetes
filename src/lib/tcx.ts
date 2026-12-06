@@ -42,7 +42,7 @@ export function buildTcxCourse({
   start,
 }: TcxInput): string | null {
   if (points.length < 2) return null
-  const total = points[points.length - 1].distance
+  const total = points.at(-1)!.distance
   const totalSeconds = etaAt(total)
   if (totalSeconds === null) return null
 
@@ -64,20 +64,24 @@ export function buildTcxCourse({
   }
 
   const coursePoints: CoursePoint[] = [
-    ...markers.map((m): CoursePoint => ({
-      distance: m.distanceMeters,
-      name: m.label || (m.type === 'food' ? t('Comida') : t('Agua')),
-      type: m.type === 'food' ? 'Food' : 'Water',
-      notes: m.label ? (m.type === 'food' ? t('Comida') : t('Agua')) : undefined,
-    })),
+    ...markers.map((m): CoursePoint => {
+      const kind = m.type === 'food' ? t('Comida') : t('Agua')
+      return {
+        distance: m.distanceMeters,
+        name: m.label || kind,
+        type: m.type === 'food' ? 'Food' : 'Water',
+        notes: m.label ? kind : undefined,
+      }
+    }),
     ...intakes.map((take): CoursePoint => {
       const what = [
         take.grams > 0 && `${take.grams} g ${t('de hidratos')}`,
         take.salt && t('1 pastilla de sal'),
       ].filter(Boolean)
+      const saltTag = take.salt ? '+S' : ''
       return {
         distance: take.distance,
-        name: take.grams > 0 ? `${t('Toma')} ${take.grams}g${take.salt ? '+S' : ''}` : t('Sal'),
+        name: take.grams > 0 ? `${t('Toma')} ${take.grams}g${saltTag}` : t('Sal'),
         type: 'Food',
         notes: what.join(' + '),
       }
@@ -100,13 +104,14 @@ export function buildTcxCourse({
     const at = interpolateAtDistance(points, c.distance)
     const time = timeAt(c.distance)
     if (!at || time === null) continue
+    const notes = c.notes ? `<Notes>${xml(c.notes)}</Notes>` : ''
     coursePointXml.push(
-      `<CoursePoint><Name>${xml(truncate(c.name, POINT_NAME_MAX))}</Name><Time>${time}</Time>${position(at.lat, at.lon)}<PointType>${c.type}</PointType>${c.notes ? `<Notes>${xml(c.notes)}</Notes>` : ''}</CoursePoint>`,
+      `<CoursePoint><Name>${xml(truncate(c.name, POINT_NAME_MAX))}</Name><Time>${time}</Time>${position(at.lat, at.lon)}<PointType>${c.type}</PointType>${notes}</CoursePoint>`,
     )
   }
 
   const first = points[0]
-  const last = points[points.length - 1]
+  const last = points.at(-1)!
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2 http://www.garmin.com/xmlschemas/TrainingCenterDatabasev2.xsd">',

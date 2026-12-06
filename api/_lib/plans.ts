@@ -252,6 +252,18 @@ export function mapPlanDetail(row: PlanRow, rawPoints: unknown): PlanDetailDto {
   }
 }
 
+/** Absent (undefined/null) → null; a finite positive number → rounded; anything else → undefined (invalid). */
+function optionalPositiveInt(value: unknown): number | null | undefined {
+  if (value === undefined || value === null) return null
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.round(value) : undefined
+}
+
+/** Absent (undefined/null/'') → null; a string matching `re` → itself; anything else → undefined (invalid). */
+function optionalMatch(value: unknown, re: RegExp): string | null | undefined {
+  if (value === undefined || value === null || value === '') return null
+  return typeof value === 'string' && re.test(value) ? value : undefined
+}
+
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 }
@@ -293,12 +305,7 @@ export function validateCreatePlanBody(
     return { ok: false, error: 'invalid_track_source' }
   }
 
-  const stravaRouteId =
-    body.stravaRouteId === undefined || body.stravaRouteId === null
-      ? null
-      : typeof body.stravaRouteId === 'string'
-        ? body.stravaRouteId.slice(0, 40)
-        : null
+  const stravaRouteId = typeof body.stravaRouteId === 'string' ? body.stravaRouteId.slice(0, 40) : null
 
   const totalDistanceMeters = body.totalDistanceMeters
   const totalElevationGainMeters = body.totalElevationGainMeters
@@ -316,32 +323,15 @@ export function validateCreatePlanBody(
   const points = normalizeTrackPoints(body.points)
   if (!points) return { ok: false, error: 'invalid_points' }
 
-  const globalPaceSecPerKm =
-    body.globalPaceSecPerKm === undefined || body.globalPaceSecPerKm === null
-      ? null
-      : typeof body.globalPaceSecPerKm === 'number' &&
-          Number.isFinite(body.globalPaceSecPerKm) &&
-          body.globalPaceSecPerKm > 0
-        ? Math.round(body.globalPaceSecPerKm)
-        : undefined
+  const globalPaceSecPerKm = optionalPositiveInt(body.globalPaceSecPerKm)
   if (globalPaceSecPerKm === undefined) return { ok: false, error: 'invalid_global_pace' }
 
   const terrainAdjust = typeof body.terrainAdjust === 'boolean' ? body.terrainAdjust : true
 
-  const raceDate =
-    body.raceDate === undefined || body.raceDate === null || body.raceDate === ''
-      ? null
-      : typeof body.raceDate === 'string' && DATE_RE.test(body.raceDate)
-        ? body.raceDate
-        : undefined
+  const raceDate = optionalMatch(body.raceDate, DATE_RE)
   if (raceDate === undefined) return { ok: false, error: 'invalid_race_date' }
 
-  const raceTime =
-    body.raceTime === undefined || body.raceTime === null || body.raceTime === ''
-      ? null
-      : typeof body.raceTime === 'string' && TIME_RE.test(body.raceTime)
-        ? body.raceTime
-        : undefined
+  const raceTime = optionalMatch(body.raceTime, TIME_RE)
   if (raceTime === undefined) return { ok: false, error: 'invalid_race_time' }
 
   const mapStyle = body.mapStyle === 'trail' ? 'trail' : 'road'

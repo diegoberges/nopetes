@@ -3,7 +3,7 @@ import { TrackContext } from './TrackContext'
 import { trackReducer } from './trackReducer'
 import { loadInitialState, usePersistToLocalStorage } from './useLocalStoragePersistence'
 
-export function TrackProvider({ children }: { children: ReactNode }) {
+export function TrackProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [state, dispatch] = useReducer(trackReducer, undefined, loadInitialState)
 
   usePersistToLocalStorage(state)

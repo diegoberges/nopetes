@@ -28,12 +28,14 @@ function intakeIcon(t: Intake, bearing: number): L.DivIcon {
   const ly = c - Math.sin(rad) * OFFSET
   const notch = `<g transform="rotate(${bearing} ${c} ${c})"><line x1="${c - NOTCH}" y1="${c}" x2="${c + NOTCH}" y2="${c}" stroke="#fbfaf7" stroke-width="5.5" stroke-linecap="round"/><line x1="${c - NOTCH}" y1="${c}" x2="${c + NOTCH}" y2="${c}" stroke="${ink}" stroke-width="2.5" stroke-linecap="round"/></g>`
   const both = t.grams > 0 && t.salt
+  const sachetY = ly - (both ? 11 : 8)
+  const pillY = both ? ly + 5 : ly - 3
   const sachet =
     t.grams > 0
-      ? `<g transform="translate(${lx - 6} ${ly - (both ? 11 : 8)})"><path d="${SACHET_BODY}" fill="${color}" stroke="${ink}" stroke-width="1.4" stroke-linejoin="round"/><path d="${SACHET_SEAL}" fill="${ink}" stroke="${ink}" stroke-width="1" stroke-linejoin="round"/></g>`
+      ? `<g transform="translate(${lx - 6} ${sachetY})"><path d="${SACHET_BODY}" fill="${color}" stroke="${ink}" stroke-width="1.4" stroke-linejoin="round"/><path d="${SACHET_SEAL}" fill="${ink}" stroke="${ink}" stroke-width="1" stroke-linejoin="round"/></g>`
       : ''
   const pill = t.salt
-    ? `<rect x="${lx - 5}" y="${both ? ly + 5 : ly - 3}" width="10" height="6" rx="3" fill="#fbfaf7" stroke="#3f3e3a" stroke-width="1.4"/>`
+    ? `<rect x="${lx - 5}" y="${pillY}" width="10" height="6" rx="3" fill="#fbfaf7" stroke="#3f3e3a" stroke-width="1.4"/>`
     : ''
   const html = `<svg width="${BOX}" height="${BOX}" viewBox="0 0 ${BOX} ${BOX}" aria-hidden="true" style="overflow:visible">${notch}<g style="pointer-events:auto;filter:drop-shadow(0 0 1.5px #fbfaf7) drop-shadow(0 0 1px #fbfaf7)">${sachet}${pill}</g></svg>`
   // The box is empty space around the route: only the glyph takes the pointer (and shows the

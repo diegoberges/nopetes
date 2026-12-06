@@ -1,4 +1,4 @@
-import { CloseButton } from './icons'
+import { CloseButton, FeedIcon } from './icons'
 import { createPortal } from 'react-dom'
 import { IntakeMarks } from './elevation/IntakeMarks'
 import { CommitInput } from './CommitInput'
@@ -35,7 +35,6 @@ import { useSplitInterval } from '../lib/useSplitInterval'
 import { PlanActions } from './PlanPrint'
 import { PlanSheetTable } from './PlanSheet'
 import { GRADE_BANDS, GRADE_COLOR_WINDOW_METERS } from './gradeColors'
-import { FeedIcon } from './icons'
 import { ShortcutsHelp } from './ShortcutsHelp'
 import { segmentClass } from './fieldStyles'
 import { ToolButton } from './ui'
@@ -653,10 +652,10 @@ function StrategySheet({
       const list = focusables()
       if (list.length === 0) return
       const first = list[0]
-      const last = list[list.length - 1]
+      const last = list.at(-1)
       if (e.shiftKey && document.activeElement === first) {
         e.preventDefault()
-        last.focus()
+        last?.focus()
       } else if (!e.shiftKey && document.activeElement === last) {
         e.preventDefault()
         first.focus()
@@ -851,13 +850,13 @@ function Readout({
   value,
   title,
   className = '',
-}: {
+}: Readonly<{
   label: string
   value: string
   /** Full word for an abbreviated label ("pend" → pendiente), read by screen readers. */
   title?: string
   className?: string
-}) {
+}>) {
   return (
     <div className={`flex items-baseline gap-1 ${className}`}>
       <dt className="text-gray-500">

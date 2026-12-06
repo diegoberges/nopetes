@@ -44,12 +44,14 @@ function digitSegments(x: number): Record<string, string> {
 
 export function SegmentDisplay({ text, className = '' }: Readonly<{ text: string; className?: string }>) {
   let x = 0
-  const cells = [...text].map((ch, i) => {
+  const cells = [...text].map((ch) => {
+    // Each cell sits at a fixed x offset, which is a stable identity for it.
+    const key = x
     if (ch === ':') {
       const cx = x + COLON_W / 2
       x += COLON_W
       return (
-        <g key={i}>
+        <g key={key}>
           <rect x={cx - 1} y={5.5} width={2} height={2} />
           <rect x={cx - 1} y={12.5} width={2} height={2} />
         </g>
@@ -59,7 +61,7 @@ export function SegmentDisplay({ text, className = '' }: Readonly<{ text: string
     const lit = SEGMENTS[ch] ?? ''
     x += DIGIT_W
     return (
-      <g key={i}>
+      <g key={key}>
         {Object.entries(segs).map(([name, points]) => (
           <polygon key={name} points={points} opacity={lit.includes(name) ? 1 : 0.13} />
         ))}

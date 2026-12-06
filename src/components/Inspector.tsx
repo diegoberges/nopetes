@@ -64,14 +64,14 @@ function Panel({
   label,
   onDelete,
   children,
-}: {
+}: Readonly<{
   title: ReactNode
   /** Accessible name when `title` isn't plain text. */
   label?: string
   /** Plan items can be removed; a water source isn't in the plan, so it has no delete. */
   onDelete?: () => void
   children: ReactNode
-}) {
+}>) {
   const { dispatch } = useTrackContext()
   // Focus goes back where it came from (the plan row or pin that opened the panel) when the
   // panel closes and would otherwise drop focus on the page.
@@ -113,7 +113,7 @@ function Panel({
   return docked ? createPortal(panel, document.body) : panel
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function Field({ label, children }: Readonly<{ label: string; children: ReactNode }>) {
   return (
     <label className="block">
       <span className="label-caps mb-1 block text-[11px] text-gray-600">{label}</span>
@@ -126,11 +126,11 @@ function ZoneInspector({
   zone,
   lowerBound,
   upperBound,
-}: {
+}: Readonly<{
   zone: PaceZone
   lowerBound: number
   upperBound: number
-}) {
+}>) {
   const { state, dispatch } = useTrackContext()
   const comparison = comparePace(zone.paceSecPerKm, state.settings.globalPaceSecPerKm)
   const color = PACE_COMPARISON_COLORS[comparison]
@@ -282,7 +282,7 @@ function paceRange(
   return Number.isFinite(min) && max - min >= 5 ? { min, max } : null
 }
 
-function MarkerInspector({ marker }: { marker: FeedMarker }) {
+function MarkerInspector({ marker }: Readonly<{ marker: FeedMarker }>) {
   const { state, dispatch } = useTrackContext()
   const total = state.track?.totalDistanceMeters ?? 0
   const { etaAt } = usePlan()

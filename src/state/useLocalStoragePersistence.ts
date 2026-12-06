@@ -33,9 +33,9 @@ export function loadInitialState(): AppState {
       markers: Array.isArray(parsed.markers) ? parsed.markers : [],
       settings: {
         ...initialAppState.settings,
-        ...(parsed.settings ?? {}),
+        ...parsed.settings,
         // Plans saved before a layer existed get it with its default.
-        nutrition: { ...initialAppState.settings.nutrition, ...(parsed.settings?.nutrition ?? {}) },
+        nutrition: { ...initialAppState.settings.nutrition, ...parsed.settings?.nutrition },
         // Layers that no longer exist (refugios) are dropped.
         mapLayers: Object.fromEntries(
           Object.entries(initialAppState.settings.mapLayers).map(([k, on]) => [

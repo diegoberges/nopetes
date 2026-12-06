@@ -63,7 +63,8 @@ export function paceAtDistance(
   const seg = planSegments(zones, globalPaceSecPerKm, total).find(
     (s) => distanceMeters >= s.start && distanceMeters < s.end,
   )
-  if (!seg || seg.pace === null) return seg ? null : globalPaceSecPerKm
+  if (!seg) return globalPaceSecPerKm
+  if (seg.pace === null) return null
   if (!effort) return seg.pace
   const effortLength = effortAt(effort, seg.end) - effortAt(effort, seg.start)
   if (effortLength <= 0) return seg.pace

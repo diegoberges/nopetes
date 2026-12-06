@@ -21,6 +21,12 @@ import { FIELD_VARIANT, actionUnderlineClass, fieldClass } from './fieldStyles'
 import { StravaAccount } from './StravaAccount'
 import { ToolButton } from './ui'
 
+/** With a route, Strava steps back on a phone; with the import panel open and no route, it hides. */
+function stravaSlotVisibility(hasTrack: boolean, importPanelOpen: boolean): string {
+  if (hasTrack) return 'max-sm:hidden'
+  return importPanelOpen ? 'hidden' : ''
+}
+
 export function TopBar() {
   const { state, dispatch } = useTrackContext()
   const { status: stravaStatus } = useStrava()
@@ -146,9 +152,10 @@ export function TopBar() {
       {/* With a route, Strava steps back (hidden on a phone); with the import panel open and no
           route yet, it hides so the panel is the only place asking. */}
       <div
-        className={`flex items-center gap-4 px-4 sm:border-l sm:border-gray-200 sm:px-6 ${
-          track ? 'max-sm:hidden' : state.ui.importPanelOpen ? 'hidden' : ''
-        }`}
+        className={`flex items-center gap-4 px-4 sm:border-l sm:border-gray-200 sm:px-6 ${stravaSlotVisibility(
+          Boolean(track),
+          state.ui.importPanelOpen,
+        )}`}
       >
         <StravaAccount />
       </div>
@@ -171,14 +178,14 @@ function SaveControl({
   saveError,
   onSave,
   onResolveConflict,
-}: {
+}: Readonly<{
   isSavedPlan: boolean
   saveStatus: SaveStatus
   recentlySaved: boolean
   saveError: string | null
   onSave: () => void
   onResolveConflict: () => void
-}) {
+}>) {
   if (saveStatus === 'conflict') {
     return (
       <span role="status" aria-live="assertive">
@@ -254,7 +261,7 @@ function SaveControl({
 
 /** Phone only: "6:00/km · 06/12 09:00" beside the finish time; a tap opens the pace and start
  * fields below, another folds them again. */
-function PlanSummary({ open, onToggle }: { open: boolean; onToggle: () => void }) {
+function PlanSummary({ open, onToggle }: Readonly<{ open: boolean; onToggle: () => void }>) {
   const { state } = useTrackContext()
   const { globalPaceSecPerKm: pace, raceDate, raceTime } = state.settings
   const date = raceDate ? `${raceDate.slice(8, 10)}/${raceDate.slice(5, 7)}` : null
@@ -290,14 +297,14 @@ function Cell({
   extra,
   className = '',
   children,
-}: {
+}: Readonly<{
   label: string
   htmlFor?: string
   /** Shown after the label (e.g. the weather source next to "Salida"). */
   extra?: React.ReactNode
   className?: string
   children: React.ReactNode
-}) {
+}>) {
   return (
     <div
       className={`flex flex-col justify-center gap-0.5 border-l border-gray-200 px-4 py-2 sm:px-5 ${className}`}
@@ -311,7 +318,7 @@ function Cell({
   )
 }
 
-function Figure({ value }: { value: string }) {
+function Figure({ value }: Readonly<{ value: string }>) {
   const [num, unit] = value.split(' ')
   return (
     <p className="font-mono text-lg leading-tight font-semibold text-ink">
@@ -326,10 +333,10 @@ function Figure({ value }: { value: string }) {
 function TotalTimeField({
   totalSeconds,
   messageSlot,
-}: {
+}: Readonly<{
   totalSeconds: number | null
   messageSlot: HTMLElement | null
-}) {
+}>) {
   const { state, dispatch } = useTrackContext()
   const track = state.track
   if (!track) return null
@@ -382,10 +389,10 @@ function TotalTimeField({
 function RaceStartField({
   className = '',
   messageSlot,
-}: {
+}: Readonly<{
   className?: string
   messageSlot: HTMLElement | null
-}) {
+}>) {
   const { state, dispatch } = useTrackContext()
   const weather = useWeather()
   const { raceDate, raceTime } = state.settings

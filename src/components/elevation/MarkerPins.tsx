@@ -4,7 +4,7 @@ import { FEED_ICON_PATH, FEED_MARKER_STYLE } from '../feedMarkers'
 import { startHorizontalDrag } from './drag'
 import type { ProfileScales } from './scales'
 
-export function MarkerPins({ scales }: { scales: ProfileScales }) {
+export function MarkerPins({ scales }: Readonly<{ scales: ProfileScales }>) {
   const { state, dispatch } = useTrackContext()
   const total = state.track?.totalDistanceMeters ?? 0
   const selectedId = state.ui.selection?.kind === 'marker' ? state.ui.selection.id : null

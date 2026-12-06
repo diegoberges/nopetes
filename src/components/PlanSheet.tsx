@@ -35,7 +35,7 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
   const selection = state.ui.selection
   const selectedIndex = rows.findIndex((r) => {
     const target = selectableOf(r.milestones)
-    return Boolean(target && selection && target.id === selection.id)
+    return target !== null && target.id === selection?.id
   })
   const focusIndex = Math.max(selectedIndex, 0)
   const hasPlanItems = state.zones.length > 0 || state.markers.length > 0
@@ -128,7 +128,7 @@ export function PlanSheetTable({ split }: Readonly<{ split: number }>) {
           <tbody className="font-mono tabular-nums">
             {rows.map((row, i) => {
               const target = selectableOf(row.milestones)
-              const selected = Boolean(target && selection && target.id === selection.id)
+              const selected = target !== null && target.id === selection?.id
               // A row that only marks nearby water isn't part of the plan: it reads quieter.
               const waterOnly =
                 row.milestones.length > 0 && row.milestones.every((m) => m.kind === 'water-source')
@@ -263,7 +263,7 @@ function useRevealSelection(
       if (!row) return
       row.scrollIntoView({ block: 'center', behavior: 'smooth' })
       row.classList.remove('row-flash')
-      void row.offsetWidth // restart the animation
+      row.getBoundingClientRect() // force a reflow so the animation restarts
       row.classList.add('row-flash')
     })
     return () => cancelAnimationFrame(frame)
@@ -360,11 +360,11 @@ function Th({
   className = '',
   children,
   title,
-}: {
+}: Readonly<{
   className?: string
   children: React.ReactNode
   title?: string
-}) {
+}>) {
   return (
     <th
       scope="col"
@@ -380,11 +380,11 @@ function Td({
   className = '',
   wrap = false,
   children,
-}: {
+}: Readonly<{
   className?: string
   wrap?: boolean
   children: React.ReactNode
-}) {
+}>) {
   return (
     <td className={`border-b border-gray-200 px-2 py-2 ${wrap ? '' : 'whitespace-nowrap'} ${className}`}>
       {children}

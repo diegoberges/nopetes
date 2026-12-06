@@ -176,6 +176,25 @@ describe('trackReducer', () => {
       expect(trackReducer(s, { type: 'UNDO' })).toBe(s)
     })
 
+    it('keeps the selection only if it still exists after undoing', () => {
+      let s = trackReducer(withTrack, { type: 'ADD_ZONE', zone: zone('z', 0, 1000) })
+      s = trackReducer(s, { type: 'ADD_MARKER', marker: marker('m', 2000) })
+      const select = (state: AppState, selection: NonNullable<AppState['ui']['selection']>) =>
+        trackReducer(state, { type: 'SELECT', selection })
+
+      // Undoing ADD_MARKER removes the marker, so its selection is dropped; the zone survives.
+      expect(trackReducer(select(s, { kind: 'marker', id: 'm' }), { type: 'UNDO' }).ui.selection).toBeNull()
+      expect(trackReducer(select(s, { kind: 'zone', id: 'z' }), { type: 'UNDO' }).ui.selection).toEqual({
+        kind: 'zone',
+        id: 'z',
+      })
+      // A water source isn't part of the plan: undo never clears it.
+      expect(trackReducer(select(s, { kind: 'poi', id: 'w' }), { type: 'UNDO' }).ui.selection).toEqual({
+        kind: 'poi',
+        id: 'w',
+      })
+    })
+
     it('a drag is one step: checkpoint, then gesture updates', () => {
       let s = trackReducer(withTrack, { type: 'ADD_MARKER', marker: marker('m', 1000) })
       s = trackReducer(s, { type: 'CHECKPOINT' })

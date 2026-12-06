@@ -12,6 +12,12 @@ import { t } from '../i18n'
  * `invalidMessage` under it, until the user fixes it or presses Escape to restore the value.
  *
  * Drawn in the world's field style: a figure on a dotted rule, no box (see fieldStyles). */
+/** An input under a formatted display covers it; a fitted one shares the grid cell with its sizer. */
+function inputLayoutClass(hasDisplay: boolean, fit: boolean): string {
+  if (hasDisplay) return 'absolute inset-0 h-full'
+  return fit ? 'col-start-1 row-start-1' : ''
+}
+
 export function CommitInput<T>({
   value,
   format,
@@ -112,9 +118,10 @@ export function CommitInput<T>({
         {...inputProps}
         // A fitted field must not push the column wider than its text (inputs default to ~20ch).
         size={fit ? 1 : inputProps.size}
-        className={`${fieldClass(variant, invalid)} ${
-          display ? 'absolute inset-0 h-full' : fit ? 'col-start-1 row-start-1' : ''
-        } ${showDisplay ? 'opacity-0' : ''}`}
+        className={`${fieldClass(variant, invalid)} ${inputLayoutClass(
+          Boolean(display),
+          Boolean(fit),
+        )} ${showDisplay ? 'opacity-0' : ''}`}
         aria-invalid={invalid || undefined}
         aria-describedby={invalid ? messageId : undefined}
         value={shown}

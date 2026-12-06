@@ -181,24 +181,25 @@ export function PlanActions({
           </div>
         </>
       )}
-      {secondary.map((a) =>
-        phone && !column ? null : column ? (
-          <button
-            key={a.label}
-            type="button"
-            onClick={a.onClick}
-            title={a.title}
-            className="label-caps flex items-baseline justify-between border-b border-gray-200 py-3 text-left text-xs text-ink hover:text-tape focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-          >
-            {a.label}
-            <span className="text-[11px] text-gray-600">{a.hint}</span>
-          </button>
-        ) : (
-          <ToolButton key={a.label} onClick={a.onClick} title={a.title}>
-            {a.label}
-          </ToolButton>
-        ),
-      )}
+      {!(phone && !column) &&
+        secondary.map((a) =>
+          column ? (
+            <button
+              key={a.label}
+              type="button"
+              onClick={a.onClick}
+              title={a.title}
+              className="label-caps flex items-baseline justify-between border-b border-gray-200 py-3 text-left text-xs text-ink hover:text-tape focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              {a.label}
+              <span className="text-[11px] text-gray-600">{a.hint}</span>
+            </button>
+          ) : (
+            <ToolButton key={a.label} onClick={a.onClick} title={a.title}>
+              {a.label}
+            </ToolButton>
+          ),
+        )}
       {column && <div className="mt-2 min-h-5">{status}</div>}
       {/* The primary action: the plan goes to the watch you race with. */}
       <ToolButton
@@ -240,6 +241,14 @@ export function PlanActions({
         )}
     </div>
   )
+}
+
+/** "30 g + sal", "30 g" or "sal" for a carbohydrate take in the printed sheet. */
+function intakeText(grams: number, salt: boolean): string {
+  const parts: string[] = []
+  if (grams > 0) parts.push(`${grams} g`)
+  if (salt) parts.push(t('sal'))
+  return parts.join(' + ')
 }
 
 function raceStartLabel(raceStart: string | null): string | null {
@@ -400,11 +409,9 @@ function PrintBand({ sheet, track }: Readonly<{ sheet: PlanSheet; track: Track }
                   </td>
                 )}
                 <td className="py-0.5 pr-2 font-sans text-[8pt] leading-tight">
-                  {feed && feed.kind === 'feed' && FEED_MARKER_STYLE[feed.feedType].label}
-                  {zone && zone.kind === 'zone-start' && ` Z ${formatPace(zone.pace)}`}
-                  {take &&
-                    take.kind === 'intake' &&
-                    ` ${[take.grams > 0 && `${take.grams} g`, take.salt && t('sal')].filter(Boolean).join(' + ')}`}
+                  {feed?.kind === 'feed' && FEED_MARKER_STYLE[feed.feedType].label}
+                  {zone?.kind === 'zone-start' && ` Z ${formatPace(zone.pace)}`}
+                  {take?.kind === 'intake' && ` ${intakeText(take.grams, take.salt)}`}
                   {row.milestones.some((m) => m.kind === 'finish') && t('Meta')}
                 </td>
               </tr>

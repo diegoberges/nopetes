@@ -14,7 +14,7 @@ const ZONE_STRIP_HEIGHT = 6
 /** The strip and pace label as one tap target on touch. */
 const STRIP_HIT_HEIGHT = 24
 
-export function ZoneBands({ scales }: { scales: ProfileScales }) {
+export function ZoneBands({ scales }: Readonly<{ scales: ProfileScales }>) {
   const { state } = useTrackContext()
   const total = state.track?.totalDistanceMeters ?? 0
   const sortedZones = state.zones.toSorted((a, b) => a.startDistanceMeters - b.startDistanceMeters)
@@ -42,13 +42,13 @@ function ZoneBand({
   upperBound,
   selected,
   scales,
-}: {
+}: Readonly<{
   zone: PaceZone
   lowerBound: number
   upperBound: number
   selected: boolean
   scales: ProfileScales
-}) {
+}>) {
   const { state, dispatch } = useTrackContext()
   const colors = PACE_COMPARISON_COLORS[comparePace(zone.paceSecPerKm, state.settings.globalPaceSecPerKm)]
 

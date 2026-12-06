@@ -20,7 +20,7 @@ export async function trackFromGpxFile(file: File): Promise<Track> {
     name: parseGpxName(text, file.name.replace(/\.gpx$/i, '')),
     source: 'gpx',
     points,
-    totalDistanceMeters: points[points.length - 1].distance,
+    totalDistanceMeters: points.at(-1)!.distance,
     totalElevationGainMeters: totalElevationGain(points),
     createdAt: new Date().toISOString(),
   }

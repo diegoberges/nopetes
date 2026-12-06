@@ -45,7 +45,7 @@ function feedIcon(type: FeedMarker['type'], selected: boolean): L.DivIcon {
 }
 
 /** Fits the map view to the track's bounds whenever a new track is loaded. */
-function FitBoundsOnLoad({ trackId }: { trackId: string | null }) {
+function FitBoundsOnLoad({ trackId }: Readonly<{ trackId: string | null }>) {
   const map = useMap()
   const { state } = useTrackContext()
 

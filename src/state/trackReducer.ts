@@ -90,7 +90,18 @@ const resetPlanUi = { tool: null, selection: null } as const
 
 function clearSelectionIf(state: AppState, kind: Selection['kind'], id: string): AppState['ui'] {
   const sel = state.ui.selection
-  return sel && sel.kind === kind && sel.id === id ? { ...state.ui, selection: null } : state.ui
+  return sel?.kind === kind && sel.id === id ? { ...state.ui, selection: null } : state.ui
+}
+
+/** Whether the selected zone or marker exists in `snapshot` (other selections always do). */
+function selectionIn(sel: Selection, snapshot: PlanSnapshot): boolean {
+  if (sel.kind === 'zone') return snapshot.zones.some((z) => z.id === sel.id)
+  if (sel.kind === 'marker') return snapshot.markers.some((m) => m.id === sel.id)
+  return true
+}
+
+function feedName(type: FeedMarker['type']): string {
+  return type === 'food' ? t('Comida') : t('Agua')
 }
 
 function planOf(settings: AppState['settings']): PlanSnapshot['plan'] {
@@ -228,13 +239,7 @@ export function trackReducer(state: AppState, action: Action): AppState {
       const previous = history.at(-1)
       if (!previous) return history === state.history ? state : { ...state, history }
       const sel = state.ui.selection
-      const stillThere =
-        sel &&
-        (sel.kind === 'zone'
-          ? previous.zones.some((z) => z.id === sel.id)
-          : sel.kind === 'marker'
-            ? previous.markers.some((m) => m.id === sel.id)
-            : true)
+      const stillThere = sel && selectionIn(sel, previous)
       const { plan, ...route } = previous
       return {
         ...state,
@@ -350,7 +355,7 @@ export function trackReducer(state: AppState, action: Action): AppState {
 
     case 'REMOVE_MARKER': {
       const removed = state.markers.find((m) => m.id === action.id)
-      const name = removed ? (removed.type === 'food' ? t('Comida') : t('Agua')) : t('Avituallamiento')
+      const name = removed ? feedName(removed.type) : t('Avituallamiento')
       return {
         ...withCheckpoint(state),
         markers: state.markers.filter((m) => m.id !== action.id),

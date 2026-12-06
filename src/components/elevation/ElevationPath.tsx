@@ -42,7 +42,7 @@ export function ElevationPath({
     const ys = points.map((p) => scales.y(p.ele).toFixed(1))
     const bottom = scales.bottom.toFixed(1)
 
-    const total = points[points.length - 1].distance
+    const total = points.at(-1)!.distance
     const plotWidth = Math.max(scales.right - scales.left, 1)
     const minMeters = Math.max(MIN_RUN_METERS, (total * MIN_RUN_PX) / plotWidth)
     const runs: GradeRun[] = gradeRuns(
@@ -63,7 +63,8 @@ export function ElevationPath({
       }
     })
 
-    return { linePath: `M${xs.map((x, i) => `${x},${ys[i]}`).join('L')}`, runs }
+    const vertices = xs.map((x, i) => `${x},${ys[i]}`)
+    return { linePath: `M${vertices.join('L')}`, runs }
   }, [points, grades, scales])
 
   return (

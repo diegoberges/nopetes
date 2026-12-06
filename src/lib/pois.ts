@@ -58,7 +58,8 @@ export function overpassQuery(points: TrackPoint[], marginDeg = 0.004): string {
     '["natural"="saddle"]',
     '["mountain_pass"="yes"]',
   ]
-  return `[out:json][timeout:25];(${filters.map((f) => `node${f}(${bbox});`).join('')});out body;`
+  const nodes = filters.map((f) => `node${f}(${bbox});`).join('')
+  return `[out:json][timeout:25];(${nodes});out body;`
 }
 
 function kindOf(tags: Record<string, string>): PoiKind | null {
