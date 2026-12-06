@@ -3,7 +3,7 @@ import { useModalDialog } from './useModalDialog'
 import { Spinner } from 'flowbite-react'
 import { t } from '../i18n'
 import { formatDistance, formatElevation, formatPace } from '../lib/pace'
-import { usePlans } from '../state/PlansContext'
+import { usePlans, type SaveStatus } from '../state/PlansContext'
 import { useStrava } from '../state/StravaContext'
 import { useTrackContext } from '../state/TrackContext'
 import { CommitInput } from './CommitInput'
@@ -23,6 +23,38 @@ function normalizeText(value: string): string {
 
 function formatRaceDate(iso: string): string {
   return /^\d{4}-\d{2}-\d{2}$/.test(iso) ? `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}` : iso
+}
+
+function notesToggleLabel(open: boolean, hasNotes: boolean): string {
+  if (open) return t('Ocultar notas')
+  return hasNotes ? t('Notas · editar') : t('Añadir notas')
+}
+
+/** Save affordance for the current plan: first save, in-flight spinner, re-save, or a brief "saved". */
+function SaveControl({
+  hasPlan,
+  saveStatus,
+  recentlySaved,
+  onSave,
+}: Readonly<{ hasPlan: boolean; saveStatus: SaveStatus; recentlySaved: boolean; onSave: () => void }>) {
+  if (!hasPlan) {
+    return (
+      <ToolButton className="border-ink" disabled={saveStatus === 'saving'} onClick={onSave}>
+        {saveStatus === 'saving' ? t('Guardando…') : t('Guardar plan')}
+      </ToolButton>
+    )
+  }
+  if (saveStatus === 'saving') {
+    return (
+      <span className="label-caps inline-flex items-center gap-1.5 text-[11px] text-gray-500">
+        <Spinner size="xs" /> {t('Guardando…')}
+      </span>
+    )
+  }
+  if (saveStatus === 'dirty' || saveStatus === 'error')
+    return <ToolButton onClick={onSave}>{t('Guardar')}</ToolButton>
+  if (recentlySaved) return <span className="label-caps text-[11px] text-ink">{t('Guardado')}</span>
+  return null
 }
 
 export function PlansDrawer() {
@@ -59,6 +91,8 @@ export function PlansDrawer() {
   const [actionError, setActionError] = useState<string | null>(null)
 
   useModalDialog(dialogRef, drawerOpen)
+
+  const showListLoading = plansLoading && plans.length === 0
 
   const activePlans = useMemo(() => plans.filter((p) => !p.archivedAt), [plans])
   const archivedPlans = useMemo(() => plans.filter((p) => Boolean(p.archivedAt)), [plans])
@@ -201,23 +235,12 @@ export function PlansDrawer() {
               </span>
               {isConnected && (
                 <div role="status" aria-live="polite" className="flex items-center gap-2">
-                  {!activePlanId ? (
-                    <ToolButton
-                      className="border-ink"
-                      disabled={saveStatus === 'saving'}
-                      onClick={() => void saveNow()}
-                    >
-                      {saveStatus === 'saving' ? t('Guardando…') : t('Guardar plan')}
-                    </ToolButton>
-                  ) : saveStatus === 'saving' ? (
-                    <span className="label-caps inline-flex items-center gap-1.5 text-[11px] text-gray-500">
-                      <Spinner size="xs" /> {t('Guardando…')}
-                    </span>
-                  ) : saveStatus === 'dirty' || saveStatus === 'error' ? (
-                    <ToolButton onClick={() => void saveNow()}>{t('Guardar')}</ToolButton>
-                  ) : recentlySaved ? (
-                    <span className="label-caps text-[11px] text-ink">{t('Guardado')}</span>
-                  ) : null}
+                  <SaveControl
+                    hasPlan={Boolean(activePlanId)}
+                    saveStatus={saveStatus}
+                    recentlySaved={recentlySaved}
+                    onSave={() => void saveNow()}
+                  />
                 </div>
               )}
             </div>
@@ -264,11 +287,7 @@ export function PlansDrawer() {
                 onClick={() => setNotesOpen((v) => !v)}
                 className="label-caps shrink-0 pb-0.5 text-[11px] text-gray-600 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
               >
-                {notesOpen
-                  ? t('Ocultar notas')
-                  : state.planNotes.trim()
-                    ? t('Notas · editar')
-                    : t('Añadir notas')}
+                {notesToggleLabel(notesOpen, state.planNotes.trim() !== '')}
               </button>
             </div>
 
@@ -355,11 +374,12 @@ export function PlansDrawer() {
                 </p>
               )}
 
-              {plansLoading && plans.length === 0 ? (
+              {showListLoading && (
                 <div className="flex items-center justify-center gap-2 py-8 text-xs text-gray-500">
                   <Spinner size="sm" /> {t('Cargando planes…')}
                 </div>
-              ) : visiblePlans.length === 0 ? (
+              )}
+              {!showListLoading && visiblePlans.length === 0 && (
                 <div className="py-6 text-center text-xs text-gray-500">
                   {search.trim() ? (
                     <>
@@ -380,7 +400,8 @@ export function PlansDrawer() {
                     </p>
                   )}
                 </div>
-              ) : (
+              )}
+              {!showListLoading && visiblePlans.length > 0 && (
                 <ul className="mt-3 divide-y divide-gray-200 border border-gray-200">
                   {visiblePlans.map((plan) => {
                     const isActive = plan.id === activePlanId

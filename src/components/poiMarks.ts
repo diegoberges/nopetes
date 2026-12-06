@@ -19,10 +19,11 @@ export const POI_INK: Record<PoiKind, string> = {
 /** The mark as an SVG string for Leaflet's HTML markers. */
 export function poiSvg(kind: PoiKind, size: number): string {
   const ink = POI_INK[kind]
+  const fill = kind === 'peak' ? ink : '#fff'
   const paint =
     kind === 'pass'
       ? `fill="none" stroke="${ink}" stroke-width="1.75" stroke-linecap="round"`
-      : `fill="${kind === 'peak' ? ink : '#fff'}" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"`
+      : `fill="${fill}" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round"`
   return `<svg viewBox="0 0 16 16" width="${size}" height="${size}" aria-hidden="true"><path d="${POI_PATH[kind]}" ${paint}/></svg>`
 }
 

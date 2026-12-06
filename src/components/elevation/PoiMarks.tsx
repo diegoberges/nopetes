@@ -1,5 +1,5 @@
 import { formatElevation } from '../../lib/pace'
-import { poiLabel } from '../../lib/pois'
+import { poiLabel, type Poi } from '../../lib/pois'
 import { usePois } from '../../lib/usePois'
 import { useTrackContext } from '../../state/TrackContext'
 import { POI_INK, POI_PATH, poiLayerOn } from '../poiMarks'
@@ -9,6 +9,12 @@ const MARK = 9
 
 /** OpenStreetMap points along the profile: water sources as hollow drops on the baseline,
  * summits and passes as small marks just above the line, each with its name on hover. */
+function poiFill(kind: Poi['kind']): string {
+  if (kind === 'water') return 'white'
+  if (kind === 'pass') return 'none'
+  return POI_INK[kind]
+}
+
 export function PoiMarks({
   scales,
   eleAt,
@@ -32,7 +38,7 @@ export function PoiMarks({
               <title>{name}</title>
               <path
                 d={POI_PATH[poi.kind]}
-                fill={poi.kind === 'water' ? 'white' : poi.kind === 'pass' ? 'none' : POI_INK[poi.kind]}
+                fill={poiFill(poi.kind)}
                 stroke={POI_INK[poi.kind]}
                 strokeWidth={poi.kind === 'pass' ? 2.4 : 2}
                 strokeLinejoin="round"

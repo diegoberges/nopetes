@@ -181,24 +181,25 @@ export function PlanActions({
           </div>
         </>
       )}
-      {secondary.map((a) =>
-        phone && !column ? null : column ? (
-          <button
-            key={a.label}
-            type="button"
-            onClick={a.onClick}
-            title={a.title}
-            className="label-caps flex items-baseline justify-between border-b border-gray-200 py-3 text-left text-xs text-ink hover:text-tape focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-          >
-            {a.label}
-            <span className="text-[11px] text-gray-600">{a.hint}</span>
-          </button>
-        ) : (
-          <ToolButton key={a.label} onClick={a.onClick} title={a.title}>
-            {a.label}
-          </ToolButton>
-        ),
-      )}
+      {!(phone && !column) &&
+        secondary.map((a) =>
+          column ? (
+            <button
+              key={a.label}
+              type="button"
+              onClick={a.onClick}
+              title={a.title}
+              className="label-caps flex items-baseline justify-between border-b border-gray-200 py-3 text-left text-xs text-ink hover:text-tape focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+            >
+              {a.label}
+              <span className="text-[11px] text-gray-600">{a.hint}</span>
+            </button>
+          ) : (
+            <ToolButton key={a.label} onClick={a.onClick} title={a.title}>
+              {a.label}
+            </ToolButton>
+          ),
+        )}
       {column && <div className="mt-2 min-h-5">{status}</div>}
       {/* The primary action: the plan goes to the watch you race with. */}
       <ToolButton

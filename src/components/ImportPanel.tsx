@@ -232,9 +232,15 @@ function StravaRoutesTab() {
   )
 }
 
+function routeKindLabel(kind: StravaRouteSummary['kind']): string | null {
+  if (kind === 'run') return t('carrera')
+  if (kind === 'ride') return t('bici')
+  return null
+}
+
 function routeDetail(route: StravaRouteSummary): string {
   return [
-    route.kind === 'run' ? t('carrera') : route.kind === 'ride' ? t('bici') : null,
+    routeKindLabel(route.kind),
     formatDistance(route.distanceMeters),
     `↑${formatElevation(route.elevationGainMeters)}`,
     route.estimatedSeconds ? t('est. {time}', { time: formatClock(route.estimatedSeconds) }) : null,

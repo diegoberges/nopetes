@@ -64,20 +64,24 @@ export function buildTcxCourse({
   }
 
   const coursePoints: CoursePoint[] = [
-    ...markers.map((m): CoursePoint => ({
-      distance: m.distanceMeters,
-      name: m.label || (m.type === 'food' ? t('Comida') : t('Agua')),
-      type: m.type === 'food' ? 'Food' : 'Water',
-      notes: m.label ? (m.type === 'food' ? t('Comida') : t('Agua')) : undefined,
-    })),
+    ...markers.map((m): CoursePoint => {
+      const kind = m.type === 'food' ? t('Comida') : t('Agua')
+      return {
+        distance: m.distanceMeters,
+        name: m.label || kind,
+        type: m.type === 'food' ? 'Food' : 'Water',
+        notes: m.label ? kind : undefined,
+      }
+    }),
     ...intakes.map((take): CoursePoint => {
       const what = [
         take.grams > 0 && `${take.grams} g ${t('de hidratos')}`,
         take.salt && t('1 pastilla de sal'),
       ].filter(Boolean)
+      const saltTag = take.salt ? '+S' : ''
       return {
         distance: take.distance,
-        name: take.grams > 0 ? `${t('Toma')} ${take.grams}g${take.salt ? '+S' : ''}` : t('Sal'),
+        name: take.grams > 0 ? `${t('Toma')} ${take.grams}g${saltTag}` : t('Sal'),
         type: 'Food',
         notes: what.join(' + '),
       }

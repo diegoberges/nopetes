@@ -41,10 +41,10 @@ export function segmentClass(active: boolean, { tape = false }: { tape?: boolean
 /** Inline text action in chrome ("Mis planes", "Cambiar ruta"): clean at rest (no black bar
  * competing with active tape), and underlined with the same 4px barrier tape while its panel is open. */
 export function actionUnderlineClass(active: boolean, { danger = false }: { danger?: boolean } = {}): string {
-  const mark = active
-    ? 'after:tape after:absolute after:inset-x-0 after:-bottom-px after:h-1'
-    : danger
-      ? 'after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-tape group-hover:after:bg-ink'
-      : 'group-hover:text-tape'
-  return `relative block pb-1 ${mark}`
+  if (active)
+    return 'relative block pb-1 after:tape after:absolute after:inset-x-0 after:-bottom-px after:h-1'
+  if (danger) {
+    return 'relative block pb-1 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:bg-tape group-hover:after:bg-ink'
+  }
+  return 'relative block pb-1 group-hover:text-tape'
 }
