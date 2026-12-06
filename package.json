@@ -19,6 +19,7 @@
     "@maplibre/maplibre-gl-leaflet": "^0.1.4",
     "@supabase/supabase-js": "2.120.0",
     "@tailwindcss/vite": "^4.3.5",
+    "@vercel/analytics": "^2.0.1",
     "cookie": "^2.0.2",
     "d3-array": "^3.2.5",
     "d3-scale": "^4.0.3",
