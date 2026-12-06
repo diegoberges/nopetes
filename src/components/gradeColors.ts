@@ -58,7 +58,7 @@ export function gradeRuns(
   for (let i = 1; i < distances.length; i++) {
     const band = gradeBandIndex(grades[i] ?? 0)
     const last = runs.at(-1)
-    if (last && last.band === band) last.end = i
+    if (last?.band === band) last.end = i
     else runs.push({ start: i - 1, end: i, band })
   }
 
@@ -84,11 +84,11 @@ export function gradeRuns(
     const at = intoPrev ? shortest - 1 : shortest
     const left = runs[at - 1]
     const right = runs[at + 1]
-    if (right && right.band === runs[at].band) {
+    if (right?.band === runs[at].band) {
       runs[at].end = right.end
       runs.splice(at + 1, 1)
     }
-    if (left && left.band === runs[at].band) {
+    if (left?.band === runs[at].band) {
       left.end = runs[at].end
       runs.splice(at, 1)
     }

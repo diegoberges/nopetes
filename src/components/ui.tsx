@@ -9,7 +9,9 @@ export function ToolButton({
   primary = false,
   className = '',
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement> & { active?: boolean; toggle?: boolean; primary?: boolean }) {
+}: Readonly<
+  ButtonHTMLAttributes<HTMLButtonElement> & { active?: boolean; toggle?: boolean; primary?: boolean }
+>) {
   const look = primary
     ? 'border-ink bg-hivis text-ink hover:bg-[#d6e82c]'
     : active

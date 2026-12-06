@@ -16,7 +16,7 @@ export function ttlFor(url: string): number {
   return url.includes('archive-api.') ? ARCHIVE_TTL_MS : FORECAST_TTL_MS
 }
 
-export function readCached(storage: Storage | undefined, url: string, now = Date.now()): unknown | undefined {
+export function readCached(storage: Storage | undefined, url: string, now = Date.now()): unknown {
   if (!storage) return undefined
   try {
     const raw = storage.getItem(PREFIX + url)

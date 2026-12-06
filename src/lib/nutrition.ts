@@ -77,7 +77,8 @@ export function intakesAlong(
 /** "Toma 2 · 30 g de hidratos + sal", "Toma 1 · 30 g de hidratos" or "Pastilla de sal". */
 export function intakeLabel(take: { index: number; grams: number; salt: boolean }): string {
   if (take.grams <= 0) return t('Pastilla de sal')
-  return `${t('Toma {n}', { n: take.index })} · ${take.grams} g ${t('de hidratos')}${take.salt ? ` + ${t('sal')}` : ''}`
+  const carbs = `${t('Toma {n}', { n: take.index })} · ${take.grams} g ${t('de hidratos')}`
+  return take.salt ? `${carbs} + ${t('sal')}` : carbs
 }
 
 /** Reads "60", " 75 g" or "" (no strategy). Undefined when it isn't a sensible amount. */

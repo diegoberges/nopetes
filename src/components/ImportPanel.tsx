@@ -207,7 +207,7 @@ function GpxUploadTab() {
 }
 
 /** Wraps a Strava tab: shows the connect prompt when disconnected, the list otherwise. */
-function StravaGate({ children }: { children: ReactNode }) {
+function StravaGate({ children }: Readonly<{ children: ReactNode }>) {
   const { status, oauthError } = useStrava()
   if (status === 'loading') return <Spinner size="sm" className="my-3" />
   if (status === 'disconnected') {

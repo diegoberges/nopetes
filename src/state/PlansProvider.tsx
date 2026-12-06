@@ -53,7 +53,7 @@ function editableFingerprint(state: AppState): string {
   })
 }
 
-export function PlansProvider({ children }: { children: ReactNode }) {
+export function PlansProvider({ children }: Readonly<{ children: ReactNode }>) {
   const { status: stravaStatus } = useStrava()
   const { state, dispatch } = useTrackContext()
 
@@ -64,7 +64,7 @@ export function PlansProvider({ children }: { children: ReactNode }) {
 
   const initialMeta = useMemo(() => {
     const stored = readStoredActiveMeta()
-    return stored && state.track && stored.trackId === state.track.id ? stored : null
+    return stored && stored.trackId === state.track?.id ? stored : null
     // Only evaluate once on mount
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -138,7 +138,7 @@ export function PlansProvider({ children }: { children: ReactNode }) {
       return
     }
     const prev = detachedPlanRef.current
-    if (prev && state.track && state.track.id === prev.trackId) {
+    if (prev && state.track?.id === prev.trackId) {
       detachedPlanRef.current = null
       lastSavedFingerprintRef.current = prev.fingerprint
       setActivePlan(prev.id, prev.version, prev.trackId)

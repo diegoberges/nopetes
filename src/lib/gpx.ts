@@ -31,8 +31,7 @@ export function parseGpx(xmlText: string): RawPoint[] {
   }
 
   const points: RawPoint[] = []
-  for (let i = 0; i < trkptNodes.length; i++) {
-    const node = trkptNodes[i]
+  for (const node of trkptNodes) {
     const lat = Number.parseFloat(node.getAttribute('lat') ?? '')
     const lon = Number.parseFloat(node.getAttribute('lon') ?? '')
     if (Number.isNaN(lat) || Number.isNaN(lon)) continue

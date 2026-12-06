@@ -60,7 +60,7 @@ export function trackFromStreams(streams: StravaStreams, meta: Pick<Track, 'name
     id: crypto.randomUUID(),
     source: 'strava',
     points,
-    totalDistanceMeters: points.length > 0 ? points[points.length - 1].distance : 0,
+    totalDistanceMeters: points.at(-1)?.distance ?? 0,
     totalElevationGainMeters: totalElevationGain(points),
     createdAt: new Date().toISOString(),
     ...meta,

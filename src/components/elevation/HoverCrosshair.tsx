@@ -6,11 +6,11 @@ export function HoverCrosshair({
   points,
   hoverDistanceMeters,
   scales,
-}: {
+}: Readonly<{
   points: TrackPoint[]
   hoverDistanceMeters: number | null
   scales: ProfileScales
-}) {
+}>) {
   if (hoverDistanceMeters === null || points.length === 0) return null
 
   const point = points[findNearestIndexByDistance(points, hoverDistanceMeters)]

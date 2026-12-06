@@ -25,7 +25,7 @@ describe('weather cache', () => {
     writeCached(s, FORECAST, { a: 1 }, 1000)
     expect(readCached(s, FORECAST, 1000 + FORECAST_TTL_MS - 1)).toEqual({ a: 1 })
     expect(readCached(s, FORECAST, 1000 + FORECAST_TTL_MS + 1)).toBeUndefined()
-    expect(s.length).toBe(0)
+    expect(s).toHaveLength(0)
   })
 
   it('keeps the archive for a month', () => {
@@ -37,7 +37,7 @@ describe('weather cache', () => {
   it('keeps only the newest answers', () => {
     const s = memoryStorage()
     for (let i = 0; i < 20; i++) writeCached(s, `${FORECAST}&n=${i}`, i, i)
-    expect(s.length).toBe(16)
+    expect(s).toHaveLength(16)
     expect(readCached(s, `${FORECAST}&n=0`, 20)).toBeUndefined()
     expect(readCached(s, `${FORECAST}&n=19`, 20)).toBe(19)
   })

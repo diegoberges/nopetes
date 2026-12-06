@@ -90,7 +90,7 @@ const resetPlanUi = { tool: null, selection: null } as const
 
 function clearSelectionIf(state: AppState, kind: Selection['kind'], id: string): AppState['ui'] {
   const sel = state.ui.selection
-  return sel && sel.kind === kind && sel.id === id ? { ...state.ui, selection: null } : state.ui
+  return sel?.kind === kind && sel.id === id ? { ...state.ui, selection: null } : state.ui
 }
 
 function planOf(settings: AppState['settings']): PlanSnapshot['plan'] {

@@ -111,7 +111,7 @@ export function interpolateAtDistance(
   distanceMeters: number,
 ): { lat: number; lon: number } | null {
   if (points.length === 0) return null
-  const clamped = Math.max(points[0].distance, Math.min(points[points.length - 1].distance, distanceMeters))
+  const clamped = Math.max(points[0].distance, Math.min(points.at(-1)!.distance, distanceMeters))
 
   const idx = findNearestIndexByDistance(points, clamped)
   const a = points[idx]

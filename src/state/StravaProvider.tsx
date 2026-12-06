@@ -7,10 +7,10 @@ import { t } from '../i18n'
  * (httpOnly) session cookie, so we know synchronously whether it's worth asking for the
  * athlete profile. The token itself is never readable from JS. */
 function hasConnectedFlag(): boolean {
-  return document.cookie.split('; ').some((c) => c === 'strava_connected=1')
+  return document.cookie.split('; ').includes('strava_connected=1')
 }
 
-export function StravaProvider({ children }: { children: ReactNode }) {
+export function StravaProvider({ children }: Readonly<{ children: ReactNode }>) {
   const [status, setStatus] = useState<StravaStatus>(() => (hasConnectedFlag() ? 'loading' : 'disconnected'))
   const [athlete, setAthlete] = useState<StravaAthlete | null>(null)
   const [oauthError] = useState<string | null>(() =>

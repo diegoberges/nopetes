@@ -242,6 +242,14 @@ export function PlanActions({
   )
 }
 
+/** "30 g + sal", "30 g" or "sal" for a carbohydrate take in the printed sheet. */
+function intakeText(grams: number, salt: boolean): string {
+  const parts: string[] = []
+  if (grams > 0) parts.push(`${grams} g`)
+  if (salt) parts.push(t('sal'))
+  return parts.join(' + ')
+}
+
 function raceStartLabel(raceStart: string | null): string | null {
   if (!raceStart) return null
   const [date, time] = raceStart.split('T')
@@ -400,11 +408,9 @@ function PrintBand({ sheet, track }: Readonly<{ sheet: PlanSheet; track: Track }
                   </td>
                 )}
                 <td className="py-0.5 pr-2 font-sans text-[8pt] leading-tight">
-                  {feed && feed.kind === 'feed' && FEED_MARKER_STYLE[feed.feedType].label}
-                  {zone && zone.kind === 'zone-start' && ` Z ${formatPace(zone.pace)}`}
-                  {take &&
-                    take.kind === 'intake' &&
-                    ` ${[take.grams > 0 && `${take.grams} g`, take.salt && t('sal')].filter(Boolean).join(' + ')}`}
+                  {feed?.kind === 'feed' && FEED_MARKER_STYLE[feed.feedType].label}
+                  {zone?.kind === 'zone-start' && ` Z ${formatPace(zone.pace)}`}
+                  {take?.kind === 'intake' && ` ${intakeText(take.grams, take.salt)}`}
                   {row.milestones.some((m) => m.kind === 'finish') && t('Meta')}
                 </td>
               </tr>

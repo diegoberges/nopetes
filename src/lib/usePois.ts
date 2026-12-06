@@ -119,7 +119,7 @@ export function usePois(): PoisState {
   return useMemo(() => {
     if (!track) return { pois: [], status: 'idle', retry }
     // A failure being retried reads as loading again until the new answer lands.
-    if (!result || result.trackId !== track.id || (result.failed && result.attempt !== attempt)) {
+    if (result?.trackId !== track.id || (result.failed && result.attempt !== attempt)) {
       return { pois: [], status: 'loading', retry }
     }
     if (!result.elements) return { pois: [], status: result.failed ? 'error' : 'loading', retry }

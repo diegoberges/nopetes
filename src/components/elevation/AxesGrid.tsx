@@ -1,6 +1,6 @@
 import type { ProfileScales } from './scales'
 
-export function AxesGrid({ scales }: { scales: ProfileScales }) {
+export function AxesGrid({ scales }: Readonly<{ scales: ProfileScales }>) {
   const xTicks = scales.x.ticks(Math.max(2, Math.floor((scales.right - scales.left) / 80)))
   const yTicks = scales.y.ticks(Math.max(2, Math.floor((scales.bottom - scales.top) / 40)))
 

@@ -108,11 +108,13 @@ export function buildPlanRows({
     })
   }
   for (const z of zones) {
-    stops.push({
-      distance: clamp(z.startDistanceMeters, 0, total),
-      milestone: { kind: 'zone-start', id: z.id, pace: z.paceSecPerKm, note: z.label || undefined },
-    })
-    stops.push({ distance: clamp(z.endDistanceMeters, 0, total), milestone: { kind: 'zone-end', id: z.id } })
+    stops.push(
+      {
+        distance: clamp(z.startDistanceMeters, 0, total),
+        milestone: { kind: 'zone-start', id: z.id, pace: z.paceSecPerKm, note: z.label || undefined },
+      },
+      { distance: clamp(z.endDistanceMeters, 0, total), milestone: { kind: 'zone-end', id: z.id } },
+    )
   }
   // Splits make way only for the plan's own milestones: a nearby fountain never absorbs a
   // split, so showing fountains leaves every plan row (and its leg) as it was.
@@ -270,8 +272,10 @@ export function milestoneText(m: PlanMilestone): string {
       return t('Meta')
     case 'feed':
       return m.note ? `${FEED_NAME[m.feedType]} · ${m.note}` : FEED_NAME[m.feedType]
-    case 'zone-start':
-      return `${t('Zona {pace}', { pace: formatPace(m.pace) })}${m.note ? ` · ${m.note}` : ''}`
+    case 'zone-start': {
+      const zone = t('Zona {pace}', { pace: formatPace(m.pace) })
+      return m.note ? `${zone} · ${m.note}` : zone
+    }
     case 'zone-end':
       return t('Fin de zona')
     case 'water-source':

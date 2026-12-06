@@ -24,7 +24,9 @@ export function PoiMarks({
           const x = scales.x(poi.distance)
           const y =
             poi.kind === 'water' ? scales.bottom - MARK / 2 - 2 : scales.y(eleAt(poi.distance)) - MARK / 2 - 4
-          const name = `${poiLabel(poi)}${poi.ele === undefined ? '' : ` · ${formatElevation(poi.ele)}`} · km ${(poi.distance / 1000).toFixed(1)}`
+          const label =
+            poi.ele === undefined ? poiLabel(poi) : `${poiLabel(poi)} · ${formatElevation(poi.ele)}`
+          const name = `${label} · km ${(poi.distance / 1000).toFixed(1)}`
           return (
             <g key={poi.id} transform={`translate(${x - MARK / 2} ${y - MARK / 2}) scale(${MARK / 16})`}>
               <title>{name}</title>
