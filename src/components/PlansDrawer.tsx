@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { useModalDialog } from './useModalDialog'
 import { Spinner } from 'flowbite-react'
 import { t } from '../i18n'
 import { formatDistance, formatElevation, formatPace } from '../lib/pace'
@@ -57,16 +58,7 @@ export function PlansDrawer() {
   const [notesOpen, setNotesOpen] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
 
-  // Native modal <dialog>: browser handles top layer, inert background, Escape, and focus restoration.
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    if (drawerOpen) {
-      if (!dialog.open) dialog.showModal()
-    } else if (dialog.open) {
-      dialog.close()
-    }
-  }, [drawerOpen])
+  useModalDialog(dialogRef, drawerOpen)
 
   const activePlans = useMemo(() => plans.filter((p) => !p.archivedAt), [plans])
   const archivedPlans = useMemo(() => plans.filter((p) => Boolean(p.archivedAt)), [plans])
@@ -129,7 +121,7 @@ export function PlansDrawer() {
     startNewPlan()
   }
 
-  function onTabKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+  function onTabKeyDown(e: React.KeyboardEvent<HTMLButtonElement>) {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
     e.preventDefault()
     const next: PlansTab = tab === 'active' ? 'archived' : 'active'
@@ -154,19 +146,6 @@ export function PlansDrawer() {
           }
         })
       }}
-      onClick={(e) => {
-        // Fallback light-dismiss for browsers without closedby (Safari).
-        if ('closedBy' in HTMLDialogElement.prototype) return
-        const dialog = e.currentTarget
-        if (e.target !== dialog) return
-        const rect = dialog.getBoundingClientRect()
-        const inside =
-          rect.top <= e.clientY &&
-          e.clientY <= rect.top + rect.height &&
-          rect.left <= e.clientX &&
-          e.clientX <= rect.left + rect.width
-        if (!inside) dialog.close()
-      }}
       className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none flex-col border-0 border-t border-ink bg-white p-0 pb-[env(safe-area-inset-bottom)] backdrop:bg-ink/10 open:flex sm:top-16 sm:right-3 sm:bottom-3 sm:left-auto sm:h-[calc(100dvh-4.75rem)] sm:max-h-none sm:w-[min(28rem,calc(100vw-1.5rem))] sm:border sm:pb-0"
     >
       <div className="flex shrink-0 items-center justify-between border-b border-ink px-4 py-2.5">
@@ -175,7 +154,7 @@ export function PlansDrawer() {
         </h2>
         <div className="flex items-center gap-2">
           <ToolButton onClick={requestNewPlan}>{t('Nuevo plan')}</ToolButton>
-          <CloseButton autoFocus label={t('Cerrar')} onClick={() => setDrawerOpen(false)} />
+          <CloseButton initialFocus label={t('Cerrar')} onClick={() => setDrawerOpen(false)} />
         </div>
       </div>
 
@@ -321,7 +300,7 @@ export function PlansDrawer() {
         ) : (
           <>
             <div className="flex items-center justify-between border-b border-gray-200">
-              <div role="tablist" aria-label={t('Filtrar planes')} onKeyDown={onTabKeyDown} className="flex">
+              <div role="tablist" aria-label={t('Filtrar planes')} className="flex">
                 <button
                   id="plans-tab-active"
                   type="button"
@@ -330,6 +309,7 @@ export function PlansDrawer() {
                   aria-controls="plans-tab-panel"
                   tabIndex={tab === 'active' ? 0 : -1}
                   onClick={() => setTab('active')}
+                  onKeyDown={onTabKeyDown}
                   className={segmentClass(tab === 'active')}
                 >
                   {t('Activos')} ({activePlans.length})
@@ -342,6 +322,7 @@ export function PlansDrawer() {
                   aria-controls="plans-tab-panel"
                   tabIndex={tab === 'archived' ? 0 : -1}
                   onClick={() => setTab('archived')}
+                  onKeyDown={onTabKeyDown}
                   className={segmentClass(tab === 'archived')}
                 >
                   {t('Archivados')} ({archivedPlans.length})
