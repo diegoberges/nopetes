@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-01T12:00:00Z",
+  "generatedAt": "2026-12-08T12:00:00Z",
   "title": "Design System: No Petes",
   "extensions": {
     "colorMeta": {
@@ -235,6 +235,12 @@
         "role": "tertiary",
         "displayName": "Strava Orange (third-party brand)",
         "canonical": "#fc4c02"
+      },
+      "clock": {
+        "role": "primary",
+        "displayName": "Clock Red",
+        "canonical": "#ff3b2f",
+        "tonalRamp": ["#4a0a06", "#7a130c", "#b01e14", "#e52d21", "#ff3b2f", "#ff7a70", "#ffb8b2", "#ffecea"]
       }
     },
     "typographyMeta": {
@@ -382,8 +388,8 @@
       "kind": "custom",
       "refersTo": "finish-cell",
       "description": "Tiempo total on the finish clock: LED-red digits on an ink panel, the one big number.",
-      "html": "<div class=\"ds-finish\"><span class=\"ds-finish-dt\">Tiempo total</span><input class=\"ds-finish-field\" value=\"1:52:30\" /></div>",
-      "css": ".ds-finish{display:inline-flex;flex-direction:column;justify-content:center;background:var(--color-hivis,#e4f53a);padding:4px 20px;}.ds-finish-dt{font-family:'Archivo Narrow','Archivo',ui-sans-serif,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;font-size:11px;color:var(--color-ink,#141414);}.ds-finish-field{font-family:'Archivo Narrow','Archivo',ui-sans-serif,sans-serif;font-size:24px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;width:7.5rem;background:transparent;color:var(--color-ink,#141414);border:0;border-bottom:1.5px dotted rgb(20 20 20/.7);border-radius:0;padding:0 0 2px;outline:none;}.ds-finish-field:focus{border-bottom-style:solid;border-bottom-color:var(--color-ink,#141414);}"
+      "html": "<div class=\"ds-finish\"><span class=\"ds-finish-dt\">Tiempo total</span><label class=\"ds-finish-clock\"><svg class=\"ds-finish-led\" viewBox=\"-1 0 72 20\" style=\"height:1em;width:3.6em\" aria-hidden=\"true\"><g transform=\"skewX(-6) translate(1 0)\"><polygon points=\"1.4,1 2.4,0 7.6,0 8.6,1 7.6,2 2.4,2\" opacity=\".13\"/><polygon points=\"1.4,10 2.4,9 7.6,9 8.6,10 7.6,11 2.4,11\" opacity=\".13\"/><polygon points=\"1.4,19 2.4,18 7.6,18 8.6,19 7.6,20 2.4,20\" opacity=\".13\"/><polygon points=\"1,1.4 2,2.4 2,8.6 1,9.6 0,8.6 0,2.4\" opacity=\".13\"/><polygon points=\"9,1.4 10,2.4 10,8.6 9,9.6 8,8.6 8,2.4\"/><polygon points=\"1,10.4 2,11.4 2,17.6 1,18.6 0,17.6 0,11.4\" opacity=\".13\"/><polygon points=\"9,10.4 10,11.4 10,17.6 9,18.6 8,17.6 8,11.4\"/><rect x=\"13.5\" y=\"5.5\" width=\"2\" height=\"2\"/><rect x=\"13.5\" y=\"12.5\" width=\"2\" height=\"2\"/><polygon points=\"18.4,1 19.4,0 24.6,0 25.6,1 24.6,2 19.4,2\"/><polygon points=\"18.4,10 19.4,9 24.6,9 25.6,10 24.6,11 19.4,11\"/><polygon points=\"18.4,19 19.4,18 24.6,18 25.6,19 24.6,20 19.4,20\"/><polygon points=\"18,1.4 19,2.4 19,8.6 18,9.6 17,8.6 17,2.4\"/><polygon points=\"26,1.4 27,2.4 27,8.6 26,9.6 25,8.6 25,2.4\" opacity=\".13\"/><polygon points=\"18,10.4 19,11.4 19,17.6 18,18.6 17,17.6 17,11.4\" opacity=\".13\"/><polygon points=\"26,10.4 27,11.4 27,17.6 26,18.6 25,17.6 25,11.4\"/><polygon points=\"30.4,1 31.4,0 36.6,0 37.6,1 36.6,2 31.4,2\"/><polygon points=\"30.4,10 31.4,9 36.6,9 37.6,10 36.6,11 31.4,11\"/><polygon points=\"30.4,19 31.4,18 36.6,18 37.6,19 36.6,20 31.4,20\"/><polygon points=\"30,1.4 31,2.4 31,8.6 30,9.6 29,8.6 29,2.4\" opacity=\".13\"/><polygon points=\"38,1.4 39,2.4 39,8.6 38,9.6 37,8.6 37,2.4\"/><polygon points=\"30,10.4 31,11.4 31,17.6 30,18.6 29,17.6 29,11.4\"/><polygon points=\"38,10.4 39,11.4 39,17.6 38,18.6 37,17.6 37,11.4\" opacity=\".13\"/><rect x=\"42.5\" y=\"5.5\" width=\"2\" height=\"2\"/><rect x=\"42.5\" y=\"12.5\" width=\"2\" height=\"2\"/><polygon points=\"47.4,1 48.4,0 53.6,0 54.6,1 53.6,2 48.4,2\"/><polygon points=\"47.4,10 48.4,9 53.6,9 54.6,10 53.6,11 48.4,11\"/><polygon points=\"47.4,19 48.4,18 53.6,18 54.6,19 53.6,20 48.4,20\"/><polygon points=\"47,1.4 48,2.4 48,8.6 47,9.6 46,8.6 46,2.4\" opacity=\".13\"/><polygon points=\"55,1.4 56,2.4 56,8.6 55,9.6 54,8.6 54,2.4\"/><polygon points=\"47,10.4 48,11.4 48,17.6 47,18.6 46,17.6 46,11.4\" opacity=\".13\"/><polygon points=\"55,10.4 56,11.4 56,17.6 55,18.6 54,17.6 54,11.4\"/><polygon points=\"59.4,1 60.4,0 65.6,0 66.6,1 65.6,2 60.4,2\"/><polygon points=\"59.4,10 60.4,9 65.6,9 66.6,10 65.6,11 60.4,11\" opacity=\".13\"/><polygon points=\"59.4,19 60.4,18 65.6,18 66.6,19 65.6,20 60.4,20\"/><polygon points=\"59,1.4 60,2.4 60,8.6 59,9.6 58,8.6 58,2.4\"/><polygon points=\"67,1.4 68,2.4 68,8.6 67,9.6 66,8.6 66,2.4\"/><polygon points=\"59,10.4 60,11.4 60,17.6 59,18.6 58,17.6 58,11.4\"/><polygon points=\"67,10.4 68,11.4 68,17.6 67,18.6 66,17.6 66,11.4\"/></g></svg><input class=\"ds-finish-field\" value=\"1:52:30\" aria-label=\"Tiempo total\" /></label></div>",
+      "css": ".ds-finish{display:inline-flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:4px;background:var(--color-ink,#141414);padding:4px 20px;}.ds-finish-dt{font-family:'Archivo Narrow','Archivo',ui-sans-serif,sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;font-size:11px;color:rgb(251 250 247/.7);}.ds-finish-clock{position:relative;display:inline-block;font-size:24px;line-height:1;color:var(--color-clock,#ff3b2f);border-bottom:1.5px dotted rgb(255 59 47/.7);padding-bottom:2px;cursor:text;}.ds-finish-led{display:block;overflow:visible;fill:currentColor;}.ds-finish-field{position:absolute;inset:0;opacity:0;width:100%;background:transparent;border:0;border-radius:0;padding:0;outline:none;font-family:'Archivo Narrow','Archivo',ui-sans-serif,sans-serif;font-size:24px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--color-clock,#ff3b2f);caret-color:var(--color-clock,#ff3b2f);}.ds-finish-field:focus{opacity:1;}.ds-finish-clock:focus-within .ds-finish-led{visibility:hidden;}.ds-finish-clock:focus-within{border-bottom-style:solid;border-bottom-color:var(--color-clock,#ff3b2f);}.ds-finish-field::selection{background:var(--color-clock,#ff3b2f);color:var(--color-ink,#141414);}"
     },
     {
       "name": "Plan Sheet Rows",
@@ -429,7 +435,7 @@
       },
       {
         "name": "The One Vest Rule",
-        "body": "Hi-vis sits behind the finish time and one primary action per screen. A second hi-vis element dilutes the one thing the runner must see.",
+        "body": "Hi-vis sits behind one primary action per screen. A second hi-vis element dilutes the one thing the runner must see.",
         "section": "colors"
       },
       {
@@ -470,7 +476,7 @@
     ],
     "dos": [
       "Do mark selection and active state with barrier tape (`repeating-linear-gradient(-45deg, #d22630 0 6px, #fff 6px 12px)`), and nothing else with it.",
-      "Do keep hi-vis behind the finish time and one primary action per screen, always with ink text.",
+      "Do keep hi-vis behind one primary action per screen, always with ink text.",
       "Do take every chrome grey from the 11-step ramp.",
       "Do set every figure, label and button in Archivo Narrow, labels and buttons in capitals at 0.08em; sentences in Archivo.",
       "Do write editable values on a dotted ink rule that turns solid on focus and tape red on error.",

@@ -106,7 +106,9 @@ export function CommitInput<T>({
       {fit && !display && (
         <span
           aria-hidden="true"
-          className={`invisible col-start-1 row-start-1 pr-1 whitespace-pre ${FIELD_VARIANT[variant]}`}
+          // overflow-hidden drops the copy's min-content width, so a name longer than the
+          // room left shrinks the field (and ellipsizes) instead of running under its neighbours.
+          className={`invisible col-start-1 row-start-1 overflow-hidden pr-1 whitespace-pre ${FIELD_VARIANT[variant]}`}
         >
           {shown || inputProps.placeholder || ' '}
         </span>
