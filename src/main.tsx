@@ -8,8 +8,12 @@ import { createRoot } from 'react-dom/client'
 import { ThemeInit } from '../.flowbite-react/init'
 import App from './App.tsx'
 import { locale } from './i18n'
+import { migrateStorageKeys } from './lib/migrateStorageKeys'
 
 document.documentElement.lang = locale
+
+// Before the first render, which reads the saved plan.
+migrateStorageKeys()
 
 // Promote the preloaded Google Fonts stylesheet without blocking initial render (CSP-safe: no inline onload).
 const fontsLink = document.querySelector<HTMLLinkElement>('link[data-fonts-preload]')

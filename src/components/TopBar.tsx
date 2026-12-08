@@ -445,7 +445,8 @@ function RaceStartField({
             // The calendar glyph is hidden (index.css): a click on the field opens the picker.
             onClick={(e) => e.currentTarget.showPicker?.()}
             // On top of the copy, the same size: the date input's own (wider) width never counts.
-            className={`${fieldClass('figure')} absolute inset-0`}
+            // Empty, its dd/mm/aaaa is a placeholder: grey like 5:30 and 08:30 beside it.
+            className={`${fieldClass('figure')} absolute inset-0 ${raceDate ? '' : 'text-gray-400! focus:text-ink!'}`}
           />
         </span>
         <CommitInput

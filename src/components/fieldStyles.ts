@@ -3,7 +3,7 @@
  * the value can't be read. */
 export const FIELD_VARIANT = {
   /** Top-bar editable plan title. */
-  display: 'label-caps text-base leading-tight tracking-[0.04em] sm:text-xl',
+  display: 'label-caps text-base leading-tight tracking-[0.04em] text-ellipsis sm:text-xl',
   /** The finish time: LED-red digits on the ink panel of a finish clock. */
   clock: 'font-mono text-2xl leading-none font-bold tracking-wide',
   /** Top-bar figures (pace, start time). */
