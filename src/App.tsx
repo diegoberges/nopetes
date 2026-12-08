@@ -70,6 +70,9 @@ function useKeyboardShortcuts() {
   }, [dispatch, stravaStatus, hasTrack, saveNow, drawerOpen, setDrawerOpen, importPanelOpen, selection, tool])
 }
 
+/** The page's own title, as index.html sets it for search engines and shared links. */
+const DEFAULT_TITLE = document.title
+
 function PlannerLayout() {
   useKeyboardShortcuts()
   const { state } = useTrackContext()
@@ -78,7 +81,8 @@ function PlannerLayout() {
   const activeTitle = state.planName || state.track?.name
 
   useEffect(() => {
-    document.title = activeTitle ? `${activeTitle} | No Petes` : 'No Petes'
+    // With a plan open the tab leads with its name; without one it keeps index.html's title.
+    document.title = activeTitle ? `${activeTitle} · No Petes` : DEFAULT_TITLE
   }, [activeTitle])
   return (
     <div className="flex h-dvh flex-col overflow-hidden">

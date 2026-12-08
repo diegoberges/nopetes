@@ -49,7 +49,7 @@ export function TopBar() {
     // finish time on the hi-vis cell. On a phone the name sits on its own row above the cells.
     <header className="flex shrink-0 flex-wrap items-stretch border-b border-ink bg-board">
       <div
-        className={`flex min-h-16 min-w-0 flex-1 items-center gap-4 px-4 sm:px-6 ${track ? 'max-sm:basis-full' : ''}`}
+        className={`flex min-h-16 min-w-0 flex-1 items-center gap-4 px-4 sm:px-6 ${track ? 'max-sm:basis-full' : 'sm:flex-none sm:pr-0'}`}
       >
         {track ? (
           <h1 className="min-w-0 max-w-full">
@@ -118,6 +118,13 @@ export function TopBar() {
         </div>
         {/* Before a route the one "Importar ruta" lives in the first steps, under the map. */}
       </div>
+      {/* Before a route the name stands alone, so a line says what the app is for: beside it
+          after a rule on a wide screen, on its own row under it on a phone (clear of Strava). */}
+      {!track && (
+        <p className="min-w-0 self-center text-[13px] leading-snug text-pretty text-gray-700 max-sm:order-last max-sm:basis-full max-sm:px-4 max-sm:pb-3 sm:mt-1.5 sm:ml-1 sm:flex-1 sm:border-l sm:border-gray-200 sm:pl-5">
+          {t('Tu plan de carrera kilómetro a kilómetro: ritmo por desnivel, avituallamientos y meteo.')}
+        </p>
+      )}
 
       {track && (
         <dl className="flex flex-wrap items-stretch max-sm:w-full max-sm:border-t max-sm:border-gray-200">
