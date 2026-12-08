@@ -1,0 +1,210 @@
+<!doctype html>
+<!--
+  Source of public/og-image.png, the 1200x630 image shown when a No Petes link is shared.
+  Re-render after editing (from the repo root, with Chrome installed):
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars \
+      --window-size=1200,630 --virtual-time-budget=5000 \
+      --screenshot=public/og-image.png "file://$PWD/scripts/og-image.html"
+  Then shrink it: cwebp is not needed, the PNG is served as is (keep it under ~300 KB).
+  The world is DESIGN.md's: board ground, ink rules, Archivo Narrow for the name and figures,
+  Archivo for the sentence, the finish clock in Clock Red, the profile in the altimeter colours.
+  The profile is illustrative, not a real course.
+-->
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500&family=Archivo+Narrow:wght@600;700&display=block"
+    />
+    <style>
+      * {
+        margin: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        background: #fbfaf7;
+        color: #141414;
+        font-family: 'Archivo', sans-serif;
+        display: grid;
+        grid-template-rows: 1fr 262px;
+      }
+      .top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 64px 72px 0;
+      }
+      h1 {
+        font-family: 'Archivo Narrow', sans-serif;
+        font-weight: 700;
+        font-size: 148px;
+        line-height: 0.86;
+        letter-spacing: 0.01em;
+        text-transform: uppercase;
+      }
+      p {
+        margin-top: 30px;
+        max-width: 640px;
+        font-size: 29px;
+        line-height: 1.3;
+        color: #454541;
+        text-wrap: pretty;
+      }
+      .clock {
+        background: #141414;
+        padding: 14px 26px 18px;
+        margin-top: 8px;
+      }
+      .clock dt {
+        font-family: 'Archivo Narrow', sans-serif;
+        font-weight: 600;
+        font-size: 17px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgb(251 250 247 / 0.7);
+      }
+      .clock dd {
+        margin-top: 10px;
+        padding-bottom: 6px;
+        border-bottom: 2.5px dotted rgb(255 59 47 / 0.7);
+        color: #ff3b2f;
+        font-size: 58px;
+        line-height: 1;
+      }
+      .clock svg {
+        display: block;
+        height: 1em;
+        overflow: visible;
+        fill: currentColor;
+      }
+      .profile {
+        border-top: 1.5px solid #141414;
+        position: relative;
+      }
+      .profile svg {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top">
+      <div>
+        <h1>No Petes</h1>
+        <p>Tu plan de carrera kilómetro a kilómetro: ritmo por desnivel, avituallamientos y meteo.</p>
+      </div>
+      <dl class="clock">
+        <dt>Tiempo total</dt>
+        <dd id="clock"></dd>
+      </dl>
+    </div>
+    <div class="profile"><svg id="profile" width="1200" height="262"></svg></div>
+    <script>
+      // The finish clock: the same seven-segment drawing as src/components/SegmentDisplay.tsx.
+      const SEG = {
+        0: 'abcdef',
+        1: 'bc',
+        2: 'abdeg',
+        3: 'abcdg',
+        4: 'bcfg',
+        5: 'acdfg',
+        6: 'acdefg',
+        7: 'abc',
+        8: 'abcdefg',
+        9: 'abcdfg',
+      }
+      const h = (x, y) =>
+        `${x + 1.4},${y} ${x + 2.4},${y - 1} ${x + 7.6},${y - 1} ${x + 8.6},${y} ${x + 7.6},${y + 1} ${x + 2.4},${y + 1}`
+      const v = (cx, a, b) =>
+        `${cx},${a + 0.4} ${cx + 1},${a + 1.4} ${cx + 1},${b - 1.4} ${cx},${b - 0.4} ${cx - 1},${b - 1.4} ${cx - 1},${a + 1.4}`
+      function led(text) {
+        let x = 0,
+          out = ''
+        for (const ch of text) {
+          if (ch === ':') {
+            const cx = x + 2.5
+            out += `<rect x="${cx - 1}" y="5.5" width="2" height="2"/><rect x="${cx - 1}" y="12.5" width="2" height="2"/>`
+            x += 5
+            continue
+          }
+          const s = {
+            a: h(x, 1),
+            g: h(x, 10),
+            d: h(x, 19),
+            f: v(x + 1, 1, 10),
+            b: v(x + 9, 1, 10),
+            e: v(x + 1, 10, 19),
+            c: v(x + 9, 10, 19),
+          }
+          for (const [n, p] of Object.entries(s))
+            out += `<polygon points="${p}"${SEG[ch].includes(n) ? '' : ' opacity=".13"'}/>`
+          x += 12
+        }
+        const w = x + 2
+        return `<svg viewBox="-1 0 ${w} 20" style="width:${w / 20}em"><g transform="skewX(-6) translate(1 0)">${out}</g></svg>`
+      }
+      document.getElementById('clock').innerHTML = led('3:29:59')
+
+      // An illustrative trail profile, filled in calm grade blocks as on the Perfil band.
+      const W = 1200,
+        yTop = 24,
+        bottom = 228,
+        N = 240
+      const ele = (t) =>
+        900 +
+        820 * Math.exp(-(((t - 0.3) / 0.1) ** 2)) +
+        480 * Math.exp(-(((t - 0.68) / 0.07) ** 2)) +
+        140 * Math.sin(t * 23) * (1 - t) +
+        180 * t
+      const pts = Array.from({ length: N + 1 }, (_, i) => {
+        const t = i / N
+        return [t * W, ele(t)]
+      })
+      const min = Math.min(...pts.map((p) => p[1])) - 60,
+        max = Math.max(...pts.map((p) => p[1])) + 20
+      const y = (e) => bottom - ((e - min) / (max - min)) * (bottom - yTop)
+      const grade = (g) =>
+        g < -8
+          ? '#4f86c6'
+          : g < -3
+            ? '#a8c8ea'
+            : g < 3
+              ? '#e6e4df'
+              : g < 6
+                ? '#f4d03f'
+                : g < 9
+                  ? '#f39c34'
+                  : g < 12
+                    ? '#e0442c'
+                    : g < 15
+                      ? '#9e1c1c'
+                      : '#1c1917'
+      const KM = 42,
+        block = 8
+      let svg = ''
+      for (let i = 0; i < N; i += block) {
+        const j = Math.min(i + block, N)
+        const g = ((pts[j][1] - pts[i][1]) / (((j - i) / N) * KM * 1000)) * 100
+        const poly = pts
+          .slice(i, j + 1)
+          .map(([px, e]) => `${px},${y(e)}`)
+          .join(' ')
+        svg += `<polygon points="${pts[i][0]},${bottom} ${poly} ${pts[j][0]},${bottom}" fill="${grade(g)}" fill-opacity=".55"/>`
+      }
+      svg += `<polyline points="${pts.map(([px, e]) => `${px},${y(e)}`).join(' ')}" fill="none" stroke="#141414" stroke-width="2.5" stroke-linejoin="round"/>`
+      svg += `<line x1="0" x2="${W}" y1="${bottom}" y2="${bottom}" stroke="#cdccc5"/>`
+      for (let k = 0; k <= KM; k += 5) {
+        const px = (k / KM) * W
+        if (px < 30 || px > W - 40) continue
+        svg += `<text x="${px}" y="${bottom + 22}" text-anchor="middle" font-family="Archivo" font-size="14" fill="#6f6e68">${k} km</text>`
+      }
+      document.getElementById('profile').innerHTML = svg
+    </script>
+  </body>
+</html>
