@@ -1,4 +1,4 @@
-import { formatElevation, formatPace } from '../lib/pace'
+import { formatElevation, formatKmShort, formatPaceUnit } from '../lib/pace'
 import { formatClock } from '../lib/plan'
 import type { PointInfo } from '../lib/usePointInfo'
 import { useTrackContext } from '../state/TrackContext'
@@ -17,7 +17,7 @@ export function PointCard({ info }: Readonly<{ info: PointInfo }>) {
   return (
     <div className="min-w-44 space-y-1.5 font-sans text-xs text-gray-700">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="label-caps text-sm text-ink">km {(info.distance / 1000).toFixed(1)}</span>
+        <span className="label-caps text-sm text-ink">km {formatKmShort(info.distance)}</span>
         <span className="text-gray-500">{formatElevation(info.elevation)}</span>
       </div>
       <div className="grid grid-cols-2 gap-x-3 font-mono tabular-nums">
@@ -30,7 +30,7 @@ export function PointCard({ info }: Readonly<{ info: PointInfo }>) {
           </>
         )}
         <span className="font-sans text-gray-500">{t('Ritmo aquí')}</span>
-        <span className="text-right">{info.pace !== null ? `${formatPace(info.pace)}/km` : '—'}</span>
+        <span className="text-right">{info.pace !== null ? formatPaceUnit(info.pace) : '—'}</span>
       </div>
       {w ? (
         <div className="space-y-1 border-t border-gray-100 pt-1.5">

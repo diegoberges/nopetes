@@ -1,6 +1,6 @@
 import { intakeLabel } from './nutrition'
 import type { FeedMarker, FeedMarkerType, PaceZone, TrackPoint } from '../types/track'
-import { formatPace } from './pace'
+import { formatDistance, formatKmShort, formatPace, formatPaceUnit } from './pace'
 import { formatClock } from './plan'
 import { clockAt } from './timeFormat'
 import { t } from '../i18n'
@@ -273,7 +273,7 @@ export function milestoneText(m: PlanMilestone): string {
     case 'feed':
       return m.note ? `${FEED_NAME[m.feedType]} · ${m.note}` : FEED_NAME[m.feedType]
     case 'zone-start': {
-      const zone = t('Zona {pace}', { pace: formatPace(m.pace) })
+      const zone = t('Zona {pace}', { pace: formatPaceUnit(m.pace) })
       return m.note ? `${zone} · ${m.note}` : zone
     }
     case 'zone-end':
@@ -299,9 +299,9 @@ export function waterSourceParts(m: { name?: string; offset: number }): { name: 
   }
 }
 
-/** "8.3" style km with one decimal, as on the profile axis. */
+/** "8,3" style km with one decimal, as on the profile axis. */
 export function formatRowKm(meters: number): string {
-  return (meters / 1000).toFixed(1)
+  return formatKmShort(meters)
 }
 
 export function formatClimb(gain: number, loss: number): string {
@@ -370,10 +370,10 @@ export function planToText({
   const totalTime = finish?.eta ?? null
   const startLine = raceStart ? ` · ${t('salida {time}', { time: raceStart.replace('T', ' ') })}` : ''
   const summary = [
-    `${(totalDistance / 1000).toFixed(2)} km`,
+    formatDistance(totalDistance),
     `+${Math.round(totalGain)} m`,
     totalTime === null ? null : formatClock(totalTime),
-    totalTime === null || totalDistance <= 0 ? null : `${formatPace(totalTime / (totalDistance / 1000))}/km`,
+    totalTime === null || totalDistance <= 0 ? null : formatPaceUnit(totalTime / (totalDistance / 1000)),
   ]
     .filter(Boolean)
     .join(' · ')

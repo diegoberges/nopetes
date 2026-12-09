@@ -20,7 +20,7 @@ export function fieldClass(variant: FieldVariant, invalid = false): string {
   const ink =
     variant === 'clock'
       ? 'field-clock text-clock caret-clock placeholder:text-board/30 border-clock/70 focus:border-clock focus-visible:outline-clock'
-      : 'text-ink placeholder:text-gray-400 border-ink/70 focus:border-ink focus-visible:outline-ink'
+      : 'text-ink placeholder:text-gray-500 placeholder:font-normal border-ink/70 focus:border-ink focus-visible:outline-ink'
   return `block w-full min-w-0 appearance-none rounded-none border-0 border-b-[1.5px] border-dotted bg-transparent px-0 pt-0 pb-0.5 tabular-nums focus:border-solid focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus:ring-0 ${
     invalid ? 'border-tape border-solid' : ''
   } ${ink} ${FIELD_VARIANT[variant]}`
@@ -31,7 +31,7 @@ export function fieldClass(variant: FieldVariant, invalid = false): string {
  * Perfil | Plan tabs and active chrome panels so tape never marks six things at once. */
 export function segmentClass(active: boolean, { tape = false }: { tape?: boolean } = {}): string {
   const mark = tape
-    ? 'after:tape after:absolute after:inset-x-1 after:-bottom-px after:h-1'
+    ? 'after:tape after:absolute after:inset-x-1 after:-bottom-px after:h-1 pointer-coarse:after:bottom-2'
     : 'after:absolute after:inset-x-1 after:-bottom-px after:h-0.5 after:bg-ink'
   return `label-caps relative px-2.5 py-1.5 text-[11px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:py-2 ${
     active ? `text-ink ${mark}` : 'text-gray-600 hover:text-ink'

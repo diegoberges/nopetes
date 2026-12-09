@@ -1,5 +1,5 @@
 import { t } from '../i18n'
-import { formatPace } from '../lib/pace'
+import { formatDecimal, formatPace, formatPaceUnit } from '../lib/pace'
 import { EXAMPLE_FEEDS, EXAMPLE_RESULT, EXAMPLE_ROUTE, EXAMPLE_ZONE } from '../lib/examplePlan'
 import { useOpenExample } from '../lib/useOpenExample'
 import { usePlans } from '../state/PlansContext'
@@ -13,7 +13,7 @@ import { ToolButton } from './ui'
 export const TIMELINE_SECTION_CLASS = 'flex shrink-0 flex-col border-t border-ink bg-board'
 export const TIMELINE_PROFILE_BAND_HEIGHT = 'h-[clamp(260px,46dvh,420px)] sm:h-[clamp(220px,34vh,340px)]'
 /** Before a route the band holds the welcome, so it takes more of the screen from the empty map. */
-const WELCOME_BAND_HEIGHT = 'h-[clamp(300px,50dvh,460px)] sm:h-[clamp(300px,44vh,440px)]'
+const WELCOME_BAND_HEIGHT = 'h-[clamp(300px,62dvh,560px)] sm:h-[clamp(300px,44vh,440px)]'
 
 const FIRST_STEPS: { title: string; text: string; pointerText?: string }[] = [
   {
@@ -73,7 +73,10 @@ function Steps() {
               <h2 className="label-caps text-sm text-ink">{step.title}</h2>
               <p className="mt-1 max-w-[44ch] text-[13px] leading-relaxed text-pretty text-gray-700">
                 {step.text}
-                {step.pointerText && <span className="pointer-coarse:hidden">{step.pointerText}</span>}
+                {/* The open import panel says it already. */}
+                {step.pointerText && !state.ui.importPanelOpen && (
+                  <span className="pointer-coarse:hidden">{step.pointerText}</span>
+                )}
               </p>
             </div>
           </li>
@@ -81,9 +84,11 @@ function Steps() {
       </ol>
       {!state.ui.importPanelOpen && (
         <div className="mt-5 flex flex-wrap items-center gap-2.5 pl-11">
+          {/* On a phone it sits under the example instead, in the first screen. */}
           <ToolButton
             primary
             data-import-opener
+            className="max-sm:hidden"
             onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: true })}
           >
             {t('Importar ruta')}
@@ -99,12 +104,11 @@ function Steps() {
   )
 }
 
-const formatKm = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 1 })
-
 /** The example plan in miniature: its figures and finish clock, the profile with its zone and
  * feeds as the Perfil band draws them, and the button that opens it as a real plan. */
 function ExampleCard({ className = '' }: Readonly<{ className?: string }>) {
   const { open, status } = useOpenExample()
+  const { state, dispatch } = useTrackContext()
 
   return (
     <article className={`border border-ink bg-white ${className}`}>
@@ -112,9 +116,9 @@ function ExampleCard({ className = '' }: Readonly<{ className?: string }>) {
         <div className="min-w-0 flex-1 px-4 py-3">
           <h2 className="label-caps text-sm text-ink">{EXAMPLE_ROUTE.name}</h2>
           <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 max-sm:gap-x-4">
-            <Figure label={t('Distancia')} value={formatKm(EXAMPLE_ROUTE.distanceKm)} unit="km" />
+            <Figure label={t('Distancia')} value={formatDecimal(EXAMPLE_ROUTE.distanceKm, 1)} unit="km" />
             <Figure label={t('Desnivel +')} value={String(EXAMPLE_ROUTE.gainMeters)} unit="m" />
-            <Figure label={t('Ritmo')} value={formatPace(EXAMPLE_RESULT.paceSecPerKm)} />
+            <Figure label={t('Ritmo')} value={formatPace(EXAMPLE_RESULT.paceSecPerKm)} unit="/km" />
             <Figure label={t('Salida')} value={t('Dom {time}', { time: EXAMPLE_RESULT.start })} />
           </dl>
         </div>
@@ -132,9 +136,22 @@ function ExampleCard({ className = '' }: Readonly<{ className?: string }>) {
             ? t('No se pudo cargar el ejemplo. Prueba otra vez.')
             : t('Ábrelo y mira a qué hora pasa por cada punto, con qué tiempo y dónde comer.')}
         </p>
-        <ToolButton onClick={() => void open()} disabled={status === 'loading'}>
-          {status === 'loading' ? t('Abriendo…') : t('Ver el ejemplo')}
-        </ToolButton>
+        <div className="flex gap-2.5">
+          <ToolButton onClick={() => void open()} disabled={status === 'loading'}>
+            {status === 'loading' ? t('Abriendo…') : t('Ver el ejemplo')}
+          </ToolButton>
+          {/* A phone's first screen ends here, so the way in to your own route does too. */}
+          {!state.ui.importPanelOpen && (
+            <ToolButton
+              primary
+              data-import-opener
+              className="sm:hidden"
+              onClick={() => dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: true })}
+            >
+              {t('Importar ruta')}
+            </ToolButton>
+          )}
+        </div>
       </div>
     </article>
   )
@@ -212,7 +229,7 @@ function MiniProfile() {
         className="font-mono text-[10px] font-semibold max-sm:hidden"
         fill="#a85400"
       >
-        {formatPace(EXAMPLE_ZONE.paceSecPerKm)}
+        {formatPaceUnit(EXAMPLE_ZONE.paceSecPerKm)}
       </text>
       <line x1={0} x2={W} y1={floor} y2={floor} stroke="#cdccc5" />
       {[0, 5, 10, 15, 20].map((k) => (

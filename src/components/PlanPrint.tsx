@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useMediaQuery } from '../lib/useMediaQuery'
-import { formatElevation, formatPace, comparePace, PACE_COMPARISON_COLORS } from '../lib/pace'
+import {
+  PACE_COMPARISON_COLORS,
+  comparePace,
+  formatDecimal,
+  formatElevation,
+  formatPace,
+  formatPaceUnit,
+} from '../lib/pace'
 import { formatClock } from '../lib/plan'
 import { formatRowKm, passageText, planToText, rowMilestonesText } from '../lib/planSheet'
 import { buildTcxCourse, courseFileName, courseStart } from '../lib/tcx'
@@ -201,10 +208,16 @@ export function PlanActions({
           ),
         )}
       {column && <div className="mt-2 min-h-5">{status}</div>}
+      {/* Without a pace there are no passage times to send: say so where the eye is. */}
+      {column && sheet.untimed && (
+        <p className="mt-auto mb-2 text-[12px] leading-snug text-pretty text-gray-600">
+          {t('Sin ritmo no hay horas de paso que exportar.')}
+        </p>
+      )}
       {/* The primary action: the plan goes to the watch you race with. */}
       <ToolButton
         primary
-        className={column ? 'mt-auto justify-between px-4 py-3 text-sm' : ''}
+        className={column ? `${sheet.untimed ? '' : 'mt-auto'} justify-between px-4 py-3 text-sm` : ''}
         onClick={exportGarmin}
         disabled={sheet.untimed}
         title={
@@ -267,10 +280,10 @@ function PrintSheet({ sheet, track }: Readonly<{ sheet: PlanSheet; track: Track 
   const totalKm = track.totalDistanceMeters / 1000
   const facts = [
     raceStartLabel(raceStart),
-    `${totalKm.toFixed(2)} km`,
+    `${formatDecimal(totalKm, 1)} km`,
     `+${formatElevation(track.totalElevationGainMeters)}`,
     total === null ? null : t('Tiempo estimado {time}', { time: formatClock(total) }),
-    total === null ? null : t('Ritmo medio {pace}/km', { pace: formatPace(total / totalKm) }),
+    total === null ? null : t('Ritmo medio {pace}', { pace: formatPaceUnit(total / totalKm) }),
     state.settings.terrainAdjust ? t('Ajustado por desnivel') : null,
   ].filter(Boolean)
 
@@ -410,7 +423,7 @@ function PrintBand({ sheet, track }: Readonly<{ sheet: PlanSheet; track: Track }
                 )}
                 <td className="py-0.5 pr-2 font-sans text-[8pt] leading-tight">
                   {feed?.kind === 'feed' && FEED_MARKER_STYLE[feed.feedType].label}
-                  {zone?.kind === 'zone-start' && ` Z ${formatPace(zone.pace)}`}
+                  {zone?.kind === 'zone-start' && ` Z ${formatPaceUnit(zone.pace)}`}
                   {take?.kind === 'intake' && ` ${intakeText(take.grams, take.salt)}`}
                   {row.milestones.some((m) => m.kind === 'finish') && t('Meta')}
                 </td>

@@ -123,7 +123,7 @@ describe('split interval', () => {
 describe('labels', () => {
   it('formats milestones and climb', () => {
     expect(milestoneText({ kind: 'feed', id: 'x', feedType: 'drink', note: 'Bidón' })).toBe('Agua · Bidón')
-    expect(milestoneText({ kind: 'zone-start', id: 'x', pace: 420 })).toBe('Zona 7:00')
+    expect(milestoneText({ kind: 'zone-start', id: 'x', pace: 420 })).toBe('Zona 7:00/km')
     expect(formatClimb(140.4, 19.6)).toBe('+140 −20')
     expect(formatClimb(0, 0)).toBe('')
   })
@@ -150,7 +150,7 @@ describe('planToText', () => {
     expect(lines[2]).toMatch(/^km\s+hora\s+acum\s+ritmo\s+desn\.$/)
     expect(text).toContain('09:13')
     expect(text).toContain('Agua')
-    expect(lines.at(-1)).toBe('Total: 10.00 km · +100 m · 50:00 · 5:00/km')
+    expect(lines.at(-1)).toBe('Total: 10,0 km · +100 m · 50:00 · 5:00/km')
   })
 
   it('adds a meteo column when weather text is given', () => {

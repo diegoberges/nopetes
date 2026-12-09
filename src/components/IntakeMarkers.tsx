@@ -8,6 +8,7 @@ import { bearingAt } from '../lib/weather'
 import { useTrackContext } from '../state/TrackContext'
 import { FEED_MARKER_STYLE } from './feedMarkers'
 import { SACHET_BODY, SACHET_SEAL } from './intakeMarks'
+import { formatKmShort } from '../lib/pace'
 
 /** The icon box, centred on the route point. */
 const BOX = 56
@@ -62,7 +63,7 @@ export function IntakeMarkers() {
             position={[at.lat, at.lon]}
             icon={intakeIcon(t, bearingAt(track.points, t.distance) ?? 0)}
             keyboard={false}
-            title={`${intakeLabel(t)} · ${formatClock(t.seconds)} · km ${(t.distance / 1000).toFixed(1)}`}
+            title={`${intakeLabel(t)} · ${formatClock(t.seconds)} · km ${formatKmShort(t.distance)}`}
           />
         )
       })}

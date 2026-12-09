@@ -37,7 +37,7 @@ export function ShortcutsHelp() {
         id={SHORTCUTS_POPOVER_ID}
         popover="auto"
         aria-label={t('Ayuda y atajos de teclado')}
-        className="fixed inset-auto right-4 bottom-4 m-0 max-h-[calc(100dvh-2rem)] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto border border-ink bg-white p-4 text-xs text-gray-700"
+        className="fixed inset-auto right-4 bottom-4 m-0 max-h-[calc(100dvh-6.5rem)] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto border border-ink bg-white p-4 text-xs text-gray-700"
       >
         <div className="mb-3 flex items-center justify-between border-b border-gray-200 pb-2">
           <h2 className="label-caps text-sm text-ink">{t('Cómo se calcula')}</h2>

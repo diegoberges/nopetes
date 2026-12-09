@@ -40,14 +40,14 @@ export function MapLayersCard() {
   const layers = state.settings.mapLayers
   const pois = usePois()
   const phone = useMediaQuery('(max-width: 639px)')
-  // Open by default on a desk screen (and remembered there). On a phone it always starts
-  // folded: there it is a sheet over the plan, opened on purpose and closed when done.
+  // Folded by default so the map is the map; once opened on a desk screen it stays open
+  // (remembered). On a phone it always starts folded: there it is a sheet over the plan.
   const [open, setOpen] = useState(() => {
     if (window.matchMedia?.('(max-width: 639px)').matches) return false
     try {
-      return localStorage.getItem(OPEN_KEY) !== '0'
+      return localStorage.getItem(OPEN_KEY) === '1'
     } catch {
-      return true
+      return false
     }
   })
   function setOpenRemembered(next: boolean) {

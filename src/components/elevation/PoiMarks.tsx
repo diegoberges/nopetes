@@ -1,4 +1,4 @@
-import { formatElevation } from '../../lib/pace'
+import { formatElevation, formatKmShort } from '../../lib/pace'
 import { poiLabel, type Poi } from '../../lib/pois'
 import { usePois } from '../../lib/usePois'
 import { useTrackContext } from '../../state/TrackContext'
@@ -32,7 +32,7 @@ export function PoiMarks({
             poi.kind === 'water' ? scales.bottom - MARK / 2 - 2 : scales.y(eleAt(poi.distance)) - MARK / 2 - 4
           const label =
             poi.ele === undefined ? poiLabel(poi) : `${poiLabel(poi)} · ${formatElevation(poi.ele)}`
-          const name = `${label} · km ${(poi.distance / 1000).toFixed(1)}`
+          const name = `${label} · km ${formatKmShort(poi.distance)}`
           return (
             <g key={poi.id} transform={`translate(${x - MARK / 2} ${y - MARK / 2}) scale(${MARK / 16})`}>
               <title>{name}</title>

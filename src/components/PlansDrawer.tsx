@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react'
 import { useModalDialog } from './useModalDialog'
 import { Spinner } from 'flowbite-react'
 import { t } from '../i18n'
-import { formatDistance, formatElevation, formatPace } from '../lib/pace'
+import { formatDistance, formatElevation, formatPaceUnit } from '../lib/pace'
 import { usePlans, type SaveStatus } from '../state/PlansContext'
 import { useStrava } from '../state/StravaContext'
 import { useTrackContext } from '../state/TrackContext'
@@ -410,7 +410,7 @@ export function PlansDrawer() {
                     const meta = [
                       formatDistance(plan.totalDistanceMeters),
                       formatElevation(plan.totalElevationGainMeters),
-                      plan.globalPaceSecPerKm ? `${formatPace(plan.globalPaceSecPerKm)}/km` : null,
+                      plan.globalPaceSecPerKm ? formatPaceUnit(plan.globalPaceSecPerKm) : null,
                       plan.raceDate ? formatRaceDate(plan.raceDate) : null,
                     ]
                       .filter(Boolean)

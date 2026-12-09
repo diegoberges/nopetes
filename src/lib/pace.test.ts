@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
   comparePace,
+  formatDecimal,
   formatDistance,
   formatDuration,
   formatElevation,
   formatKm,
+  formatKmShort,
+  formatPaceUnit,
   formatPace,
   parseDuration,
   parseKm,
@@ -74,8 +77,8 @@ describe('comparePace', () => {
 
 describe('formatting helpers', () => {
   it('formatDistance', () => {
-    expect(formatDistance(1234)).toBe('1.23 km')
-    expect(formatDistance(0)).toBe('0.00 km')
+    expect(formatDistance(1234)).toBe('1,2 km')
+    expect(formatDistance(0)).toBe('0,0 km')
   })
 
   it('formatElevation', () => {
@@ -83,7 +86,14 @@ describe('formatting helpers', () => {
   })
 
   it('formatKm', () => {
-    expect(formatKm(3)).toBe('3.00')
+    expect(formatKm(3)).toBe('3,00')
+  })
+
+  it('formats Spanish decimals, short km and pace with its unit', () => {
+    expect(formatDecimal(21.834, 1)).toBe('21,8')
+    expect(formatDecimal(5, 0)).toBe('5')
+    expect(formatKmShort(8340)).toBe('8,3')
+    expect(formatPaceUnit(690)).toBe('11:30/km')
   })
 
   it('formatDuration under and over one hour', () => {
