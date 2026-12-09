@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import L from 'leaflet'
 import { TileLayer, useMap } from 'react-leaflet'
 import type { MapStyleConfig, TileSource } from '../lib/mapStyles'
 import { locale } from '../i18n'
@@ -61,6 +62,7 @@ function VectorBase({
         // A fixed credit (not the one the plugin reads from the style once it loads), so Leaflet
         // takes off exactly what it put on when the layer goes.
         layer = maplibreGL({ style: styleUrl, attributionControl: { customAttribution: attribution } })
+        guardDeferredResize(layer)
         layer.addTo(map)
         // Place names in Spanish where OpenStreetMap has them ("España", not "Spain").
         const gl = layer.getMaplibreMap()
@@ -88,6 +90,39 @@ function VectorBase({
     }
   }, [map, styleUrl, attribution, onError])
   return null
+}
+
+/** The plugin answers a resize on the next animation frame and reads its Leaflet map then; if
+ * the layer is removed in between (switching Asfalto → Trail while the map resizes, as opening a
+ * plan does) that map is gone and the frame throws. Same work as the plugin's `_transitionEnd`
+ * (@maplibre/maplibre-gl-leaflet 0.1), skipped once the layer is off the map. */
+function guardDeferredResize(layer: object) {
+  interface Internals {
+    _map: L.Map | null
+    _glMap: {
+      _actualCanvas: HTMLElement
+      once: (type: string, fn: () => void) => void
+      jumpTo: (o: object) => void
+    }
+    _resizeContainer: () => void
+    _zoomEnd: () => void
+    _transitionEnd: () => void
+  }
+  const target = layer as Internals
+  if (typeof target._transitionEnd !== 'function') return
+  target._transitionEnd = function (this: Internals) {
+    window.requestAnimationFrame(() => {
+      const map = this._map
+      if (!map) return
+      const zoom = map.getZoom()
+      const center = map.getCenter()
+      const offset = map.latLngToContainerPoint(map.getBounds().getNorthWest())
+      this._resizeContainer()
+      L.DomUtil.setTransform(this._glMap._actualCanvas, offset, 1)
+      this._glMap.once('moveend', () => this._zoomEnd())
+      this._glMap.jumpTo({ center, zoom: zoom - 1 })
+    })
+  }
 }
 
 /** After this many failed tiles the main source is taken as unavailable here. */
