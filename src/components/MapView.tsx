@@ -28,6 +28,8 @@ import { usePointInfo } from '../lib/usePointInfo'
 import { Inspector } from './Inspector'
 import { MapLayersCard } from './MapLayersCard'
 import { BaseMap } from './BaseMap'
+import { ExamplePreview } from './ExamplePreview'
+import { EXAMPLE_BOUNDS } from '../lib/exampleTrace'
 import { t } from '../i18n'
 
 function feedIcon(type: FeedMarker['type'], selected: boolean): L.DivIcon {
@@ -347,19 +349,13 @@ function MapA11y() {
   return null
 }
 
-/** Before a route is loaded the map frames the Iberian Peninsula, where this app's races are. */
-const EMPTY_MAP_BOUNDS: [[number, number], [number, number]] = [
-  [36.0, -9.4],
-  [43.8, 3.3],
-]
-
 export function MapView() {
   const { state } = useTrackContext()
   const style = mapStyleOf(state.settings.mapStyle)
 
   return (
     <div className="relative isolate z-0 min-h-0 flex-1">
-      <MapContainer bounds={EMPTY_MAP_BOUNDS} className="h-full w-full" scrollWheelZoom>
+      <MapContainer bounds={EXAMPLE_BOUNDS} className="h-full w-full" scrollWheelZoom>
         <CompactAttribution />
         <MapA11y />
         <InvalidateOnResize />
@@ -379,6 +375,7 @@ export function MapView() {
         <FitBoundsOnLoad trackId={state.track?.id ?? null} />
         <DeselectOnMapClick />
         <RoutePolyline />
+        <ExamplePreview />
         <WindArrows />
         <PoiMarkers />
         <IntakeMarkers />
