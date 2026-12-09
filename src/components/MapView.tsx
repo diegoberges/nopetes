@@ -31,6 +31,7 @@ import { BaseMap } from './BaseMap'
 import { ExamplePreview } from './ExamplePreview'
 import { EXAMPLE_BOUNDS } from '../lib/exampleTrace'
 import { t } from '../i18n'
+import { formatKmShort } from '../lib/pace'
 
 function feedIcon(type: FeedMarker['type'], selected: boolean): L.DivIcon {
   const { color } = FEED_MARKER_STYLE[type]
@@ -170,6 +171,14 @@ function cardDirection(map: L.Map, position: { lat: number; lon: number }): Card
   return p.y < CARD_ROOM.above ? 'bottom' : 'top'
 }
 
+/** Whether the selected feed sits at this distance (the inspector is showing it). */
+function inspectsPoint(state: ReturnType<typeof useTrackContext>['state'], distance: number): boolean {
+  const sel = state.ui.selection
+  if (sel?.kind !== 'marker') return false
+  const marker = state.markers.find((m) => m.id === sel.id)
+  return marker !== undefined && Math.abs(marker.distanceMeters - distance) < 50
+}
+
 /** Highlights the point on the map matching the current hoverDistanceMeters, whichever side
  * (map or timeline) originated the hover, with a card showing timing and expected weather. */
 function HoverPositionMarker() {
@@ -181,7 +190,8 @@ function HoverPositionMarker() {
   const position = interpolateAtDistance(state.track.points, state.hoverDistanceMeters)
   if (!position) return null
   const direction = cardDirection(map, position)
-  const strip = isStrip(map)
+  // No card where the inspector already speaks for the same point: one selection, one card.
+  const strip = isStrip(map) || inspectsPoint(state, state.hoverDistanceMeters)
 
   return (
     <CircleMarker
@@ -225,7 +235,7 @@ function FeedMarkerPins() {
             icon={feedIcon(marker.type, selected)}
             zIndexOffset={selected ? 1000 : 0}
             alt={marker.label || FEED_MARKER_STYLE[marker.type].label}
-            title={`${marker.label || FEED_MARKER_STYLE[marker.type].label}, km ${(marker.distanceMeters / 1000).toFixed(1)}`}
+            title={`${marker.label || FEED_MARKER_STYLE[marker.type].label}, km ${formatKmShort(marker.distanceMeters)}`}
             eventHandlers={{
               click: () => dispatch({ type: 'SELECT', selection: { kind: 'marker', id: marker.id } }),
             }}

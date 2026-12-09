@@ -43,9 +43,24 @@ export const PACE_COMPARISON_COLORS: Record<PaceComparison, { fill: string; bord
     unknown: { fill: 'rgba(163,162,154,0.12)', border: '#a3a29a', text: '#5a5a55' },
   }
 
-/** Formats meters as a human-friendly distance label (e.g. 1234 -> "1.23 km"). */
+/** A Spanish decimal: fixed digits with a comma (e.g. 21.83, 1 -> "21,8"). */
+export function formatDecimal(value: number, digits: number): string {
+  return value.toFixed(digits).replace('.', ',')
+}
+
+/** A pace with its unit, so it never reads as a time of day (e.g. 690 -> "11:30/km"). */
+export function formatPaceUnit(secPerKm: number): string {
+  return `${formatPace(secPerKm)}/km`
+}
+
+/** Km to read, with one decimal, as on the plan sheet and the profile (e.g. 8340 -> "8,3"). */
+export function formatKmShort(meters: number): string {
+  return formatDecimal(meters / 1000, 1)
+}
+
+/** Formats meters as a human-friendly distance label (e.g. 21834 -> "21,8 km"). */
 export function formatDistance(meters: number): string {
-  return `${(meters / 1000).toFixed(2)} km`
+  return `${formatKmShort(meters)} km`
 }
 
 /** Formats meters as elevation in whole meters (e.g. 123.4 -> "123 m"). */
@@ -71,8 +86,9 @@ export function parseKm(text: string): number | undefined {
   return Number.isFinite(n) && n >= 0 ? n : undefined
 }
 
+/** Km to edit, with two decimals (e.g. 3 -> "3,00"); parseKm reads it back. */
 export function formatKm(km: number): string {
-  return km.toFixed(2)
+  return formatDecimal(km, 2)
 }
 
 /** Pace parser adapted to CommitInput's contract (undefined = invalid). */

@@ -1,6 +1,6 @@
 import type { PaceZone } from '../../types/track'
 import { MIN_LABEL_WIDTH } from './zoneLabels'
-import { comparePace, formatPace, PACE_COMPARISON_COLORS } from '../../lib/pace'
+import { PACE_COMPARISON_COLORS, comparePace, formatPaceUnit } from '../../lib/pace'
 import { MIN_ZONE_LENGTH_METERS } from '../../lib/zones'
 import { useTrackContext } from '../../state/TrackContext'
 import { startHorizontalDrag } from './drag'
@@ -151,7 +151,7 @@ function ZoneBand({
           strokeLinejoin="round"
           paintOrder="stroke"
         >
-          {formatPace(zone.paceSecPerKm)}
+          {formatPaceUnit(zone.paceSecPerKm)}
         </text>
       )}
       {(['start', 'end'] as const).map((edge) => {

@@ -5,6 +5,7 @@ import {
   formatDistance,
   formatElevation,
   formatPace,
+  formatPaceUnit,
   parseDuration,
   parsePaceInput,
   parseTimeOfDay,
@@ -138,18 +139,24 @@ export function TopBar() {
               the finish time, and open to edit. */}
           <PlanSummary open={editing} onToggle={() => setEditing(!editing)} />
           <Cell label={t('Ritmo objetivo')} htmlFor="global-pace" className={editing ? '' : 'max-sm:hidden'}>
-            <CommitInput
-              id="global-pace"
-              fit
-              placeholder="5:30"
-              value={globalPace}
-              format={(v) => (v === null ? '' : formatPace(v))}
-              parse={(text) => (text.trim() === '' ? null : parsePaceInput(text))}
-              invalidMessage={t('Escribe min:seg por km, como 5:30 o 5,30')}
-              messageSlot={messageSlot}
-              messageLabel={t('Ritmo objetivo')}
-              onCommit={(sec) => dispatch({ type: 'SET_GLOBAL_PACE', paceSecPerKm: sec })}
-            />
+            {/* The unit beside the figure: a bare "8:30" next to clock times reads as one. */}
+            <span className="flex items-baseline gap-0.5">
+              <CommitInput
+                id="global-pace"
+                fit
+                placeholder="m:ss"
+                value={globalPace}
+                format={(v) => (v === null ? '' : formatPace(v))}
+                parse={(text) => (text.trim() === '' ? null : parsePaceInput(text))}
+                invalidMessage={t('Escribe min:seg por km, como 5:30 o 5,30')}
+                messageSlot={messageSlot}
+                messageLabel={t('Ritmo objetivo')}
+                onCommit={(sec) => dispatch({ type: 'SET_GLOBAL_PACE', paceSecPerKm: sec })}
+              />
+              <span aria-hidden="true" className="label-caps text-[11px] text-gray-600">
+                /km
+              </span>
+            </span>
           </Cell>
           <RaceStartField className={editing ? '' : 'max-sm:hidden'} messageSlot={messageSlot} />
           <TotalTimeField totalSeconds={totalSeconds} messageSlot={messageSlot} />
@@ -273,7 +280,7 @@ function PlanSummary({ open, onToggle }: Readonly<{ open: boolean; onToggle: () 
   const { globalPaceSecPerKm: pace, raceDate, raceTime } = state.settings
   const date = raceDate ? `${raceDate.slice(8, 10)}/${raceDate.slice(5, 7)}` : null
   const parts = [
-    pace === null ? t('sin ritmo') : `${formatPace(pace)}/km`,
+    pace === null ? t('sin ritmo') : formatPaceUnit(pace),
     [date, raceTime].filter(Boolean).join(' ') || t('sin salida'),
   ]
   return (
@@ -452,14 +459,14 @@ function RaceStartField({
             // The calendar glyph is hidden (index.css): a click on the field opens the picker.
             onClick={(e) => e.currentTarget.showPicker?.()}
             // On top of the copy, the same size: the date input's own (wider) width never counts.
-            // Empty, its dd/mm/aaaa is a placeholder: grey like 5:30 and 08:30 beside it.
-            className={`${fieldClass('figure')} absolute inset-0 ${raceDate ? '' : 'text-gray-400! focus:text-ink!'}`}
+            // Empty, its dd/mm/aaaa is a placeholder: grey like the m:ss and hh:mm hints beside it.
+            className={`${fieldClass('figure')} absolute inset-0 ${raceDate ? '' : 'font-normal! text-gray-500! focus:text-ink!'}`}
           />
         </span>
         <CommitInput
           aria-label={t('Hora de salida (HH:MM)')}
           inputMode="numeric"
-          placeholder="08:30"
+          placeholder="hh:mm"
           fit
           value={raceTime}
           format={(v) => v ?? ''}

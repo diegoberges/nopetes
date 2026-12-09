@@ -6,6 +6,7 @@ import { FEED_MARKER_STYLE } from '../feedMarkers'
 import { SACHET_BODY, SACHET_SEAL } from '../intakeMarks'
 import type { ProfileScales } from './scales'
 import { zoneLabelCenters } from './zoneLabels'
+import { formatKmShort } from '../../lib/pace'
 
 /** Just under the zones' top strip (6px). */
 const ROW_Y = 9
@@ -31,7 +32,7 @@ export function IntakeMarks({ scales }: Readonly<{ scales: ProfileScales }>) {
         const y = scales.top + (onLabel ? UNDER_LABEL_Y : ROW_Y)
         return (
           <g key={t.seconds}>
-            <title>{`${intakeLabel(t)} · ${formatClock(t.seconds)} · km ${(t.distance / 1000).toFixed(1)}`}</title>
+            <title>{`${intakeLabel(t)} · ${formatClock(t.seconds)} · km ${formatKmShort(t.distance)}`}</title>
             {t.grams > 0 && (
               <g transform={`translate(${x - 6} ${y})`}>
                 <path d={SACHET_BODY} className="stroke-board" strokeWidth={4} fill="none" />

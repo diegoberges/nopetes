@@ -1,11 +1,12 @@
 import type { ProfileScales } from './scales'
+import { formatDecimal } from '../../lib/pace'
 
 export function AxesGrid({ scales }: Readonly<{ scales: ProfileScales }>) {
   const xTicks = scales.x.ticks(Math.max(2, Math.floor((scales.right - scales.left) / 80)))
   const yTicks = scales.y.ticks(Math.max(2, Math.floor((scales.bottom - scales.top) / 40)))
 
   return (
-    <g className="pointer-events-none fill-gray-500 text-[10px] text-gray-400">
+    <g className="pointer-events-none fill-gray-500 text-[10px] text-gray-500">
       {yTicks.map((tick) => (
         <g key={`y-${tick}`}>
           <line
@@ -14,7 +15,7 @@ export function AxesGrid({ scales }: Readonly<{ scales: ProfileScales }>) {
             y1={scales.y(tick)}
             y2={scales.y(tick)}
             stroke="currentColor"
-            strokeOpacity={0.3}
+            strokeOpacity={0.18}
           />
           <text x={scales.left - 6} y={scales.y(tick)} textAnchor="end" dominantBaseline="central">
             {Math.round(tick)}
@@ -23,7 +24,7 @@ export function AxesGrid({ scales }: Readonly<{ scales: ProfileScales }>) {
       ))}
       {xTicks.map((tick) => (
         <text key={`x-${tick}`} x={scales.x(tick)} y={scales.bottom + 15} textAnchor="middle">
-          {(tick / 1000).toFixed(tick % 1000 === 0 ? 0 : 1)} km
+          {formatDecimal(tick / 1000, tick % 1000 === 0 ? 0 : 1)} km
         </text>
       ))}
     </g>

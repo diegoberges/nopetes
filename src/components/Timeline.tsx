@@ -5,7 +5,7 @@ import { CommitInput } from './CommitInput'
 import { useIntakes } from '../lib/useIntakes'
 import { INTAKE_EVERY_OPTIONS, parseCarbsPerHour, type Intake } from '../lib/nutrition'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { formatElevation, formatPace } from '../lib/pace'
+import { formatElevation, formatKmShort, formatPaceUnit } from '../lib/pace'
 import { formatClock } from '../lib/plan'
 import { usePlan } from '../lib/usePlan'
 import { findNearestIndexByDistance } from '../lib/geo'
@@ -45,12 +45,13 @@ import { rich, t } from '../i18n'
 const FALLBACK_ZONE_PACE_SEC_PER_KM = 360
 
 const SECTION_CLASS = TIMELINE_SECTION_CLASS
-/** Band height. The profile shares the screen with the map; the plan is the product, so its
- * tab takes more of it (the map shrinks). On a phone, where the plan is read rather than
- * built, the Plan tab leaves the map a strip that follows the row you touch. */
+/** Band height. The profile shares the screen with the map; the plan is the product, so on a
+ * desk its tab grows to fit the whole race, leaving the map a locator strip at the least
+ * (it scrolls past that). On a phone, where the plan is read rather than built, the Plan tab
+ * leaves the map a strip that follows the row you touch. */
 const BAND_HEIGHT = {
   profile: TIMELINE_PROFILE_BAND_HEIGHT,
-  plan: 'h-[clamp(300px,calc(100dvh-330px),760px)] sm:h-[clamp(260px,40vh,440px)]',
+  plan: 'h-[clamp(300px,calc(100dvh-330px),760px)] sm:h-auto sm:min-h-[300px] sm:max-h-[min(960px,calc(100dvh-280px))]',
 }
 
 /** Grade colours at rest on the profile: soft enough that the pace zones lead. */
@@ -321,7 +322,7 @@ export function Timeline() {
               aria-valuemin={0}
               aria-valuemax={Math.round(total)}
               aria-valuenow={Math.round(state.hoverDistanceMeters ?? 0)}
-              aria-valuetext={`km ${((state.hoverDistanceMeters ?? 0) / 1000).toFixed(1)}`}
+              aria-valuetext={`km ${formatKmShort(state.hoverDistanceMeters ?? 0)}`}
               aria-keyshortcuts="ArrowLeft ArrowRight Enter"
               className={`absolute inset-0 touch-none select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink ${tool ? 'cursor-crosshair' : ''}`}
               onKeyDown={handleKeyDown}
@@ -439,7 +440,7 @@ function PointReadout({ info, grades }: Readonly<{ info: PointInfo; grades: numb
   const w = info.weather
   return (
     <dl className="ml-auto flex shrink-0 items-center gap-x-4 font-mono tabular-nums text-gray-600">
-      <Readout label="km" value={(info.distance / 1000).toFixed(2)} />
+      <Readout label="km" value={formatKmShort(info.distance)} />
       <Readout label={t('alt')} value={formatElevation(info.elevation)} className="max-sm:hidden" />
       {points && grades.length > 0 && (
         <Readout
@@ -450,7 +451,7 @@ function PointReadout({ info, grades }: Readonly<{ info: PointInfo; grades: numb
       )}
       <Readout label={t('tiempo')} value={info.eta !== null ? formatClock(info.eta) : '—'} />
       {info.clock && <Readout label={t('hora')} value={info.clock} className="max-sm:hidden" />}
-      <Readout label={t('ritmo aquí')} value={info.pace !== null ? `${formatPace(info.pace)}/km` : '—'} />
+      <Readout label={t('ritmo aquí')} value={info.pace !== null ? formatPaceUnit(info.pace) : '—'} />
       {/* On a phone the line keeps km, grade, passage and pace; the map card has the rest. */}
       {w && (
         <div className="contents max-sm:hidden">

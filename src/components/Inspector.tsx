@@ -2,10 +2,12 @@ import { createPortal } from 'react-dom'
 import { useMediaQuery } from '../lib/useMediaQuery'
 import { useEffect, type ReactNode } from 'react'
 import {
+  PACE_COMPARISON_COLORS,
   comparePace,
   formatKm,
+  formatKmShort,
   formatPace,
-  PACE_COMPARISON_COLORS,
+  formatPaceUnit,
   parseKm,
   parsePaceInput,
 } from '../lib/pace'
@@ -149,18 +151,18 @@ function ZoneInspector({
         <span className="flex items-center gap-2">
           <span className="h-3 w-3 shrink-0 rounded-sm" style={{ background: color.border }} />
           <span>
-            {t('Zona')} <span className="font-mono tabular-nums">{formatPace(zone.paceSecPerKm)}</span>
+            {t('Zona')} <span className="font-mono tabular-nums">{formatPaceUnit(zone.paceSecPerKm)}</span>
             <span className="font-normal text-gray-500">
               {' '}
-              · km {formatKm(zone.startDistanceMeters / 1000)}–{formatKm(zone.endDistanceMeters / 1000)}
+              · km {formatKmShort(zone.startDistanceMeters)}–{formatKmShort(zone.endDistanceMeters)}
             </span>
           </span>
         </span>
       }
       label={t('Zona {pace}, km {from} a {to}', {
-        pace: formatPace(zone.paceSecPerKm),
-        from: formatKm(zone.startDistanceMeters / 1000),
-        to: formatKm(zone.endDistanceMeters / 1000),
+        pace: formatPaceUnit(zone.paceSecPerKm),
+        from: formatKmShort(zone.startDistanceMeters),
+        to: formatKmShort(zone.endDistanceMeters),
       })}
       onDelete={() => dispatch({ type: 'REMOVE_ZONE', id: zone.id })}
     >
@@ -205,7 +207,7 @@ function ZoneInspector({
       <Field label={t('Ritmo medio de la zona (min/km)')}>
         <CommitInput
           variant="field"
-          placeholder="5:30"
+          placeholder="m:ss"
           value={zone.paceSecPerKm}
           format={formatPace}
           parse={parsePaceInput}
@@ -298,11 +300,11 @@ function MarkerInspector({ marker }: Readonly<{ marker: FeedMarker }>) {
           <FeedIcon type={marker.type} />
           <span className="text-gray-900">
             {style.label}
-            <span className="font-normal text-gray-500"> · km {formatKm(marker.distanceMeters / 1000)}</span>
+            <span className="font-normal text-gray-500"> · km {formatKmShort(marker.distanceMeters)}</span>
           </span>
         </span>
       }
-      label={`${style.label}, km ${formatKm(marker.distanceMeters / 1000)}`}
+      label={`${style.label}, km ${formatKmShort(marker.distanceMeters)}`}
       onDelete={() => dispatch({ type: 'REMOVE_MARKER', id: marker.id })}
     >
       {/* Comida | Agua is a choice between two values: the segmented switch, like Perfil | Plan. */}

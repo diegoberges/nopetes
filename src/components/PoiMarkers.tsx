@@ -1,7 +1,7 @@
 import L from 'leaflet'
 import { useMemo } from 'react'
 import { Marker, Tooltip } from 'react-leaflet'
-import { formatElevation } from '../lib/pace'
+import { formatElevation, formatKmShort } from '../lib/pace'
 import { poiLabel, type PoiKind } from '../lib/pois'
 import { usePois } from '../lib/usePois'
 import { useTrackContext } from '../state/TrackContext'
@@ -53,7 +53,7 @@ export function PoiMarkers() {
           zIndexOffset={poi.id === selectedId ? 1000 : 0}
           keyboard={false}
           // Names the point for screen readers (Leaflet sets it as the marker's title and alt).
-          title={`${poiLabel(poi)}, km ${(poi.distance / 1000).toFixed(1)}`}
+          title={`${poiLabel(poi)}, km ${formatKmShort(poi.distance)}`}
           alt={poiLabel(poi)}
           // A water source opens in the inspector (a sheet on a phone), like the plan's items.
           eventHandlers={
@@ -69,7 +69,7 @@ export function PoiMarkers() {
                 {poi.ele !== undefined && (
                   <span className="text-gray-600"> · {formatElevation(poi.ele)}</span>
                 )}
-                <span className="text-gray-600"> · km {(poi.distance / 1000).toFixed(1)}</span>
+                <span className="text-gray-600"> · km {formatKmShort(poi.distance)}</span>
               </span>
             </Tooltip>
           )}

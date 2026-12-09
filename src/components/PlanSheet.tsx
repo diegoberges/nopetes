@@ -4,7 +4,7 @@ import { usePois, type PoisStatus } from '../lib/usePois'
 import { formatClock } from '../lib/plan'
 import { formatClimb, formatRowKm, passageText, waterSourceParts, type PlanMilestone } from '../lib/planSheet'
 import { usePlanSheet, type RowWeather } from '../lib/usePlanSheet'
-import { comparePace, formatPace, PACE_COMPARISON_COLORS } from '../lib/pace'
+import { PACE_COMPARISON_COLORS, comparePace, formatPace, formatPaceUnit } from '../lib/pace'
 import { useTrackContext } from '../state/TrackContext'
 import type { Selection } from '../types/track'
 import { FEED_MARKER_STYLE } from './feedMarkers'
@@ -502,7 +502,7 @@ function MilestoneLabel({ milestone: m }: Readonly<{ milestone: PlanMilestone }>
     case 'zone-start':
       return (
         <span className="text-ink">
-          <span className="label-caps text-[12px]">{t('Zona {pace}', { pace: formatPace(m.pace) })}</span>
+          <span className="label-caps text-[12px]">{t('Zona {pace}', { pace: formatPaceUnit(m.pace) })}</span>
           {m.note && <span className="font-sans text-xs text-gray-600"> · {m.note}</span>}
         </span>
       )

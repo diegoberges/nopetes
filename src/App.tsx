@@ -50,9 +50,14 @@ function useKeyboardShortcuts() {
           setDrawerOpen(false)
         } else if (importPanelOpen) {
           dispatch({ type: 'SET_IMPORT_PANEL_OPEN', open: false })
-          // Back to what opens it ("Cambiar ruta", or the first step's "Importar ruta").
+          // Back to what opens it ("Cambiar ruta", or the welcome's "Importar ruta": the one
+          // shown at this width, as a phone and a desk place it differently).
           requestAnimationFrame(() =>
-            requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-import-opener]')?.focus()),
+            requestAnimationFrame(() =>
+              [...document.querySelectorAll<HTMLElement>('[data-import-opener]')]
+                .find((el) => el.getClientRects().length > 0)
+                ?.focus(),
+            ),
           )
         } else if (tool) dispatch({ type: 'SET_TOOL', tool: null })
         else if (selection) dispatch({ type: 'SELECT', selection: null })
