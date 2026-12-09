@@ -1,14 +1,7 @@
-import { useState } from 'react'
 import { t } from '../i18n'
 import { formatPace } from '../lib/pace'
-import {
-  EXAMPLE_FEEDS,
-  EXAMPLE_GPX_URL,
-  EXAMPLE_RESULT,
-  EXAMPLE_ROUTE,
-  EXAMPLE_ZONE,
-  examplePlan,
-} from '../lib/examplePlan'
+import { EXAMPLE_FEEDS, EXAMPLE_RESULT, EXAMPLE_ROUTE, EXAMPLE_ZONE } from '../lib/examplePlan'
+import { useOpenExample } from '../lib/useOpenExample'
 import { usePlans } from '../state/PlansContext'
 import { useStrava } from '../state/StravaContext'
 import { useTrackContext } from '../state/TrackContext'
@@ -111,23 +104,7 @@ const formatKm = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigit
 /** The example plan in miniature: its figures and finish clock, the profile with its zone and
  * feeds as the Perfil band draws them, and the button that opens it as a real plan. */
 function ExampleCard({ className = '' }: Readonly<{ className?: string }>) {
-  const { state, dispatch } = useTrackContext()
-  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
-
-  async function openExample() {
-    setStatus('loading')
-    try {
-      const response = await fetch(EXAMPLE_GPX_URL)
-      if (!response.ok) throw new Error(String(response.status))
-      dispatch({
-        type: 'LOAD_SAVED_PLAN',
-        planNotes: '',
-        ...examplePlan(await response.text(), state.settings),
-      })
-    } catch {
-      setStatus('error')
-    }
-  }
+  const { open, status } = useOpenExample()
 
   return (
     <article className={`border border-ink bg-white ${className}`}>
@@ -155,7 +132,7 @@ function ExampleCard({ className = '' }: Readonly<{ className?: string }>) {
             ? t('No se pudo cargar el ejemplo. Prueba otra vez.')
             : t('Ábrelo y mira a qué hora pasa por cada punto, con qué tiempo y dónde comer.')}
         </p>
-        <ToolButton onClick={() => void openExample()} disabled={status === 'loading'}>
+        <ToolButton onClick={() => void open()} disabled={status === 'loading'}>
           {status === 'loading' ? t('Abriendo…') : t('Ver el ejemplo')}
         </ToolButton>
       </div>
