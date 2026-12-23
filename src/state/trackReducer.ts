@@ -5,6 +5,7 @@ import type {
   AppState,
   FeedMarker,
   MapStyleId,
+  Notice,
   PaceZone,
   PlanSnapshot,
   Selection,
@@ -13,7 +14,8 @@ import type {
   MapLayerId,
   MapLayers,
 } from '../types/track'
-import { formatPace } from '../lib/pace'
+import { formatKmShort, formatPace } from '../lib/pace'
+import { hasPlanToKeep, planNameEdited, undoneText } from '../lib/routeChange'
 
 /** How many steps undo can go back. */
 export const HISTORY_LIMIT = 50
@@ -44,12 +46,15 @@ export const initialAppState: AppState = {
     mapLayers: DEFAULT_MAP_LAYERS,
   },
   hoverDistanceMeters: null,
-  ui: { importPanelOpen: false, tool: null, selection: null, notice: null },
+  ui: { importPanelOpen: false, tool: null, selection: null, notice: null, pendingRoute: null },
   history: [],
 }
 
 export type Action =
-  | { type: 'LOAD_TRACK'; track: Track }
+  /** Over an open plan, without `plan`, it waits in `ui.pendingRoute` for the runner to choose:
+   * `keep` carries the plan to the new route, `clean` starts a new one. */
+  | { type: 'LOAD_TRACK'; track: Track; paceSecPerKm?: number | null; plan?: 'keep' | 'clean' }
+  | { type: 'CANCEL_ROUTE_CHANGE' }
   | {
       type: 'LOAD_SAVED_PLAN'
       track: Track
@@ -123,7 +128,8 @@ function sameSnapshot(a: PlanSnapshot, state: AppState): boolean {
 }
 
 function snapshotOf(state: AppState): PlanSnapshot {
-  return { track: state.track, zones: state.zones, markers: state.markers, plan: planOf(state.settings) }
+  const { track, planName, planNotes, zones, markers, settings } = state
+  return { track, planName, planNotes, zones, markers, plan: planOf(settings) }
 }
 
 /** The state with the current route and plan saved as an undo step. */
@@ -132,9 +138,59 @@ function withCheckpoint(state: AppState): AppState {
 }
 
 let noticeSeq = 0
-function notice(text: string, struck?: string): AppState['ui']['notice'] {
+function notice(text: string, struck?: string): Notice {
   noticeSeq += 1
   return struck ? { id: noticeSeq, text, struck } : { id: noticeSeq, text }
+}
+
+/** The settings of a plan not started yet; how the map is shown stays as the runner left it. */
+const EMPTY_PLAN: PlanSnapshot['plan'] = {
+  globalPaceSecPerKm: null,
+  raceDate: null,
+  raceTime: null,
+  nutrition: DEFAULT_NUTRITION,
+}
+
+/** A route into an empty app, or over a plan the runner chose to drop. */
+function startPlan(state: AppState, track: Track, pace: number | null): AppState {
+  const replacing = state.track !== null
+  return {
+    ...(replacing ? withCheckpoint(state) : state),
+    track,
+    planName: track.name,
+    planNotes: '',
+    zones: [],
+    markers: [],
+    settings: { ...state.settings, ...EMPTY_PLAN, globalPaceSecPerKm: pace },
+    hoverDistanceMeters: null,
+    ui: {
+      ...state.ui,
+      ...resetPlanUi,
+      importPanelOpen: false,
+      pendingRoute: null,
+      notice: replacing ? notice(t('Ruta cambiada, con un plan nuevo')) : state.ui.notice,
+    },
+  }
+}
+
+/** A new route under the same plan, clamped to its distance. */
+function moveToRoute(state: AppState, track: Track, pace: number | null): AppState {
+  const kept = fitPlanToDistance(state.zones, state.markers, track.totalDistanceMeters)
+  return {
+    ...withCheckpoint(state),
+    ...kept,
+    track,
+    planName: planNameEdited(state.planName, state.track) ? state.planName : track.name,
+    settings: { ...state.settings, globalPaceSecPerKm: state.settings.globalPaceSecPerKm ?? pace },
+    hoverDistanceMeters: null,
+    ui: {
+      ...state.ui,
+      ...resetPlanUi,
+      importPanelOpen: false,
+      pendingRoute: null,
+      notice: notice(routeChangedNotice(kept.zones.length, kept.markers.length)),
+    },
+  }
 }
 
 function patchChanges<T extends object>(item: T, patch: Partial<T>): boolean {
@@ -166,29 +222,16 @@ function routeChangedNotice(zones: number, markers: number): string {
 export function trackReducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case 'LOAD_TRACK': {
-      // Changing route keeps the plan (clamped to the new distance); undo brings the old back.
-      const replacing = state.track !== null
-      const kept = fitPlanToDistance(state.zones, state.markers, action.track.totalDistanceMeters)
-      const hadPlan = state.zones.length + state.markers.length > 0
-      const base = replacing ? withCheckpoint(state) : state
-      return {
-        ...base,
-        track: action.track,
-        planName: replacing && state.planName.trim() ? state.planName : action.track.name,
-        zones: replacing ? kept.zones : [],
-        markers: replacing ? kept.markers : [],
-        hoverDistanceMeters: null,
-        ui: {
-          ...state.ui,
-          ...resetPlanUi,
-          importPanelOpen: false,
-          notice:
-            replacing && hadPlan
-              ? notice(routeChangedNotice(kept.zones.length, kept.markers.length))
-              : state.ui.notice,
-        },
+      const pace = action.paceSecPerKm ?? null
+      if (action.plan === 'keep' && state.track) return moveToRoute(state, action.track, pace)
+      if (!action.plan && hasPlanToKeep(state)) {
+        return { ...state, ui: { ...state.ui, pendingRoute: { track: action.track, paceSecPerKm: pace } } }
       }
+      return startPlan(state, action.track, pace)
     }
+
+    case 'CANCEL_ROUTE_CHANGE':
+      return { ...state, ui: { ...state.ui, pendingRoute: null } }
 
     case 'LOAD_SAVED_PLAN':
       return {
@@ -222,6 +265,8 @@ export function trackReducer(state: AppState, action: Action): AppState {
         planNotes: '',
         zones: [],
         markers: [],
+        // Its pace, start and nutrition go too, or the next route would inherit them.
+        settings: { ...state.settings, ...EMPTY_PLAN },
         hoverDistanceMeters: null,
         // The import panel stays as it was: clearing from it leaves it open for the next route.
         ui: { ...state.ui, ...resetPlanUi, notice: notice(t('Ruta y plan quitados')) },
@@ -240,14 +285,21 @@ export function trackReducer(state: AppState, action: Action): AppState {
       if (!previous) return history === state.history ? state : { ...state, history }
       const sel = state.ui.selection
       const stillThere = sel && selectionIn(sel, previous)
-      const { plan, ...route } = previous
+      const { plan, planName, planNotes, ...route } = previous
+      const text = undoneText({ ...state, plan: planOf(state.settings) }, previous)
       return {
         ...state,
         ...route,
+        ...(previous.track === state.track ? null : { planName, planNotes }),
         settings: { ...state.settings, ...plan },
         history: history.slice(0, -1),
         hoverDistanceMeters: null,
-        ui: { ...state.ui, tool: null, selection: stillThere ? sel : null, notice: notice('Deshecho') },
+        ui: {
+          ...state.ui,
+          tool: null,
+          selection: stillThere ? sel : null,
+          notice: { ...notice(text), undone: true },
+        },
       }
     }
 
@@ -310,7 +362,7 @@ export function trackReducer(state: AppState, action: Action): AppState {
       return {
         ...withCheckpoint(state),
         zones: [...state.zones, action.zone].sort((a, b) => a.startDistanceMeters - b.startDistanceMeters),
-        ui: { ...state.ui, tool: null, selection: { kind: 'zone', id: action.zone.id } },
+        ui: { ...state.ui, tool: null, selection: { kind: 'zone', id: action.zone.id, isNew: true } },
       }
 
     case 'UPDATE_ZONE': {
@@ -363,7 +415,7 @@ export function trackReducer(state: AppState, action: Action): AppState {
           ...clearSelectionIf(state, 'marker', action.id),
           notice: notice(
             t('eliminado'),
-            removed ? `${name} · km ${(removed.distanceMeters / 1000).toFixed(1)}` : name,
+            removed ? `${name} · km ${formatKmShort(removed.distanceMeters)}` : name,
           ),
         },
       }

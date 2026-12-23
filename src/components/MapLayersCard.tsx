@@ -107,6 +107,7 @@ export function MapLayersCard() {
           {LAYERS.filter((l) => l.group === group).map((l) => (
             <label
               key={l.id}
+              title={l.id === 'peaks' ? t('Las cumbres sin nombre aparecen al acercar el mapa') : undefined}
               className={`label-caps flex cursor-pointer items-center gap-2 py-0.5 text-[11px] pointer-coarse:min-h-11 pointer-coarse:py-1.5 ${
                 layers[l.id] ? 'text-ink' : 'text-gray-500'
               }`}
@@ -153,7 +154,7 @@ export function MapLayersCard() {
           aria-expanded={open}
           aria-controls="map-layers"
           onClick={toggleOpen}
-          className="label-caps flex items-center gap-1 px-2.5 py-1.5 text-[11px] text-gray-600 hover:text-ink focus-visible:outline-2 focus-visible:outline-ink"
+          className="label-caps flex items-center gap-1 px-2.5 py-1.5 text-[11px] text-gray-600 hover:text-ink pointer-coarse:min-h-11 focus-visible:outline-2 focus-visible:outline-ink"
         >
           {t('Capas')}
           <svg viewBox="0 0 16 16" aria-hidden="true" className={`h-3 w-3 ${open ? 'rotate-180' : ''}`}>

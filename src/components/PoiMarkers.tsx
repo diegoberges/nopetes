@@ -1,8 +1,8 @@
 import L from 'leaflet'
-import { useMemo } from 'react'
-import { Marker, Tooltip } from 'react-leaflet'
+import { useMemo, useState } from 'react'
+import { Marker, Tooltip, useMapEvents } from 'react-leaflet'
 import { formatElevation, formatKmShort } from '../lib/pace'
-import { poiLabel, type PoiKind } from '../lib/pois'
+import { poiLabel, spaceOut, type PoiKind } from '../lib/pois'
 import { usePois } from '../lib/usePois'
 import { useTrackContext } from '../state/TrackContext'
 import { poiLayerOn, poiSvg } from './poiMarks'
@@ -10,6 +10,11 @@ import { poiLayerOn, poiSvg } from './poiMarks'
 /** Fixed size scale, the same on map and profile: planned feeds (22-30px, FeedMarkerPins) >
  * summits and passes (14px) > fountains (11px on a 16px disc). */
 const SIZE: Record<PoiKind, number> = { water: 11, peak: 14, pass: 14 }
+
+/** From this zoom on there is room for the nameless summits and the passes off the route. */
+const MINOR_POIS_ZOOM = 15
+/** Room between two summit or pass marks, px: about a mark and a half. */
+const MIN_GAP = 24
 
 function poiIcon(kind: PoiKind, selected = false): L.DivIcon {
   const size = SIZE[kind]
@@ -42,7 +47,17 @@ export function PoiMarkers() {
     }),
     [],
   )
-  const shown = pois.filter((p) => poiLayerOn(p.kind, layers))
+  const map = useMapEvents({ zoomend: () => setZoom(map.getZoom()) })
+  const [zoom, setZoom] = useState(() => map.getZoom())
+  const shown = useMemo(
+    () =>
+      spaceOut(
+        pois.filter((p) => (zoom >= MINOR_POIS_ZOOM || !p.minor) && poiLayerOn(p.kind, layers)),
+        (p) => map.project([p.lat, p.lon], zoom),
+        MIN_GAP,
+      ),
+    [pois, layers, map, zoom],
+  )
   return (
     <>
       {shown.map((poi) => (

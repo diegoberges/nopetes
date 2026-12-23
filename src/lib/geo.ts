@@ -76,6 +76,11 @@ export function buildTrackPoints(rawPoints: RawPoint[], smoothingWindowMeters = 
   }))
 }
 
+/** False when the file carried no altitude at all (buildTrackPoints fills it with zeros). */
+export function hasElevation(points: TrackPoint[]): boolean {
+  return points.length === 0 || points.some((p) => p.ele !== 0)
+}
+
 export function totalElevationGain(points: TrackPoint[]): number {
   let gain = 0
   for (let i = 1; i < points.length; i++) {

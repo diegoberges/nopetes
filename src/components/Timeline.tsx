@@ -4,11 +4,11 @@ import { IntakeMarks } from './elevation/IntakeMarks'
 import { CommitInput } from './CommitInput'
 import { useIntakes } from '../lib/useIntakes'
 import { INTAKE_EVERY_OPTIONS, parseCarbsPerHour, type Intake } from '../lib/nutrition'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { formatElevation, formatKmShort, formatPaceUnit } from '../lib/pace'
 import { formatClock } from '../lib/plan'
 import { usePlan } from '../lib/usePlan'
-import { findNearestIndexByDistance } from '../lib/geo'
+import { findNearestIndexByDistance, hasElevation } from '../lib/geo'
 import { segmentGrades } from '../lib/terrain'
 import { usePointInfo, type PointInfo } from '../lib/usePointInfo'
 import { useWindAlongRoute } from '../lib/useWindAlongRoute'
@@ -17,7 +17,7 @@ import { useMediaQuery } from '../lib/useMediaQuery'
 import { zoneRangeFromDrag } from '../lib/zones'
 import { useTrackContext } from '../state/TrackContext'
 import { raceStartOf } from '../state/trackReducer'
-import type { AppState, Selection, TimelineTool } from '../types/track'
+import type { AppState, FeedMarkerType, Selection, TimelineTool } from '../types/track'
 import { AxesGrid } from './elevation/AxesGrid'
 import { ElevationPath } from './elevation/ElevationPath'
 import { HoverCrosshair } from './elevation/HoverCrosshair'
@@ -30,7 +30,7 @@ import { ZoneBands } from './elevation/ZoneBands'
 import { FEED_MARKER_STYLE } from './feedMarkers'
 import { SPLIT_OPTIONS, type SplitMeters } from '../lib/planSheet'
 import { useSplitInterval } from '../lib/useSplitInterval'
-import { PlanActions } from './PlanPrint'
+import { PlanActions, PrintDocument, type PrintMode } from './PlanPrint'
 import { PlanSheetTable } from './PlanSheet'
 import { GRADE_BANDS, GRADE_COLOR_WINDOW_METERS } from './gradeColors'
 import { ShortcutsHelp } from './ShortcutsHelp'
@@ -87,6 +87,10 @@ export function Timeline() {
   const [split, setSplit] = useSplitInterval(track)
   const wide = useMediaQuery('(min-width: 1024px)')
   const phone = useMediaQuery('(max-width: 639px)')
+  const [printMode, setPrintMode] = useState<PrintMode | null>(null)
+  const donePrinting = useCallback(() => setPrintMode(null), [])
+  // A zone was started inside another one, where it can't go.
+  const [zoneBlocked, setZoneBlocked] = useState(false)
 
   const wind = useWindAlongRoute()
   const plan = usePlan()
@@ -108,19 +112,27 @@ export function Timeline() {
 
   function handlePointerDown(e: React.PointerEvent<SVGSVGElement>) {
     const distance = distanceAt(e.clientX)
+    setZoneBlocked(false)
     if (tool === 'zone') {
       e.currentTarget.setPointerCapture(e.pointerId)
       setDraft({ anchor: distance, current: distance })
     } else if (tool === 'food' || tool === 'drink') {
-      dispatch({
-        type: 'ADD_MARKER',
-        marker: { id: crypto.randomUUID(), type: tool, distanceMeters: distance },
-      })
+      // A finger places it on click, once lifted: the sheet that opens would catch the tap.
+      if (e.pointerType === 'mouse') placeFeed(tool, distance)
     } else {
       dispatch({ type: 'SELECT', selection: null })
       // A finger has no hover: a tap (or drag) is how you read a point.
       if (e.pointerType !== 'mouse') dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: distance })
     }
+  }
+
+  function handleClick(e: React.MouseEvent<SVGSVGElement>) {
+    if (tool !== 'food' && tool !== 'drink') return
+    if ((e.nativeEvent as PointerEvent).pointerType !== 'mouse') placeFeed(tool, distanceAt(e.clientX))
+  }
+
+  function placeFeed(type: FeedMarkerType, distanceMeters: number) {
+    dispatch({ type: 'ADD_MARKER', marker: { id: crypto.randomUUID(), type, distanceMeters } })
   }
 
   function handlePointerMove(e: React.PointerEvent<SVGSVGElement>) {
@@ -136,6 +148,7 @@ export function Timeline() {
   function finishZone(d: { anchor: number; current: number }) {
     const range = zoneRangeFromDrag(state.zones, d.anchor, d.current, total)
     setDraft(null)
+    setZoneBlocked(!range)
     if (!range) return
     dispatch({
       type: 'ADD_ZONE',
@@ -181,10 +194,7 @@ export function Timeline() {
       if (draft) finishZone({ ...draft, current: cursor })
       else setDraft({ anchor: cursor, current: cursor })
     } else if (tool === 'food' || tool === 'drink') {
-      dispatch({
-        type: 'ADD_MARKER',
-        marker: { id: crypto.randomUUID(), type: tool, distanceMeters: cursor },
-      })
+      placeFeed(tool, cursor)
     } else {
       const selection = selectionAt(cursor)
       if (selection) dispatch({ type: 'SELECT', selection })
@@ -209,6 +219,7 @@ export function Timeline() {
     : null
 
   function toggleTool(next: TimelineTool) {
+    setZoneBlocked(false)
     dispatch({ type: 'SET_TOOL', tool: tool === next ? null : next })
   }
 
@@ -245,7 +256,7 @@ export function Timeline() {
                 <NutritionControl />
               </>
             )}
-            {!wide && <PlanActions split={split} />}
+            {!wide && <PlanActions split={split} onPrint={setPrintMode} />}
             <div className={wide ? 'ml-auto' : ''}>
               <ShortcutsHelp />
             </div>
@@ -264,7 +275,7 @@ export function Timeline() {
               </ToolButton>
             ))}
             <label
-              className="label-caps ml-1 flex cursor-pointer items-center gap-1.5 text-[11px] text-ink pointer-coarse:min-h-9"
+              className="label-caps ml-1 flex cursor-pointer items-center gap-1.5 text-[11px] text-ink pointer-coarse:min-h-11"
               title={t(
                 'Reparte el tiempo de cada tramo según la pendiente: más lento subiendo, más rápido bajando. El tiempo total no cambia.',
               )}
@@ -296,7 +307,7 @@ export function Timeline() {
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             <PlanSheetTable split={split} />
           </div>
-          {wide && <PlanActions split={split} column />}
+          {wide && <PlanActions split={split} onPrint={setPrintMode} column />}
         </div>
       )}
       {/* The profile stays mounted (hidden) on the Plan tab so its size observer keeps working.
@@ -308,7 +319,7 @@ export function Timeline() {
         hidden={view !== 'profile'}
         className="flex min-h-0 flex-1 flex-col"
       >
-        <ProfileStatus grades={grades} zoneStarted={draft !== null} />
+        <ProfileStatus grades={grades} zoneStarted={draft !== null} zoneBlocked={zoneBlocked} />
         <div ref={containerRef} className="relative min-h-0 flex-1">
           {scales && (
             <svg
@@ -333,12 +344,13 @@ export function Timeline() {
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
+              onClick={handleClick}
               onPointerLeave={(e) => {
                 // Lifting a finger also "leaves"; keep the tapped point's readout until the next tap.
                 if (e.pointerType === 'mouse') dispatch({ type: 'SET_HOVER_DISTANCE', distanceMeters: null })
               }}
             >
-              <AxesGrid scales={scales} />
+              <AxesGrid scales={scales} flat={!hasElevation(track.points)} />
               {/* Terrain first, softened; the plan's zones sit on top of it. */}
               <ElevationPath
                 points={track.points}
@@ -380,8 +392,16 @@ export function Timeline() {
               />
             </svg>
           )}
+          {!hasElevation(track.points) && (
+            <p className="pointer-events-none absolute inset-x-0 top-1/3 mx-auto w-fit max-w-[44ch] border border-ink bg-white px-3 py-2 text-center text-xs text-pretty text-ink">
+              {t(
+                'Este archivo no trae altitud: el perfil sale plano y el ritmo no se ajusta al desnivel. Expórtalo con elevación para verlo.',
+              )}
+            </p>
+          )}
         </div>
       </div>
+      {printMode && <PrintDocument mode={printMode} split={split} onDone={donePrinting} />}
     </section>
   )
 }
@@ -389,21 +409,38 @@ export function Timeline() {
 /** One fixed line above the profile. While you move over the route it reads out the point
  * (km, altitude, grade, passage time, pace and weather); otherwise it says what to do next:
  * set a pace, mark the first zone or feed, or how to use the armed tool. */
-function ProfileStatus({ grades, zoneStarted }: Readonly<{ grades: number[]; zoneStarted: boolean }>) {
+function ProfileStatus({
+  grades,
+  zoneStarted,
+  zoneBlocked,
+}: Readonly<{ grades: number[]; zoneStarted: boolean; zoneBlocked: boolean }>) {
   const { state } = useTrackContext()
   const info = usePointInfo(state.hoverDistanceMeters)
   const tool = state.ui.tool
   const touch = useMediaQuery('(pointer: coarse)')
-  const message = statusMessage(state, zoneStarted, touch)
+  const blocked = zoneBlocked && tool === 'zone'
+  const message = blocked
+    ? t('Ahí ya hay una zona: empieza en un tramo libre')
+    : statusMessage(state, zoneStarted, touch)
 
   return (
     <div className="flex h-6 shrink-0 items-center gap-4 overflow-hidden px-3 text-xs whitespace-nowrap">
       {(tool || !info) && (
-        <p className={`min-w-0 truncate ${tool ? 'font-semibold text-ink' : 'text-gray-600'}`}>{message}</p>
+        <p
+          role={blocked ? 'alert' : undefined}
+          className={`min-w-0 truncate ${statusInk(blocked, tool !== null)}`}
+        >
+          {message}
+        </p>
       )}
       {info && <PointReadout info={info} grades={grades} />}
     </div>
   )
+}
+
+function statusInk(blocked: boolean, armed: boolean): string {
+  if (blocked) return 'font-semibold text-tape'
+  return armed ? 'font-semibold text-ink' : 'text-gray-600'
 }
 
 /** What to do next, worded for the hand in use: a finger taps and drags, a mouse hovers and

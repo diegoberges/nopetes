@@ -3,6 +3,7 @@ import { FirstSteps, TIMELINE_PROFILE_BAND_HEIGHT, TIMELINE_SECTION_CLASS } from
 import { GpxDropZone } from './components/GpxDropZone'
 import { MapView } from './components/MapView'
 import { SHORTCUTS_POPOVER_ID } from './components/ShortcutsHelp'
+import { RouteChangeDialog } from './components/RouteChangeDialog'
 import { TopBar } from './components/TopBar'
 
 const Timeline = lazy(() => import('./components/Timeline').then((m) => ({ default: m.Timeline })))
@@ -25,10 +26,13 @@ function useKeyboardShortcuts() {
   const { drawerOpen, setDrawerOpen, saveNow } = usePlans()
   const { selection, tool } = state.ui
   const importPanelOpen = state.ui.importPanelOpen
+  const choosingPlan = state.ui.pendingRoute !== null
   const hasTrack = Boolean(state.track)
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
+      // The route change question is modal: its own keys (Tab, Enter, Esc) are the only ones.
+      if (choosingPlan) return
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === 's') {
         if (stravaStatus === 'connected' && hasTrack) {
           e.preventDefault()
@@ -72,7 +76,18 @@ function useKeyboardShortcuts() {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [dispatch, stravaStatus, hasTrack, saveNow, drawerOpen, setDrawerOpen, importPanelOpen, selection, tool])
+  }, [
+    dispatch,
+    stravaStatus,
+    hasTrack,
+    saveNow,
+    drawerOpen,
+    setDrawerOpen,
+    importPanelOpen,
+    choosingPlan,
+    selection,
+    tool,
+  ])
 }
 
 /** The page's own title, as index.html sets it for search engines and shared links. */
@@ -125,6 +140,7 @@ function PlannerLayout() {
         </Suspense>
       )}
       <GpxDropZone />
+      <RouteChangeDialog />
     </div>
   )
 }

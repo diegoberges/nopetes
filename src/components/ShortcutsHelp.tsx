@@ -29,7 +29,7 @@ export function ShortcutsHelp() {
         popoverTarget={SHORTCUTS_POPOVER_ID}
         aria-label={t('Ayuda y atajos de teclado')}
         title={t('Ayuda y atajos de teclado (?)')}
-        className="flex h-6 w-6 items-center pointer-coarse:h-9 pointer-coarse:w-9 justify-center border border-ink font-mono text-xs font-bold text-ink hover:bg-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink"
+        className="flex h-6 w-6 items-center pointer-coarse:h-11 pointer-coarse:w-11 justify-center border border-ink font-mono text-xs font-bold text-ink hover:bg-ink hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ink"
       >
         ?
       </button>
@@ -62,8 +62,11 @@ export function ShortcutsHelp() {
         <h2 className="label-caps mb-2 text-sm text-ink">{t('Hidratos')}</h2>
         <p className="mb-4 leading-relaxed">
           {t(
-            'Escribe los gramos por hora y cada cuánto quieres tomarlos (30 o 60 min). Las tomas se colocan solas según tu reloj: cada una va en la fila de la hoja más cercana si cae a menos de minuto y medio, o en una fila propia si no. Salen también en el perfil, al imprimir y en Garmin, y se mueven si cambias el ritmo. Con «Sal cada hora» se añade una pastilla de sal cada hora, en la toma que cae entonces. En el perfil, cada toma es un sobre de gel arriba (con la pastilla de sal debajo); pasa el ratón para ver la hora y el km. En los últimos 10 minutos no se pone ninguna.',
-          )}
+            'Escribe los gramos por hora y cada cuánto quieres tomarlos (30 o 60 min). Las tomas se colocan solas según tu reloj: cada una va en la fila de la hoja más cercana si cae a menos de minuto y medio, o en una fila propia si no. Salen también en el perfil, al imprimir y en Garmin, y se mueven si cambias el ritmo. Con «Sal cada hora» se añade una pastilla de sal cada hora, en la toma que cae entonces. En el perfil, cada toma es un sobre de gel arriba (con la pastilla de sal debajo). En los últimos 10 minutos no se pone ninguna.',
+          )}{' '}
+          <span className="pointer-coarse:hidden">
+            {t('Pasa el ratón por una toma para ver su hora y su km.')}
+          </span>
         </p>
         <h2 className="label-caps mb-2 text-sm text-ink">{t('El tiempo')}</h2>
         <p className="mb-4 leading-relaxed">

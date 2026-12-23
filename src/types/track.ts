@@ -84,7 +84,14 @@ export type TimelineTool = 'zone' | FeedMarkerType
 /** What the inspector shows: a zone or feed of the plan, or a water source from OpenStreetMap
  * (not part of the plan until it is added as a drink). */
 export type Selection =
-  { kind: 'zone'; id: string } | { kind: 'marker'; id: string } | { kind: 'poi'; id: string }
+  | {
+      kind: 'zone'
+      id: string
+      /** Just created: the inspector opens on its pace, the one thing left to decide. */
+      isNew?: boolean
+    }
+  | { kind: 'marker'; id: string }
+  | { kind: 'poi'; id: string }
 
 /** Short message after an action that can be undone ("~~Zona 7:00~~ eliminada · Deshacer"). */
 export interface Notice {
@@ -93,6 +100,15 @@ export interface Notice {
   text: string
   /** What was cancelled, shown struck through ("nothing disappears, it cancels"). */
   struck?: string
+  /** The notice of an undo itself: its button takes back one more step. */
+  undone?: boolean
+}
+
+/** A route picked while a plan is open, waiting for the runner to say what happens to the plan. */
+export interface PendingRoute {
+  track: Track
+  /** Target pace that comes with the route (Strava's estimate), used if the plan has none. */
+  paceSecPerKm: number | null
 }
 
 export interface AppUiState {
@@ -101,11 +117,15 @@ export interface AppUiState {
   tool: TimelineTool | null
   selection: Selection | null
   notice: Notice | null
+  pendingRoute: PendingRoute | null
 }
 
 /** What undo restores: the route and the plan drawn on it. */
 export interface PlanSnapshot {
   track: Track | null
+  /** Restored only along with the route: typing a name or a note isn't an undo step. */
+  planName: string
+  planNotes: string
   zones: PaceZone[]
   markers: FeedMarker[]
   /** The plan's own settings, undoable like the zones and feeds. */

@@ -70,7 +70,7 @@ function Steps() {
               {i + 1}
             </span>
             <div className="pt-0.5">
-              <h2 className="label-caps text-sm text-ink">{step.title}</h2>
+              <h2 className="label-caps text-base leading-tight text-ink sm:text-sm">{step.title}</h2>
               <p className="mt-1 max-w-[44ch] text-[13px] leading-relaxed text-pretty text-gray-700">
                 {step.text}
                 {/* The open import panel says it already. */}
@@ -114,7 +114,7 @@ function ExampleCard({ className = '' }: Readonly<{ className?: string }>) {
     <article className={`border border-ink bg-white ${className}`}>
       <div className="flex items-stretch border-b border-ink max-sm:flex-col">
         <div className="min-w-0 flex-1 px-4 py-3">
-          <h2 className="label-caps text-sm text-ink">{EXAMPLE_ROUTE.name}</h2>
+          <h2 className="label-caps text-base leading-tight text-ink sm:text-sm">{EXAMPLE_ROUTE.name}</h2>
           <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 max-sm:gap-x-4">
             <Figure label={t('Distancia')} value={formatDecimal(EXAMPLE_ROUTE.distanceKm, 1)} unit="km" />
             <Figure label={t('Desnivel +')} value={String(EXAMPLE_ROUTE.gainMeters)} unit="m" />

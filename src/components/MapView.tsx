@@ -15,7 +15,7 @@ import { mapStyleOf, RELIEF_OVERLAY } from '../lib/mapStyles'
 import { segmentGrades } from '../lib/terrain'
 import { GRADE_BANDS, GRADE_COLOR_WINDOW_METERS, gradeRuns } from './gradeColors'
 import { useTrackContext } from '../state/TrackContext'
-import type { FeedMarker } from '../types/track'
+import type { FeedMarker, Track } from '../types/track'
 import { FEED_MARKER_STYLE, feedIconSvg } from './feedMarkers'
 import { ImportPanel } from './ImportPanel'
 import { UndoToast } from './UndoToast'
@@ -47,6 +47,78 @@ function feedIcon(type: FeedMarker['type'], selected: boolean): L.DivIcon {
   })
 }
 
+function fitRoute(map: L.Map, track: Track, options: L.FitBoundsOptions = {}) {
+  map.fitBounds(L.latLngBounds(track.points.map((p): [number, number] => [p.lat, p.lon])), {
+    padding: [24, 24],
+    ...options,
+  })
+}
+
+/** Whether the runner has panned or zoomed the map by hand since the route was last framed
+ * (Leaflet's own move events don't tell a hand from code). */
+function trackHandMoves(map: L.Map): {
+  moved: () => boolean
+  reset: () => void
+  stop: () => void
+} {
+  let moved = false
+  const container = map.getContainer()
+  const onHand = (e: Event) => {
+    const target = e.target as Element
+    if (target.closest('.fit-route')) moved = false
+    else if (e.type !== 'click' || target.closest('.leaflet-control-zoom')) moved = true
+  }
+  const onTouch = (e: TouchEvent) => {
+    if (e.touches.length > 1) moved = true
+  }
+  const onDrag = () => {
+    moved = true
+  }
+  const events = ['wheel', 'dblclick', 'click']
+  // Capture: Leaflet stops these events on its own controls.
+  for (const type of events) container.addEventListener(type, onHand, { capture: true, passive: true })
+  container.addEventListener('touchstart', onTouch, { capture: true, passive: true })
+  map.on('dragstart', onDrag)
+  return {
+    moved: () => moved,
+    reset: () => {
+      moved = false
+    },
+    stop: () => {
+      for (const type of events) container.removeEventListener(type, onHand, { capture: true })
+      container.removeEventListener('touchstart', onTouch, { capture: true })
+      map.off('dragstart', onDrag)
+    },
+  }
+}
+
+/** "Ver ruta entera", under the zoom buttons: the way back after zooming in or panning off. */
+function FitRouteControl() {
+  const map = useMap()
+  const track = useTrackContext().state.track
+  useEffect(() => {
+    if (!track || track.points.length === 0) return
+    const control = new L.Control({ position: 'topleft' })
+    control.onAdd = () => {
+      const box = L.DomUtil.create('div', 'leaflet-bar')
+      const button = L.DomUtil.create('button', 'fit-route', box)
+      button.type = 'button'
+      button.title = t('Ver ruta entera')
+      button.setAttribute('aria-label', t('Ver ruta entera'))
+      button.innerHTML =
+        '<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" aria-hidden="true"><path d="M2.5 5.5v-3h3M10.5 2.5h3v3M13.5 10.5v3h-3M5.5 13.5h-3v-3"/></svg>'
+      L.DomEvent.disableClickPropagation(box)
+      L.DomEvent.on(button, 'click', () => fitRoute(map, track))
+      return box
+    }
+    control.addTo(map)
+    return () => {
+      control.remove()
+    }
+  }, [map, track])
+  return null
+}
+
 /** Fits the map view to the track's bounds whenever a new track is loaded. */
 function FitBoundsOnLoad({ trackId }: Readonly<{ trackId: string | null }>) {
   const map = useMap()
@@ -60,8 +132,7 @@ function FitBoundsOnLoad({ trackId }: Readonly<{ trackId: string | null }>) {
       map.setView([start.lat, start.lon], STRIP_ZOOM, { animate: false })
       return
     }
-    const bounds = L.latLngBounds(state.track.points.map((p) => [p.lat, p.lon] as [number, number]))
-    map.fitBounds(bounds, { padding: [24, 24] })
+    fitRoute(map, state.track)
     // Only re-fit when the track identity changes, not on every point/state update.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trackId])
@@ -274,19 +345,32 @@ function FollowHoverPoint() {
   const { state } = useTrackContext()
   const track = state.track
   const distance = state.hoverDistanceMeters
-  // When the map becomes a strip with nothing being read, it shows the start up close rather
-  // than an unreadable thumbnail of the whole route.
+  const wasStrip = useRef(false)
+  // The map changes height with the band below. Until the runner moves it by hand it keeps
+  // framing the whole route, or, as a strip with nothing being read, the start up close (the
+  // whole route would be an unreadable thumbnail there).
   useEffect(() => {
-    if (!track) return
+    if (!track || track.points.length === 0) return
+    const hand = trackHandMoves(map)
     const onResize = () => {
-      if (!isStrip(map) || state.hoverDistanceMeters !== null) return
-      const start = track.points[0]
-      map.setView([start.lat, start.lon], STRIP_ZOOM, { animate: false })
+      const strip = isStrip(map)
+      const leftStrip = wasStrip.current && !strip
+      wasStrip.current = strip
+      if (strip) {
+        // The strip takes the view over, so there is no hand-set one left to respect.
+        hand.reset()
+        if (state.hoverDistanceMeters !== null) return
+        const start = track.points[0]
+        map.setView([start.lat, start.lon], STRIP_ZOOM, { animate: false })
+      } else if (leftStrip || !hand.moved()) {
+        fitRoute(map, track, { animate: false })
+      }
     }
     onResize()
     map.on('resize', onResize)
     return () => {
       map.off('resize', onResize)
+      hand.stop()
     }
     // Only on resize or a new route; following a read point is the effect below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -383,6 +467,7 @@ export function MapView() {
           />
         )}
         <FitBoundsOnLoad trackId={state.track?.id ?? null} />
+        <FitRouteControl />
         <DeselectOnMapClick />
         <RoutePolyline />
         <ExamplePreview />

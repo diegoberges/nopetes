@@ -6,11 +6,14 @@ import {
   formatElevation,
   formatPace,
   formatPaceUnit,
+  isPlausiblePace,
+  paceInputMessage,
   parseDuration,
   parsePaceInput,
   parseTimeOfDay,
 } from '../lib/pace'
 import { formatClock, paceForTotalTime } from '../lib/plan'
+import { hasElevation } from '../lib/geo'
 import { usePlan } from '../lib/usePlan'
 import { usePlans, type SaveStatus } from '../state/PlansContext'
 import { useStrava } from '../state/StravaContext'
@@ -22,9 +25,9 @@ import { FIELD_VARIANT, actionUnderlineClass, fieldClass } from './fieldStyles'
 import { StravaAccount } from './StravaAccount'
 import { ToolButton } from './ui'
 
-/** With a route, Strava steps back on a phone; with the import panel open and no route, it hides. */
+/** With a route, Strava steps back on narrow screens; with the import panel open and no route, it hides. */
 function stravaSlotVisibility(hasTrack: boolean, importPanelOpen: boolean): string {
-  if (hasTrack) return 'max-sm:hidden'
+  if (hasTrack) return 'max-md:hidden'
   return importPanelOpen ? 'hidden' : ''
 }
 
@@ -47,10 +50,11 @@ export function TopBar() {
 
   return (
     // The race's figure strip: the route's name, then each figure in its own ruled cell, the
-    // finish time on the hi-vis cell. On a phone the name sits on its own row above the cells.
+    // finish time on the hi-vis cell. Up to a tablet the name sits on its own row above the cells,
+    // which would otherwise squeeze it down to a letter.
     <header className="flex shrink-0 flex-wrap items-stretch border-b border-ink bg-board">
       <div
-        className={`flex min-h-16 min-w-0 flex-1 items-center gap-4 px-4 sm:px-6 ${track ? 'max-sm:basis-full' : 'sm:flex-none sm:pr-0'}`}
+        className={`flex min-h-16 min-w-0 flex-1 items-center gap-4 px-4 sm:px-6 ${track ? 'max-lg:basis-full' : 'sm:flex-none sm:pr-0'}`}
       >
         {track ? (
           <h1 className="min-w-0 max-w-full">
@@ -70,7 +74,7 @@ export function TopBar() {
             />
           </h1>
         ) : (
-          <h1 className="label-caps line-clamp-2 min-w-0 text-base leading-tight tracking-[0.04em] text-balance text-ink sm:text-xl">
+          <h1 className="label-caps line-clamp-2 min-w-0 text-xl leading-tight tracking-[0.04em] text-balance text-ink">
             No Petes
           </h1>
         )}
@@ -84,7 +88,7 @@ export function TopBar() {
               aria-haspopup="dialog"
               data-plans-opener
               onClick={() => setDrawerOpen(!drawerOpen)}
-              className="group label-caps shrink-0 text-[11px] text-ink pointer-coarse:py-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+              className="group label-caps shrink-0 text-[11px] text-ink pointer-coarse:py-3.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
             >
               <span className={actionUnderlineClass(drawerOpen)}>
                 {t('Mis planes')}
@@ -101,7 +105,7 @@ export function TopBar() {
               data-import-opener
               // While its panel is open the underline becomes barrier tape: the active mark.
               // The underline sits on the words, not the (taller, on touch) button's edge.
-              className="group label-caps shrink-0 text-[11px] text-ink pointer-coarse:py-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+              className="group label-caps shrink-0 text-[11px] text-ink pointer-coarse:py-3.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
             >
               <span className={actionUnderlineClass(state.ui.importPanelOpen)}>{t('Cambiar ruta')}</span>
             </button>
@@ -128,12 +132,16 @@ export function TopBar() {
       )}
 
       {track && (
-        <dl className="flex flex-wrap items-stretch max-sm:w-full max-sm:border-t max-sm:border-gray-200">
+        <dl className="flex flex-wrap items-stretch max-lg:border-t max-lg:border-gray-200 max-sm:w-full max-lg:flex-1">
           <Cell label={t('Distancia')} className="hidden xl:flex">
             <Figure value={formatDistance(track.totalDistanceMeters)} />
           </Cell>
           <Cell label={t('Desnivel +')} className="hidden xl:flex">
-            <Figure value={formatElevation(track.totalElevationGainMeters)} />
+            {hasElevation(track.points) ? (
+              <Figure value={formatElevation(track.totalElevationGainMeters)} />
+            ) : (
+              <p className="pt-1 text-xs text-gray-600">{t('sin datos')}</p>
+            )}
           </Cell>
           {/* On a phone the plan is read: pace and start fold into a one-line summary next to
               the finish time, and open to edit. */}
@@ -148,7 +156,7 @@ export function TopBar() {
                 value={globalPace}
                 format={(v) => (v === null ? '' : formatPace(v))}
                 parse={(text) => (text.trim() === '' ? null : parsePaceInput(text))}
-                invalidMessage={t('Escribe min:seg por km, como 5:30 o 5,30')}
+                invalidMessage={paceInputMessage}
                 messageSlot={messageSlot}
                 messageLabel={t('Ritmo objetivo')}
                 onCommit={(sec) => dispatch({ type: 'SET_GLOBAL_PACE', paceSecPerKm: sec })}
@@ -166,7 +174,7 @@ export function TopBar() {
       {/* With a route, Strava steps back (hidden on a phone); with the import panel open and no
           route yet, it hides so the panel is the only place asking. */}
       <div
-        className={`flex items-center gap-4 px-4 sm:border-l sm:border-gray-200 sm:px-6 ${stravaSlotVisibility(
+        className={`flex items-center gap-4 px-4 sm:border-l sm:border-gray-200 sm:px-6 ${track ? 'max-lg:border-t' : ''} ${stravaSlotVisibility(
           Boolean(track),
           state.ui.importPanelOpen,
         )}`}
@@ -360,13 +368,22 @@ function TotalTimeField({
     if (text.trim() === '') return null
     const seconds = parseDuration(text, total)
     if (seconds === undefined) return undefined
-    return paceForTotalTime(seconds, state.zones, total) ?? undefined
+    const pace = paceForTotalTime(seconds, state.zones, total)
+    return pace !== null && isPlausiblePace(pace) ? pace : undefined
   }
 
   function invalidMessage(text: string): string {
     const seconds = parseDuration(text, total)
     if (seconds === undefined) return t('Escribe h:mm:ss, como 1:45:00, o los minutos, como 95')
-    return paceForTotalTime(seconds, state.zones, total) === null && state.zones.length > 0
+    const pace = paceForTotalTime(seconds, state.zones, total)
+    if (pace !== null) {
+      return state.zones.length > 0
+        ? t('Fuera de las zonas saldría a {pace}: ajusta el tiempo o las zonas', {
+            pace: formatPaceUnit(pace),
+          })
+        : t('Ese tiempo sale a {pace}: escribe uno posible', { pace: formatPaceUnit(pace) })
+    }
+    return state.zones.length > 0
       ? t('Las zonas ya suman más tiempo: ajusta sus ritmos')
       : t('Ese tiempo no es posible')
   }

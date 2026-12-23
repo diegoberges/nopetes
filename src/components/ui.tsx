@@ -23,7 +23,7 @@ export function ToolButton({
       type="button"
       aria-pressed={toggle ? active : undefined}
       {...props}
-      className={`label-caps inline-flex items-center gap-1.5 border px-2.5 py-1 text-[11px] whitespace-nowrap transition-colors pointer-coarse:min-h-9 pointer-coarse:px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40 ${look} ${className}`}
+      className={`label-caps inline-flex items-center gap-1.5 border px-2.5 py-1 text-[11px] whitespace-nowrap transition-colors pointer-coarse:min-h-11 pointer-coarse:px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:opacity-40 ${look} ${className}`}
     />
   )
 }
