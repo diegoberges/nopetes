@@ -1,13 +1,14 @@
 import type { ProfileScales } from './scales'
 import { formatDecimal } from '../../lib/pace'
 
-export function AxesGrid({ scales }: Readonly<{ scales: ProfileScales }>) {
+/** `flat`: the route has no altitude, so there is no altitude axis to read. */
+export function AxesGrid({ scales, flat = false }: Readonly<{ scales: ProfileScales; flat?: boolean }>) {
   const xTicks = scales.x.ticks(Math.max(2, Math.floor((scales.right - scales.left) / 80)))
   const yTicks = scales.y.ticks(Math.max(2, Math.floor((scales.bottom - scales.top) / 40)))
 
   return (
     <g className="pointer-events-none fill-gray-500 text-[10px] text-gray-500">
-      {yTicks.map((tick) => (
+      {(flat ? [] : yTicks).map((tick) => (
         <g key={`y-${tick}`}>
           <line
             x1={scales.left}

@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom'
 import { useMediaQuery } from '../lib/useMediaQuery'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import {
   PACE_COMPARISON_COLORS,
   comparePace,
@@ -9,6 +9,7 @@ import {
   formatPace,
   formatPaceUnit,
   parseKm,
+  paceInputMessage,
   parsePaceInput,
 } from '../lib/pace'
 import { formatClock } from '../lib/plan'
@@ -24,6 +25,7 @@ import { CommitInput } from './CommitInput'
 import { fieldClass, segmentClass } from './fieldStyles'
 import { FEED_MARKER_STYLE } from './feedMarkers'
 import { CloseButton, FeedIcon, WaterSourceIcon } from './icons'
+import { useMoreBelow } from './useMoreBelow'
 import { rich, t } from '../i18n'
 
 const COMPARISON_TEXT = {
@@ -47,6 +49,7 @@ export function Inspector() {
       <ZoneInspector
         key={sel.id}
         zone={zones[index]}
+        isNew={sel.isNew}
         lowerBound={zones[index - 1]?.endDistanceMeters ?? 0}
         upperBound={zones[index + 1]?.startDistanceMeters ?? state.track.totalDistanceMeters}
       />
@@ -75,6 +78,8 @@ function Panel({
   children: ReactNode
 }>) {
   const { dispatch } = useTrackContext()
+  const bodyRef = useRef<HTMLDivElement>(null)
+  const moreBelow = useMoreBelow(bodyRef)
   // Focus goes back where it came from (the plan row or pin that opened the panel) when the
   // panel closes and would otherwise drop focus on the page.
   useEffect(() => {
@@ -98,7 +103,15 @@ function Panel({
         <h2 className="label-caps text-sm text-ink">{title}</h2>
         <CloseButton label={t('Cerrar')} onClick={() => dispatch({ type: 'SELECT', selection: null })} />
       </div>
-      <div className="min-h-0 space-y-4 overflow-y-auto px-4 py-3">{children}</div>
+      {/* A fade at the foot says the panel scrolls on, as the profile's toolbar does sideways. */}
+      <div
+        ref={bodyRef}
+        className={`min-h-0 space-y-4 overflow-y-auto px-4 py-3 ${
+          moreBelow ? '[mask-image:linear-gradient(to_top,transparent,#000_2.25rem)]' : ''
+        }`}
+      >
+        {children}
+      </div>
       {onDelete && (
         <div className="flex shrink-0 justify-end border-t border-gray-200 px-4 py-2 max-sm:pb-[max(0.5rem,env(safe-area-inset-bottom))]">
           <button
@@ -126,10 +139,14 @@ function Field({ label, children }: Readonly<{ label: string; children: ReactNod
 
 function ZoneInspector({
   zone,
+  isNew = false,
   lowerBound,
   upperBound,
 }: Readonly<{
   zone: PaceZone
+  /** Just drawn: a zone starts at the target pace and changes nothing until it gets its own, so
+   * the panel opens ready to type it. */
+  isNew?: boolean
   lowerBound: number
   upperBound: number
 }>) {
@@ -143,6 +160,15 @@ function ZoneInspector({
   const exit = etaAt(zone.endDistanceMeters)
   const update = (patch: Partial<PaceZone>) => dispatch({ type: 'UPDATE_ZONE', id: zone.id, patch })
   const raceStart = raceStartOf(state.settings)
+  const paceId = useId()
+  // Not on touch, where it would throw the keyboard over the sheet that just opened. (Panel has
+  // already noted where the focus came from: a child's effects run first.)
+  const focusPace = useRef(isNew)
+  useEffect(() => {
+    if (!focusPace.current) return
+    focusPace.current = false
+    if (!window.matchMedia('(pointer: coarse)').matches) document.getElementById(paceId)?.focus()
+  }, [paceId])
 
   return (
     <Panel
@@ -206,12 +232,13 @@ function ZoneInspector({
       </div>
       <Field label={t('Ritmo medio de la zona (min/km)')}>
         <CommitInput
+          id={paceId}
           variant="field"
           placeholder="m:ss"
           value={zone.paceSecPerKm}
           format={formatPace}
           parse={parsePaceInput}
-          invalidMessage={t('Escribe min:seg por km, como 5:30 o 5,30')}
+          invalidMessage={paceInputMessage}
           onCommit={(sec) => update({ paceSecPerKm: sec })}
         />
       </Field>

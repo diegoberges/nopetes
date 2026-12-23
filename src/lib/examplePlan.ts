@@ -41,6 +41,11 @@ export function nextSunday(from: Date = new Date()): string {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 }
 
+/** The name the example plan opens with. */
+export function exampleName(routeName: string): string {
+  return t('Ejemplo · {name}', { name: routeName })
+}
+
 /** A filled-in plan on the example route: a trail pace adjusted by grade, a Sunday 08:30 start,
  * a slower zone for the long climb and three feed stations, so the first look shows the whole
  * plan (passage times, weather, takes) before the runner loads their own route. */
@@ -53,7 +58,7 @@ export function examplePlan(
   const km = (n: number) => Math.min(n * 1000, track.totalDistanceMeters)
   return {
     track,
-    planName: t('Ejemplo · {name}', { name: track.name }),
+    planName: exampleName(track.name),
     zones: [
       {
         id: crypto.randomUUID(),

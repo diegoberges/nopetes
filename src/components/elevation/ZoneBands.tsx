@@ -20,8 +20,9 @@ export function ZoneBands({ scales }: Readonly<{ scales: ProfileScales }>) {
   const sortedZones = state.zones.toSorted((a, b) => a.startDistanceMeters - b.startDistanceMeters)
   const selectedId = state.ui.selection?.kind === 'zone' ? state.ui.selection.id : null
 
+  // With a tool armed the profile under the zones takes the pointer, so a feed can go inside one.
   return (
-    <g>
+    <g className={state.ui.tool ? 'pointer-events-none' : undefined}>
       {sortedZones.map((zone, index) => (
         <ZoneBand
           key={zone.id}

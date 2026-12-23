@@ -18,10 +18,21 @@ export interface Poi {
   distance: number
   /** How far off the route it is, meters. */
   offset: number
+  /** A nameless summit, or a pass you skirt rather than cross: background detail, drawn only on
+   * a map zoomed in on it. */
+  minor: boolean
 }
 
 /** How far from the route each kind still counts as "on the way". */
 export const POI_MAX_OFFSET: Record<PoiKind, number> = { water: 150, peak: 250, pass: 150 }
+
+/** A pass this close to the route is one you cross. */
+const PASS_CROSSED_METERS = 60
+
+function isMinor(kind: PoiKind, name: string | undefined, offset: number): boolean {
+  if (kind === 'peak') return !name
+  return kind === 'pass' && offset > PASS_CROSSED_METERS
+}
 
 /** Water sources this close to a planned drink are already covered by it. */
 const WATER_NEAR_FEED_METERS = 100
@@ -96,16 +107,18 @@ export function poisAlongRoute(
     if (kind === 'water' && drinkDistances.some((d) => Math.abs(d - distance) < WATER_NEAR_FEED_METERS)) {
       continue
     }
+    const name = tags.name?.trim() || undefined
     const ele = tags.ele ? Number.parseFloat(tags.ele) : Number.NaN
     out.push({
       id: `${el.type}/${el.id}`,
       kind,
-      name: tags.name || undefined,
+      name,
       lat: el.lat,
       lon: el.lon,
       ele: Number.isFinite(ele) ? ele : undefined,
       distance,
       offset: Math.round(meters),
+      minor: isMinor(kind, name, meters),
     })
   }
   return out.sort((a, b) => a.distance - b.distance)
@@ -126,6 +139,23 @@ function nearestPoint(points: TrackPoint[], lat: number, lon: number): { index: 
     }
   }
   return { index, meters: haversineMeters(lat, lon, points[index].lat, points[index].lon) }
+}
+
+/** Summits and passes thinned so no two marks overlap, `minGap` pixels apart at the least where
+ * `at` draws them: the named ones first, then those nearest the route. Water always stays, since
+ * each source is one you can add to the plan. */
+export function spaceOut(pois: Poi[], at: (poi: Poi) => { x: number; y: number }, minGap: number): Poi[] {
+  const placed: { x: number; y: number }[] = []
+  const kept = new Set<Poi>()
+  const heights = pois.filter((p) => p.kind !== 'water')
+  heights.sort((a, b) => Number(!a.name) - Number(!b.name) || a.offset - b.offset)
+  for (const poi of heights) {
+    const spot = at(poi)
+    if (placed.some((p) => Math.hypot(p.x - spot.x, p.y - spot.y) < minGap)) continue
+    placed.push(spot)
+    kept.add(poi)
+  }
+  return pois.filter((p) => p.kind === 'water' || kept.has(p))
 }
 
 /** "Fuente del Pino", "Fuente", "Manantial"... the label for a POI. */

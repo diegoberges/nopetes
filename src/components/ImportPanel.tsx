@@ -5,6 +5,7 @@ import { useModalDialog } from './useModalDialog'
 import { trackFromGpxFile } from '../lib/gpxFile'
 import { formatDistance, formatElevation } from '../lib/pace'
 import { formatClock } from '../lib/plan'
+import { hasPlanToKeep } from '../lib/routeChange'
 import {
   fetchStravaRoutes,
   importStravaRouteAsTrack,
@@ -113,18 +114,16 @@ export function ImportPanel() {
             {t('Al cambiar la ruta se creará un borrador independiente; tu plan guardado no se modificará.')}
           </p>
         )}
-        {state.track && (state.zones.length > 0 || state.markers.length > 0) && (
+        {hasPlanToKeep(state) && (
           <p className="mt-2.5 text-xs text-gray-600">
-            {t(
-              'Tus zonas y avituallamientos se mantienen en la nueva ruta (los que queden más allá de la meta se quitan). Puedes deshacerlo.',
-            )}
+            {t('Al elegir la ruta podrás conservar el plan o empezar de cero.')}
           </p>
         )}
         <SourceTabs />
       </div>
       {state.track && (
         <div className="flex shrink-0 items-center justify-between gap-3 border-t border-gray-100 px-4 py-2.5">
-          <p className="text-xs text-gray-600">{t('¿Empezar de cero? Quita la ruta y su plan.')}</p>
+          <p className="text-xs text-gray-600">{t('Quita la ruta y su plan, sin cargar otra.')}</p>
           <button
             type="button"
             // The panel stays open to load the next route.
@@ -282,11 +281,8 @@ function StravaRouteList() {
     setImportingId(route.id)
     try {
       const track = await importStravaRouteAsTrack(route)
-      dispatch({ type: 'LOAD_TRACK', track })
-      const pace = paceFromEstimate(route.estimatedSeconds, track.totalDistanceMeters)
-      if (pace !== null && state.settings.globalPaceSecPerKm === null) {
-        dispatch({ type: 'SET_GLOBAL_PACE', paceSecPerKm: pace })
-      }
+      const paceSecPerKm = paceFromEstimate(route.estimatedSeconds, track.totalDistanceMeters)
+      dispatch({ type: 'LOAD_TRACK', track, paceSecPerKm })
     } catch (err) {
       setError(err instanceof Error ? err.message : t('No se pudo importar la ruta.'))
     } finally {

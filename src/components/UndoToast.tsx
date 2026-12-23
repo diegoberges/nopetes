@@ -22,7 +22,7 @@ export function UndoToast() {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none absolute bottom-9 left-1/2 z-[1100] -translate-x-1/2"
+      className="pointer-events-none absolute bottom-9 left-1/2 z-[1100] w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2"
     >
       {notice && (
         <div className="pointer-events-auto flex items-center gap-3 border border-ink bg-white py-1 pr-1 pl-3 text-xs text-ink">
@@ -38,9 +38,9 @@ export function UndoToast() {
             <button
               type="button"
               onClick={() => dispatch({ type: 'UNDO' })}
-              className="label-caps border-l border-gray-200 px-3 py-1 text-[11px] text-ink hover:text-tape focus-visible:outline-2 focus-visible:outline-ink"
+              className="label-caps border-l border-gray-200 px-3 py-1 text-[11px] whitespace-nowrap pointer-coarse:min-h-11 text-ink hover:text-tape focus-visible:outline-2 focus-visible:outline-ink"
             >
-              {t('Deshacer')}
+              {notice.undone ? t('Deshacer otro') : t('Deshacer')}
             </button>
           )}
           <CloseButton label={t('Cerrar aviso')} onClick={() => dispatch({ type: 'DISMISS_NOTICE' })} />

@@ -6,7 +6,7 @@ import { t } from '../i18n'
 const ERROR_MS = 6000
 
 /** Drop a .gpx anywhere on the page to load it. Over an existing route it works like
- * "Cambiar ruta": the plan is kept and it can be undone. */
+ * "Cambiar ruta": it asks what to do with the plan. */
 export function GpxDropZone() {
   const { state, dispatch } = useTrackContext()
   const [dragging, setDragging] = useState(false)
@@ -72,9 +72,7 @@ export function GpxDropZone() {
           <div className="text-center">
             <p className="label-caps text-base text-ink">{t('Suelta el archivo .gpx para cargar la ruta')}</p>
             {hasTrack && (
-              <p className="mt-1 text-sm text-gray-600">
-                {t('Tus zonas y avituallamientos se mantienen. Puedes deshacerlo.')}
-              </p>
+              <p className="mt-1 text-sm text-gray-600">{t('Podrás conservar el plan o empezar de cero.')}</p>
             )}
           </div>
         </div>

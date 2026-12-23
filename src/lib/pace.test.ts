@@ -12,6 +12,7 @@ import {
   parseDuration,
   parseKm,
   parsePace,
+  paceInputMessage,
   parsePaceInput,
   parseTimeOfDay,
 } from './pace'
@@ -51,6 +52,15 @@ describe('parsePaceInput', () => {
   it('maps invalid input to undefined', () => {
     expect(parsePaceInput('5:30')).toBe(330)
     expect(parsePaceInput('nope')).toBeUndefined()
+  })
+
+  it('turns down paces nobody races at, and says the range', () => {
+    expect(parsePaceInput('0:05')).toBeUndefined()
+    expect(parsePaceInput('31')).toBeUndefined()
+    expect(parsePaceInput('2:00')).toBe(120)
+    expect(parsePaceInput('30')).toBe(1800)
+    expect(paceInputMessage('0:05')).toBe('Escribe un ritmo entre 2:00 y 30:00 por km')
+    expect(paceInputMessage('nope')).toBe('Escribe min:seg por km, como 5:30 o 5,30')
   })
 })
 

@@ -9,6 +9,7 @@ import {
   formatPace,
   formatPaceUnit,
 } from '../lib/pace'
+import { hasElevation } from '../lib/geo'
 import { formatClock } from '../lib/plan'
 import { formatRowKm, passageText, planToText, rowMilestonesText } from '../lib/planSheet'
 import { buildTcxCourse, courseFileName, courseStart } from '../lib/tcx'
@@ -27,39 +28,61 @@ import { ToolButton } from './ui'
 import { planWeatherText } from './weatherLabels'
 import { t } from '../i18n'
 
-type PrintMode = 'sheet' | 'band'
+export type PrintMode = 'sheet' | 'band'
 
-/** Actions of the "Plan" tab: copy as text, print the A4 sheet, print a pace band. */
+/** The plan on paper: renders the document into <body>, opens the print dialog and calls `onDone`
+ * once it closes. It lives beside PlanActions, not in it: paper is narrower than a desktop window,
+ * so printing itself swaps the actions' column for the toolbar row, and whatever they held is lost
+ * before the page is drawn. `onDone` must be stable. */
+export function PrintDocument({
+  mode,
+  split,
+  onDone,
+}: Readonly<{ mode: PrintMode; split: number; onDone: () => void }>) {
+  const sheet = usePlanSheet(split)
+  const { state } = useTrackContext()
+  // Render the document first, then open the dialog; drop it once printing is done.
+  useEffect(() => {
+    window.addEventListener('afterprint', onDone)
+    const frame = requestAnimationFrame(() => window.print())
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('afterprint', onDone)
+    }
+  }, [mode, onDone])
+  if (!sheet || !state.track) return null
+  return createPortal(
+    <div className="print-doc">
+      {mode === 'sheet' ? (
+        <PrintSheet sheet={sheet} track={state.track} />
+      ) : (
+        <PrintBand sheet={sheet} track={state.track} />
+      )}
+    </div>,
+    document.body,
+  )
+}
+
+/** Actions of the "Plan" tab: copy as text, print the A4 sheet or the wrist band, export. */
 const MORE_MENU_ID = 'plan-more-menu'
 
 export function PlanActions({
   split,
+  onPrint,
   column = false,
 }: Readonly<{
   split: number
+  onPrint: (mode: PrintMode) => void
   /** On wide screens the actions stand in their own "El plan" column beside the sheet, the
    * hi-vis export at its foot; elsewhere they sit in the toolbar row. */
   column?: boolean
 }>) {
   const sheet = usePlanSheet(split)
   const { state } = useTrackContext()
-  const [printMode, setPrintMode] = useState<PrintMode | null>(null)
   const [feedback, setFeedback] = useState<'copied' | 'copy-error' | 'garmin' | null>(null)
   const plan = usePlan()
   const intakes = useIntakes()
   const phone = useMediaQuery('(max-width: 639px)')
-
-  // Render the print document first, then open the dialog; drop it once printing is done.
-  useEffect(() => {
-    if (!printMode) return
-    const done = () => setPrintMode(null)
-    window.addEventListener('afterprint', done)
-    const frame = requestAnimationFrame(() => window.print())
-    return () => {
-      cancelAnimationFrame(frame)
-      window.removeEventListener('afterprint', done)
-    }
-  }, [printMode])
 
   useEffect(() => {
     if (!feedback) return
@@ -79,7 +102,7 @@ export function PlanActions({
       raceStart: sheet.raceStart,
       rows: sheet.rows,
       totalDistance: track.totalDistanceMeters,
-      totalGain: track.totalElevationGainMeters,
+      totalGain: hasElevation(track.points) ? track.totalElevationGainMeters : null,
       weatherText: (_row, i) => {
         const w = sheet.rows[i].weather
         return w ? planWeatherText(w) : ''
@@ -137,13 +160,13 @@ export function PlanActions({
       label: t('Imprimir hoja'),
       hint: 'A4',
       title: t('Imprime o guarda en PDF la hoja completa (A4)'),
-      onClick: () => setPrintMode('sheet'),
+      onClick: () => onPrint('sheet'),
     },
     {
-      label: t('Imprimir pace band'),
+      label: t('Imprimir pulsera'),
       hint: t('muñeca'),
       title: t('Tira estrecha con km y hora de paso para recortar y llevar en la muñeca'),
-      onClick: () => setPrintMode('band'),
+      onClick: () => onPrint('band'),
     },
   ]
 
@@ -241,17 +264,6 @@ export function PlanActions({
           </svg>
         )}
       </ToolButton>
-      {printMode &&
-        createPortal(
-          <div className="print-doc">
-            {printMode === 'sheet' ? (
-              <PrintSheet sheet={sheet} track={track} />
-            ) : (
-              <PrintBand sheet={sheet} track={track} />
-            )}
-          </div>,
-          document.body,
-        )}
     </div>
   )
 }
@@ -281,7 +293,7 @@ function PrintSheet({ sheet, track }: Readonly<{ sheet: PlanSheet; track: Track 
   const facts = [
     raceStartLabel(raceStart),
     `${formatDecimal(totalKm, 1)} km`,
-    `+${formatElevation(track.totalElevationGainMeters)}`,
+    hasElevation(track.points) ? `+${formatElevation(track.totalElevationGainMeters)}` : null,
     total === null ? null : t('Tiempo estimado {time}', { time: formatClock(total) }),
     total === null ? null : t('Ritmo medio {pace}', { pace: formatPaceUnit(total / totalKm) }),
     state.settings.terrainAdjust ? t('Ajustado por desnivel') : null,

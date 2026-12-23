@@ -28,25 +28,83 @@ describe('trackReducer', () => {
     const dirty: AppState = {
       ...initialAppState,
       hoverDistanceMeters: 10,
-      ui: { importPanelOpen: true, tool: 'food', selection: null, notice: null },
+      ui: { importPanelOpen: true, tool: 'food', selection: null, notice: null, pendingRoute: null },
     }
     const next = trackReducer(dirty, { type: 'LOAD_TRACK', track })
     expect(next.track).toBe(track)
     expect(next.zones).toEqual([])
     expect(next.markers).toEqual([])
     expect(next.hoverDistanceMeters).toBeNull()
-    expect(next.ui).toEqual({ importPanelOpen: false, tool: null, selection: null, notice: null })
+    expect(next.ui).toEqual({
+      importPanelOpen: false,
+      tool: null,
+      selection: null,
+      notice: null,
+      pendingRoute: null,
+    })
     expect(next.history).toEqual([])
   })
 
-  it('LOAD_TRACK over a route keeps the plan, clamped to the new distance, and can be undone', () => {
+  it('asks what to do with an open plan before changing route, and can be cancelled', () => {
+    const planned: AppState = { ...withTrack, zones: [zone('a', 1000, 2000)] }
+    const other: Track = { ...track, id: 't2', name: 'Maratón' }
+    const asked = trackReducer(planned, { type: 'LOAD_TRACK', track: other, paceSecPerKm: 300 })
+    expect(asked.track).toBe(track)
+    expect(asked.zones).toBe(planned.zones)
+    expect(asked.ui.pendingRoute).toEqual({ track: other, paceSecPerKm: 300 })
+
+    const cancelled = trackReducer(asked, { type: 'CANCEL_ROUTE_CHANGE' })
+    expect(cancelled.ui.pendingRoute).toBeNull()
+    expect(cancelled.track).toBe(track)
+  })
+
+  it('changes route without asking when there is no plan yet', () => {
+    const other: Track = { ...track, id: 't2', name: 'Maratón' }
+    const next = trackReducer(withTrack, { type: 'LOAD_TRACK', track: other, paceSecPerKm: 300 })
+    expect(next.track).toBe(other)
+    expect(next.planName).toBe('Maratón')
+    expect(next.settings.globalPaceSecPerKm).toBe(300)
+    expect(next.ui.pendingRoute).toBeNull()
+  })
+
+  it('starts clean on a new route, carrying nothing from the example, and undo brings it all back', () => {
+    const example: AppState = {
+      ...withTrack,
+      planName: 'Ejemplo · Test',
+      planNotes: 'gel en la cima',
+      zones: [zone('a', 1000, 2000)],
+      markers: [marker('m', 500)],
+      settings: { ...withTrack.settings, globalPaceSecPerKm: 510, raceDate: '2026-12-27', raceTime: '08:30' },
+    }
+    const other: Track = { ...track, id: 't2', name: 'Maratón' }
+    const next = trackReducer(example, { type: 'LOAD_TRACK', track: other, plan: 'clean' })
+    expect(next).toMatchObject({ planName: 'Maratón', planNotes: '', zones: [], markers: [] })
+    expect(next.settings.globalPaceSecPerKm).toBeNull()
+    expect(raceStartOf(next.settings)).toBeNull()
+
+    const undone = trackReducer(next, { type: 'UNDO' })
+    expect(undone).toMatchObject({ planName: 'Ejemplo · Test', planNotes: 'gel en la cima' })
+    expect(undone.zones).toBe(example.zones)
+    expect(undone.settings.globalPaceSecPerKm).toBe(510)
+  })
+
+  it('keeping the plan keeps a name the runner wrote, not the one of the old route', () => {
+    const other: Track = { ...track, id: 't2', name: 'Maratón' }
+    const load = (planName: string) =>
+      trackReducer({ ...withTrack, planName }, { type: 'LOAD_TRACK', track: other, plan: 'keep' }).planName
+    expect(load('Mi carrera')).toBe('Mi carrera')
+    expect(load('Test')).toBe('Maratón')
+    expect(load('Ejemplo · Test')).toBe('Maratón')
+  })
+
+  it('LOAD_TRACK over a route can keep the plan, clamped to the new distance, and can be undone', () => {
     const planned: AppState = {
       ...withTrack,
       zones: [zone('in', 1000, 2000), zone('cut', 4000, 9000), zone('gone', 6000, 8000)],
       markers: [marker('m1', 3000), marker('m2', 7000)],
     }
     const shorter: Track = { ...track, id: 't2', totalDistanceMeters: 5000 }
-    const next = trackReducer(planned, { type: 'LOAD_TRACK', track: shorter })
+    const next = trackReducer(planned, { type: 'LOAD_TRACK', track: shorter, plan: 'keep' })
     expect(next.track).toBe(shorter)
     expect(next.zones.map((z) => [z.id, z.endDistanceMeters])).toEqual([
       ['in', 2000],
@@ -99,7 +157,7 @@ describe('trackReducer', () => {
   it('ADD_ZONE selects the new zone and drops the active tool', () => {
     let s = trackReducer(withTrack, { type: 'SET_TOOL', tool: 'zone' })
     s = trackReducer(s, { type: 'ADD_ZONE', zone: zone('a', 0, 1000) })
-    expect(s.ui.selection).toEqual({ kind: 'zone', id: 'a' })
+    expect(s.ui.selection).toEqual({ kind: 'zone', id: 'a', isNew: true })
     expect(s.ui.tool).toBeNull()
   })
 
@@ -149,7 +207,7 @@ describe('trackReducer', () => {
       let s = trackReducer(withTrack, { type: 'ADD_ZONE', zone: zone('a', 0, 1000) })
       s = trackReducer(s, { type: 'ADD_ZONE', zone: zone('b', 2000, 3000) })
       s = trackReducer(s, { type: 'REMOVE_ZONE', id: 'a' })
-      expect(s.ui.selection).toEqual({ kind: 'zone', id: 'b' })
+      expect(s.ui.selection).toMatchObject({ kind: 'zone', id: 'b' })
     })
 
     it('SELECT and SET_TOOL are mutually exclusive', () => {
@@ -229,13 +287,25 @@ describe('trackReducer', () => {
       expect(s.settings.globalPaceSecPerKm).toBe(360)
     })
 
-    it('restores a cleared route and its plan', () => {
-      let s = trackReducer(withTrack, { type: 'ADD_ZONE', zone: zone('a', 0, 1000) })
+    it('says what it brought back, and leaves a name typed since alone', () => {
+      let s = trackReducer(withTrack, { type: 'ADD_MARKER', marker: marker('m', 13_000) })
+      s = trackReducer(s, { type: 'REMOVE_MARKER', id: 'm' })
+      expect(s.ui.notice?.struck).toBe('Agua · km 13,0')
+      s = trackReducer(s, { type: 'SET_PLAN_NAME', name: 'Mi carrera' })
+      s = trackReducer(s, { type: 'UNDO' })
+      expect(s.ui.notice).toMatchObject({ text: 'Agua · km 13,0: recuperada', undone: true })
+      expect(s.planName).toBe('Mi carrera')
+    })
+
+    it('restores a cleared route and its plan, name and notes included', () => {
+      const named = { ...withTrack, planName: 'Mi carrera', planNotes: 'frontal' }
+      let s = trackReducer(named, { type: 'ADD_ZONE', zone: zone('a', 0, 1000) })
       s = trackReducer(s, { type: 'CLEAR_TRACK' })
       expect(s.track).toBeNull()
       s = trackReducer(s, { type: 'UNDO' })
       expect(s.track).toBe(track)
       expect(s.zones.map((z) => z.id)).toEqual(['a'])
+      expect(s).toMatchObject({ planName: 'Mi carrera', planNotes: 'frontal' })
     })
   })
 

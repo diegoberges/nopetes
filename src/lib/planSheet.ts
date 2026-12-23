@@ -325,7 +325,8 @@ export interface PlanTextInput {
   /** Weather text per row ("18° · 72 % · 9 km/h de cara"); adds a column when any is set. */
   weatherText?: (row: PlanRow, index: number) => string
   totalDistance: number
-  totalGain: number
+  /** Null when the route has no altitude data. */
+  totalGain: number | null
 }
 
 /** The sheet as aligned plain text, for pasting into a chat or notes. */
@@ -371,7 +372,7 @@ export function planToText({
   const startLine = raceStart ? ` · ${t('salida {time}', { time: raceStart.replace('T', ' ') })}` : ''
   const summary = [
     formatDistance(totalDistance),
-    `+${Math.round(totalGain)} m`,
+    totalGain === null ? null : `+${Math.round(totalGain)} m`,
     totalTime === null ? null : formatClock(totalTime),
     totalTime === null || totalDistance <= 0 ? null : formatPaceUnit(totalTime / (totalDistance / 1000)),
   ]

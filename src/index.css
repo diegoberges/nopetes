@@ -186,7 +186,7 @@ body,
   mix-blend-mode: multiply;
 }
 
-/* Printing: only the plan document (rendered into <body> by PlanActions) goes to paper. */
+/* Printing: only the plan document (rendered into <body> by PrintDocument) goes to paper. */
 .print-doc {
   display: none;
 }
@@ -243,6 +243,25 @@ body,
   border-radius: 0;
   color: var(--color-ink);
   background: #fff;
+}
+/* "Ver ruta entera", the same square as the zoom buttons above it. */
+.fit-route {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  color: var(--color-ink);
+  background: #fff;
+  cursor: pointer;
+}
+.fit-route:hover {
+  background: var(--color-gray-100);
+}
+@media (pointer: coarse) {
+  .fit-route {
+    width: 44px;
+    height: 44px;
+  }
 }
 .leaflet-tooltip {
   border-radius: 0;
